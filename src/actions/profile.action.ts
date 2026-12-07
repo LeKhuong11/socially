@@ -10,12 +10,12 @@ export async function getProfileByUsername(username: string) {
         where: { username: username },
         select: {
           id: true,
-          name: true,
+          fristName: true, lastName: true,
           username: true,
           bio: true,
-          image: true,
-          location: true,
-          website: true,
+          avatar: true,
+          address: true,
+          occupation: true,
           createdAt: true,
           _count: {
             select: {
@@ -41,22 +41,23 @@ export async function getPostsByUserId(userId: string) {
                 authorId: userId,
             },
             include: {
+                media: { orderBy: { position: "asc" } },
                 author: {
                         select: {
                         id: true,
-                        name: true,
+                        fristName: true, lastName: true,
                         username: true,
-                        image: true,
+                        avatar: true,
                         },
                 },
                 comments: {
                     include: {
-                        author: {
+                author: {
                             select: {
                                 id: true,
-                                name: true,
+                                fristName: true, lastName: true,
                                 username: true,
-                                image: true,
+                                avatar: true,
                             },
                         },
                     },
@@ -64,14 +65,14 @@ export async function getPostsByUserId(userId: string) {
                         createdAt: "asc",
                     },
                 },
-                likes: {
+                reactions: {
                     select: {
                         userId: true,
                     },
                 },
                 _count: {
                     select: {
-                        likes: true,
+                        reactions: true,
                         comments: true,
                     },
                 },
@@ -93,29 +94,30 @@ export async function getUserLikedPosts(userId: string) {
     try {
         const likedPosts = await prisma.post.findMany({
             where: {
-                likes: {
+                reactions: {
                     some: {
                         userId,
                     },
                 },
             },
             include: {
+                media: { orderBy: { position: "asc" } },
                 author: {
                     select: {
                         id: true,
-                        name: true,
+                        fristName: true, lastName: true,
                         username: true,
-                        image: true,
+                        avatar: true,
                     },
                 },
                 comments: {
                     include: {
-                    author: {
+                author: {
                         select: {
                             id: true,
-                            name: true,
+                            fristName: true, lastName: true,
                             username: true,
-                            image: true,
+                            avatar: true,
                         },
                     },
                     },
@@ -123,14 +125,14 @@ export async function getUserLikedPosts(userId: string) {
                         createdAt: "asc",
                     },
                 },
-                likes: {
+                reactions: {
                     select: {
                         userId: true,
                     },
                 },
                 _count: {
                     select: {
-                        likes: true,
+                        reactions: true,
                         comments: true,
                     },
                 },
@@ -153,18 +155,19 @@ export async function updateProfile(formData: FormData) {
         const userId = await getDbUserId();
         if (!userId) throw new Error("Unauthorized");
 
-        const name = formData.get("name") as string;
+        const name = formData.get("fristName") as string;
         const bio = formData.get("bio") as string;
-        const location = formData.get("location") as string;
-        const website = formData.get("website") as string;
+        const address = formData.get("address") as string;
+        const occupation = formData.get("occupation") as string;
 
         const user = await prisma.user.update({
             where: { id: userId },
             data: {
-                name,
+                fristName: name,
+                lastName: formData.get("lastName") as string,
                 bio,
-                location,
-                website,
+                address,
+                occupation,
             },
         });
 

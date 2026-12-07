@@ -26,14 +26,14 @@ function PostCard({ post, dbUserId, isOwnPost }: { post: Post; dbUserId: string 
     const [ isLiking, setIsLiking ] = useState(false);
     const [ isDeleting, setIsDeleting ] = useState(false);
     const [ hasLiked, setHasLiked ] = useState(false);
-    const [ optimisticLikes, setOptimisticLikes ] = useState(post._count.likes);
+    const [ optimisticLikes, setOptimisticLikes ] = useState(post._count.reactions);
     const [showComments, setShowComments] = useState(false);
 
     const locale = useLocale();
 
     useEffect(() => {
       if (dbUserId !== null) {
-        const isLiked = post.likes.some(like => like.userId === dbUserId);
+        const isLiked = post.reactions.some(like => like.userId === dbUserId);
         setHasLiked(isLiked);
       }
     }, [])
@@ -49,8 +49,8 @@ function PostCard({ post, dbUserId, isOwnPost }: { post: Post; dbUserId: string 
           await toogleLike(post.id);
         } catch (error) {
             console.error("Failed to like post:", error);
-            setOptimisticLikes(post._count.likes);
-            setHasLiked(post.likes.some((like) => like.userId === dbUserId));
+            setOptimisticLikes(post._count.reactions);
+            setHasLiked(post.reactions.some((like) => like.userId === dbUserId));
         } finally {
             setIsLiking(false);
         }
@@ -95,7 +95,7 @@ function PostCard({ post, dbUserId, isOwnPost }: { post: Post; dbUserId: string 
           <div className="flex space-x-3 sm:space-x-4">
             <Link href={`/profile/${post.author.username}`}>
               <Avatar className="size-8 sm:w-10 sm:h-10">
-                <AvatarImage src={post.author.image || '/images/avatar-default.jpg'} />
+                <AvatarImage src={post.author.avatar || '/images/avatar-default.jpg'} />
               </Avatar>
             </Link>
 
@@ -107,7 +107,7 @@ function PostCard({ post, dbUserId, isOwnPost }: { post: Post; dbUserId: string 
                     href={`/profile/${post.author.username}`}
                     className="font-semibold truncate"
                   >
-                    {post.author.name}
+                    {[post.author.fristName, post.author.lastName].filter(Boolean).join(" ") || post.author.username}
                   </Link>
                   <div style={{ margin: 0 }} className="text-xs text-muted-foreground">
                     <span>{formatRelative(subDays(new Date(post.createdAt), 3), new Date(), { locale: locale === 'vi' ? vi : enUS })}</span>
@@ -123,9 +123,9 @@ function PostCard({ post, dbUserId, isOwnPost }: { post: Post; dbUserId: string 
           </div>
 
           {/* POST IMAGE */}
-          {post.image && (
+          {post.media[0]?.url && (
             <div className="rounded-lg overflow-hidden">
-              <img src={post.image} alt="Post content" className="w-full h-auto object-cover" />
+              <img src={post.media[0]?.url} alt="Post content" className="w-full h-auto object-cover" />
             </div>
           )}
 
@@ -173,12 +173,12 @@ function PostCard({ post, dbUserId, isOwnPost }: { post: Post; dbUserId: string 
                 {post.comments.map((comment) => (
                   <div key={comment.id} className="flex space-x-2">
                     <Avatar className="size-8 flex-shrink-0">
-                      <AvatarImage src={comment.author.image || "/images/avatar-default.jpg"} />
+                      <AvatarImage src={comment.author.avatar || "/images/avatar-default.jpg"} />
                     </Avatar>
                     <div>
                       <div className="flex-1 min-w-0 dark:bg-[#303031] bg-[#f3f3f3] py-1 px-3 rounded-lg">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 \">
-                          <span className="font-bold text-sm">{comment.author.name}</span>
+                          <span className="font-bold text-sm">{[comment.author.fristName, comment.author.lastName].filter(Boolean).join(" ") || comment.author.username}</span>
                         </div>
                         <p className="text-sm font-thin break-words">{comment.content}</p>
                       </div>
@@ -195,7 +195,7 @@ function PostCard({ post, dbUserId, isOwnPost }: { post: Post; dbUserId: string 
               {user ? (
                 <div className="flex space-x-3 px-2">
                   <Avatar className="size-8 flex-shrink-0">
-                    <AvatarImage src={user?.image || "/images/avatar-default.jpg"} />
+                    <AvatarImage src={user?.avatar || "/images/avatar-default.jpg"} />
                   </Avatar>
                   <div className="flex-1">
                     <Textarea

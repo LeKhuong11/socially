@@ -16,16 +16,16 @@ export async function getNotifications() {
                 creator: {
                     select: {
                         id: true,
-                        name: true,
+                        fristName: true, lastName: true,
                         username: true,
-                        image: true,
+                        avatar: true,
                     },
                 },
                 post: {
                     select: {
                         id: true,
                         content: true,
-                        image: true,
+                        media: { orderBy: { position: "asc" }, take: 1 },
                     },
                 },
                 comment: {

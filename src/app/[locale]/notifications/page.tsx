@@ -17,7 +17,7 @@ type Notification = Notifications[number];
 
 const getNotificationType = (type: string) => {
     switch (type) {
-      case "LIKE":
+      case "REACTION":
         return <HeartIcon className="size-4 text-red-500" />;
       case "COMMENT":
         return <MessageCircleIcon className="size-4 text-blue-500" />;
@@ -79,31 +79,31 @@ function Notifications() {
                   }`}
                 >
                   <Avatar className="mt-1">
-                    <AvatarImage src={notification.creator.image || "/images/avatar-default.jpg"} />
+                    <AvatarImage src={notification.creator.avatar || "/images/avatar-default.jpg"} />
                   </Avatar>
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center gap-2">
                       {getNotificationType(notification.type)}
                       <span>
                         <span className="font-medium">
-                          {notification.creator.name ?? notification.creator.username}
+                          {[notification.creator.fristName, notification.creator.lastName].filter(Boolean).join(" ") || notification.creator.username}
                         </span>{" "}
                         {notification.type === "FOLLOW"
                           ? t('Start following you')
-                          : notification.type === "LIKE"
+                          : notification.type === "REACTION"
                           ? t('Like your post')
                           : t('Commented on your post')}
                       </span>
                     </div>
 
                     {notification.post &&
-                      (notification.type === "LIKE" || notification.type === "COMMENT") && (
+                      (notification.type === "REACTION" || notification.type === "COMMENT") && (
                         <div className="pl-6 space-y-2">
                           <div className="text-sm text-muted-foreground rounded-md p-2 bg-muted/50 mt-2">
                             <p>{notification.post.content}</p>
-                            {notification.post.image && (
+                            {notification.post.media[0]?.url && (
                               <Image
-                                src={notification.post.image}
+                                src={notification.post.media[0]?.url}
                                 alt="Post content"
                                 className="mt-2 rounded-md w-full max-w-[200px] h-auto object-cover"
                                 width={200}
@@ -115,7 +115,7 @@ function Notifications() {
                           {notification.type === "COMMENT" && notification.comment && (
                             <div className="mx-4 text-sm p-2 bg-accent/80 rounded-md">
                                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 \">
-                                  <span className="font-bold text-sm">{notification.creator.name ?? notification.creator.username}</span>
+                                  <span className="font-bold text-sm">{[notification.creator.fristName, notification.creator.lastName].filter(Boolean).join(" ") || notification.creator.username}</span>
                                 </div>
                                 <p className="text-sm font-thin break-words">{notification.comment.content}</p>
                             </div>

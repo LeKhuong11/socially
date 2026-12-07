@@ -80,9 +80,10 @@ export async function signInWithGoogle(formData: FormData) {
         data: {
           email,
           username,
-          name,
+          fristName: name.trim().split(/\s+/)[0],
+          lastName: name.trim().split(/\s+/).slice(1).join(" ") || null,
           password: '',
-          image: avatar,
+          avatar,
         },
       });
 
@@ -166,7 +167,8 @@ export async function signUp(formData: FormData) {
     const passwordHash = await bcrypt.hash(password, 10)
     await prisma.user.create({
       data: {
-        name,
+        fristName: name.trim().split(/\s+/)[0],
+          lastName: name.trim().split(/\s+/).slice(1).join(" ") || null,
         email,
         password: passwordHash,
         username: email.split('@')[0],
@@ -260,9 +262,9 @@ export async function getRandomUsers() {
       },
       select: {
         id: true,
-        name: true,
+        fristName: true, lastName: true,
         username: true,
-        image: true,
+        avatar: true,
         _count: {
           select: {
             followers: true,

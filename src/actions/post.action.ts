@@ -15,7 +15,7 @@ export async function createPost(content: string, image: string) {
         const post = await prisma.post.create({
             data: {
                 content,
-                image,
+                media: image ? { create: { url: image } } : undefined,
                 authorId: userId,
             }
         });
@@ -35,11 +35,12 @@ export async function getPosts() {
           createdAt: "desc",
         },
         include: {
+          media: { orderBy: { position: "asc" } },
           author: {
             select: {
               id: true,
-              name: true,
-              image: true,
+              fristName: true, lastName: true,
+              avatar: true,
               username: true,
             },
           },
@@ -49,8 +50,8 @@ export async function getPosts() {
                 select: {
                   id: true,
                   username: true,
-                  image: true,
-                  name: true,
+                  avatar: true,
+                  fristName: true, lastName: true,
                 },
               },
             },
@@ -58,14 +59,14 @@ export async function getPosts() {
               createdAt: "asc",
             },
           },
-          likes: {
+          reactions: {
             select: {
               userId: true,
             },
           },
           _count: {
             select: {
-              likes: true,
+              reactions: true,
               comments: true,
             },
           },
@@ -84,7 +85,7 @@ export async function getPosts() {
       const userId = await getDbUserId();
       if (!userId) return;
   
-      const like = await prisma.like.findFirst({
+      const like = await prisma.postReaction.findFirst({
         where: {
           postId,
           userId,
@@ -97,7 +98,7 @@ export async function getPosts() {
       });
   
       if (like) {
-        await prisma.like.delete({
+        await prisma.postReaction.delete({
           where: {
             userId_postId: {
               userId,
@@ -107,11 +108,10 @@ export async function getPosts() {
         });
       } else {
         await prisma.$transaction([
-          prisma.like.create({
+          prisma.postReaction.create({
             data: {
               userId,
               postId,
-              commentId: "",
             },
           }),
           ...(post && post.authorId !== userId
@@ -119,7 +119,7 @@ export async function getPosts() {
                 prisma.notification.create({
                   data: {
                     userId: post.authorId,
-                    type: "LIKE",
+                    type: "REACTION",
                     creatorId: userId,
                     postId,
                   },
@@ -154,7 +154,7 @@ export async function getPosts() {
       // Create comment and notification in a transaction
       const [comment] = await prisma.$transaction(async (tx) => {
         // Create comment first
-        const newComment = await tx.comment.create({
+        const newComment = await tx.postComment.create({
           data: {
             content,
             authorId: userId,
@@ -209,4 +209,3 @@ export async function getPosts() {
       return { success: false, error: "Failed to delete post" };
     }
   }
-  

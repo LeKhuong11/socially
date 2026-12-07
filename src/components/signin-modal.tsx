@@ -10,8 +10,8 @@ import { signInSchema } from '@/app/[locale]/signin/validation';
 import { LoaderCircle } from 'lucide-react';
 import GoogleButton from 'react-google-button';
 import { signInWithPopup } from 'firebase/auth';
-import { auth, googleProvider } from '../../config/firebase-config';
-import { User } from '@prisma/client';
+import { getFirebaseAuth, googleProvider } from '../../config/firebase-config';
+import type { SessionUser } from '@/app/context-provider';
 import { useRouter } from 'next/navigation';
 
 
@@ -52,11 +52,11 @@ function SignInModal({ children }: { children: React.ReactNode }) {
             id: serverResult.user.id,
             email: serverResult.user.email,
             username: serverResult.user.username,
-            name: serverResult.user.name ?? null,
+            fristName: serverResult.user.fristName, lastName: serverResult.user.lastName ?? null,
             bio: serverResult.user.bio ?? null,
-            image: serverResult.user.image ?? null,
-            location: serverResult.user.location ?? null,
-            website: serverResult.user.website ?? null,
+            avatar: serverResult.user.avatar ?? null,
+            address: serverResult.user.address ?? null,
+            occupation: serverResult.user.occupation ?? null,
             createdAt: new Date(serverResult.user.createdAt),
             updatedAt: new Date(serverResult.user.updatedAt),
           };
@@ -73,7 +73,7 @@ function SignInModal({ children }: { children: React.ReactNode }) {
 
   const handleGoogleSignIn = async () => {
     try {
-      const result = await signInWithPopup(auth, googleProvider);
+      const result = await signInWithPopup(getFirebaseAuth(), googleProvider);
       const user = result.user;
 
       const formData = new FormData();
@@ -89,15 +89,15 @@ function SignInModal({ children }: { children: React.ReactNode }) {
             toast.error(serverResult.message || 'Server error!')
           } else {
             if (serverResult.user) {
-              const user: Omit<User, "password"> = {
+              const user: SessionUser = {
                 id: serverResult.user.id,
                 email: serverResult.user.email,
                 username: serverResult.user.username,
                 bio: serverResult.user.bio ?? null,
-                name: serverResult.user.name ?? null,
-                image: serverResult.user.image ?? null,
-                website: serverResult.user.website ?? null,
-                location: serverResult.user.location ?? null,
+                fristName: serverResult.user.fristName, lastName: serverResult.user.lastName ?? null,
+                avatar: serverResult.user.avatar ?? null,
+                occupation: serverResult.user.occupation ?? null,
+                address: serverResult.user.address ?? null,
                 createdAt: new Date(serverResult.user.createdAt),
                 updatedAt: new Date(serverResult.user.updatedAt),
               }

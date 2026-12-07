@@ -11,11 +11,11 @@ import { signInSchema } from './validation'
 import { signIn, signInWithGoogle } from '@/actions/user.action'
 import { useAppContext } from '@/app/context-provider'
 import { useRouter } from 'next/navigation'
-import { User } from '@prisma/client'
+import type { SessionUser } from '@/app/context-provider'
 import toast from 'react-hot-toast'
 import GoogleButton from 'react-google-button'
 import { signInWithPopup } from 'firebase/auth'
-import { auth, googleProvider } from '../../../../config/firebase-config'
+import { getFirebaseAuth, googleProvider } from '../../../../config/firebase-config'
 
 function SignIn() {
     const [processing, setProcessing] = useState(false);
@@ -56,15 +56,15 @@ function SignIn() {
                     setErrors(serverResult.errors)
                 }
                 if (serverResult.user) {
-                    const user: Omit<User, "password"> = {
+                    const user: SessionUser = {
                         id: serverResult.user.id,
                         email: serverResult.user.email,
                         username: serverResult.user.username,
-                        name: serverResult.user.name ?? null,
+                        fristName: serverResult.user.fristName, lastName: serverResult.user.lastName ?? null,
                         bio: serverResult.user.bio ?? null,
-                        image: serverResult.user.image ?? null,
-                        location: serverResult.user.location ?? null,
-                        website: serverResult.user.website ?? null,
+                        avatar: serverResult.user.avatar ?? null,
+                        address: serverResult.user.address ?? null,
+                        occupation: serverResult.user.occupation ?? null,
                         createdAt: new Date(serverResult.user.createdAt),
                         updatedAt: new Date(serverResult.user.updatedAt),
                     }
@@ -104,7 +104,7 @@ function SignIn() {
 
     const handleGoogleSignIn = async () => {
         try {
-            const result = await signInWithPopup(auth, googleProvider);
+            const result = await signInWithPopup(getFirebaseAuth(), googleProvider);
             const user = result.user;
 
             const formData = new FormData();
@@ -120,15 +120,15 @@ function SignIn() {
                         toast.error(serverResult.message || 'Server error!')
                     } else {
                         if (serverResult.user) {
-                            const user: Omit<User, "password"> = {
+                            const user: SessionUser = {
                                 id: serverResult.user.id,
                                 email: serverResult.user.email,
                                 username: serverResult.user.username,
-                                name: serverResult.user.name ?? null,
+                                fristName: serverResult.user.fristName, lastName: serverResult.user.lastName ?? null,
                                 bio: serverResult.user.bio ?? null,
-                                image: serverResult.user.image ?? null,
-                                location: serverResult.user.location ?? null,
-                                website: serverResult.user.website ?? null,
+                                avatar: serverResult.user.avatar ?? null,
+                                address: serverResult.user.address ?? null,
+                                occupation: serverResult.user.occupation ?? null,
                                 createdAt: new Date(serverResult.user.createdAt),
                                 updatedAt: new Date(serverResult.user.updatedAt),
                             }

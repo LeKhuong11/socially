@@ -21,12 +21,12 @@ async function WhoToFollow() {
               <div className="flex items-center gap-1">
                 <Link href={`/profile/${user.username}`}>
                   <Avatar>
-                    <AvatarImage src={user.image || "/images/avatar-default.jpg"} />
+                    <AvatarImage src={user.avatar || "/images/avatar-default.jpg"} />
                   </Avatar>
                 </Link>
                 <div className="text-xs">
                   <Link href={`/profile/${user.username}`} className="font-medium cursor-pointer">
-                    {user.name}
+                    {[user.fristName, user.lastName].filter(Boolean).join(" ") || user.username}
                   </Link>
                   <p className="text-muted-foreground">@{user.username}</p>
                   <p className="text-muted-foreground">{user._count.followers} followers</p>

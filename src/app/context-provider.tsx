@@ -4,15 +4,17 @@ import { getUserFromToken } from "@/actions/user.action";
 import { User } from "@prisma/client";
 import { createContext, useContext, useEffect, useState } from "react";
 
+export type SessionUser = Pick<User, "id" | "email" | "username" | "fristName" | "lastName" | "bio" | "avatar" | "address" | "occupation" | "createdAt" | "updatedAt">;
+
 interface AuthContextType {
-    user: Omit<User, "password"> | null;
-    setUser: (user: Omit<User, "password"> | null) => void;
+    user: SessionUser | null;
+    setUser: (user: SessionUser | null) => void;
 }
 
 const AppContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-    const [user, setUser] = useState<Omit<User, "password"> | null>(null);
+    const [user, setUser] = useState<SessionUser | null>(null);
 
     useEffect(() => {
         async function fetchUser() {
@@ -20,7 +22,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             const user = await getUserFromToken();
             
             if (user) {
-              setUser(user as Omit<User, "password">);
+              setUser(user);
             } else {
               setUser(null);
             }

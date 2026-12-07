@@ -1,0 +1,123 @@
+enum MediaType {
+  IMAGE
+  VIDEO
+}
+
+enum PostStatus {
+  PUBLISHED
+  PENDING // Awaiting group admin approval.
+  REJECTED
+}
+
+enum ReactionType {
+  LIKE
+  LOVE
+  HAHA
+  WOW
+  SAD
+  ANGRY
+}
+
+model Post {
+  id           String     @id @default(cuid())
+  authorId     String
+  groupId      String? // Null for posts on a personal profile.
+  sharedPostId String? // References the original post when sharing.
+  content      String?
+  visibility   Visibility @default(PUBLIC) // Group posts use the group's visibility.
+  status       PostStatus @default(PUBLISHED)
+
+  /// Authors can hide and show a post while preserving its audience.
+  isHidden     Boolean    @default(false)
+  archivedAt   DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  deletedAt    DateTime?
+
+  author     User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  group      Group? @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  sharedPost Post?  @relation("PostShares", fields: [sharedPostId], references: [id], onDelete: SetNull)
+  shares     Post[] @relation("PostShares")
+
+  media         PostMedia[]
+  comments      PostComment[]
+  reactions     PostReaction[]
+  savedBy       SavedPost[]
+  notifications Notification[]
+
+  @@index([authorId, createdAt])
+  @@index([groupId, createdAt])
+  @@index([createdAt])
+  @@index([sharedPostId])
+}
+
+model PostMedia {
+  id       String    @id @default(cuid())
+  postId   String
+  url      String
+  type     MediaType @default(IMAGE)
+  position Int       @default(0)
+  width    Int?
+  height   Int?
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId, position])
+}
+
+model PostComment {
+  id        String    @id @default(cuid())
+  postId    String
+  authorId  String
+  parentId  String? // Null for top-level comments. Replies reference their parent.
+  content   String?
+  image     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  post    Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author  User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent  PostComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies PostComment[] @relation("CommentReplies")
+
+  reactions     PostReaction[]
+  notifications Notification[]
+
+  @@index([postId, createdAt])
+  @@index([parentId, createdAt])
+  @@index([authorId])
+}
+
+// Reactions replace likes and can target posts or comments.
+// Exactly one of postId and commentId must be set.
+// Enforce this rule with a database CHECK constraint in a migration.
+model PostReaction {
+  id        String       @id @default(cuid())
+  userId    String
+  postId    String?
+  commentId String?
+  type      ReactionType @default(LIKE)
+  createdAt DateTime     @default(now())
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post    Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  comment PostComment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId])
+  @@unique([userId, commentId])
+  @@index([postId, type])
+  @@index([commentId, type])
+}
+
+model SavedPost {
+  userId    String
+  postId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+  @@index([userId, createdAt])
+}

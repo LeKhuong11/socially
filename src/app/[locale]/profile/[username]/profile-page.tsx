@@ -35,10 +35,11 @@ function ProfilePage({userProfile, posts, likedPosts, isFollowing: initialIsFoll
     const [isUpdatingFollow, setIsUpdatingFollow] = useState(false);
 
     const [editForm, setEditForm] = useState({
-        name: userProfile.name || "",
+        fristName: userProfile.fristName || "",
+        lastName: userProfile.lastName || "",
         bio: userProfile.bio || "",
-        location: userProfile.location || "",
-        website: userProfile.website || "",
+        address: userProfile.address || "",
+        occupation: userProfile.occupation || "",
     });
 
     const handleEditSubmit = async () => {
@@ -81,9 +82,9 @@ function ProfilePage({userProfile, posts, likedPosts, isFollowing: initialIsFoll
                 <CardContent className="pt-6">
                 <div className="flex flex-col items-center text-center">
                     <Avatar className="w-24 h-24">
-                      <AvatarImage src={userProfile.image || "/images/avatar-default.jpg"} />
+                      <AvatarImage src={userProfile.avatar || "/images/avatar-default.jpg"} />
                     </Avatar>
-                    <h1 className="mt-4 text-2xl font-bold">{userProfile.name ?? userProfile.username}</h1>
+                    <h1 className="mt-4 text-2xl font-bold">{[userProfile.fristName, userProfile.lastName].filter(Boolean).join(" ") || userProfile.username}</h1>
                     <p className="text-muted-foreground">@{userProfile.username}</p>
                     <p className="mt-2 text-sm">{userProfile.bio}</p>
 
@@ -156,22 +157,16 @@ function ProfilePage({userProfile, posts, likedPosts, isFollowing: initialIsFoll
 
                     {/* LOCATION & WEBSITE */}
                     <div className="w-full mt-6 space-y-2 text-sm">
-                    {userProfile.location && (
+                    {userProfile.address && (
                         <div className="flex items-center text-muted-foreground">
                         <MapPinIcon className="size-4 mr-2" />
-                        {userProfile.location}
+                        {userProfile.address}
                         </div>
                     )}
-                    {userProfile.website && (
+                    {userProfile.occupation && (
                         <div className="flex items-center text-muted-foreground">
                         <LinkIcon className="size-4 mr-2" />
-                        <a href={userProfile.website.startsWith("http") ? userProfile.website : `https://${userProfile.website}`}
-                            className="hover:underline"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            {userProfile.website}
-                        </a>
+                        <span>{userProfile.occupation}</span>
                         </div>
                     )}
                     <div className="flex items-center text-muted-foreground">
@@ -230,12 +225,20 @@ function ProfilePage({userProfile, posts, likedPosts, isFollowing: initialIsFoll
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label>Name</Label>
+                <Label>First name</Label>
                 <Input
-                  name="name"
-                  value={editForm.name}
-                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  name="fristName"
+                  value={editForm.fristName}
+                  onChange={(e) => setEditForm({ ...editForm, fristName: e.target.value })}
                   placeholder="Your name"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Last name</Label>
+                <Input
+                  name="lastName"
+                  value={editForm.lastName}
+                  onChange={(e) => setEditForm({ ...editForm, lastName: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
@@ -249,21 +252,21 @@ function ProfilePage({userProfile, posts, likedPosts, isFollowing: initialIsFoll
                 />
               </div>
               <div className="space-y-2">
-                <Label>Location</Label>
+                <Label>Address</Label>
                 <Input
-                  name="location"
-                  value={editForm.location}
-                  onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
+                  name="address"
+                  value={editForm.address}
+                  onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
                   placeholder="Where are you based?"
                 />
               </div>
               <div className="space-y-2">
-                <Label>Website</Label>
+                <Label>Occupation</Label>
                 <Input
-                  name="website"
-                  value={editForm.website}
-                  onChange={(e) => setEditForm({ ...editForm, website: e.target.value })}
-                  placeholder="Your personal website"
+                  name="occupation"
+                  value={editForm.occupation}
+                  onChange={(e) => setEditForm({ ...editForm, occupation: e.target.value })}
+                  placeholder="Your occupation"
                 />
               </div>
             </div>

@@ -21,11 +21,11 @@ async function Sidebar() {
               className="flex flex-col items-center justify-center"
             >
               <Avatar className="w-20 h-20 border-2">
-                <AvatarImage src={user.image || "/images/avatar-default.jpg"} />
+                <AvatarImage src={user.avatar || "/images/avatar-default.jpg"} />
               </Avatar>
 
               <div className="mt-4 space-y-1">
-                <h3 className="font-semibold">{user.name}</h3>
+                <h3 className="font-semibold">{[user.fristName, user.lastName].filter(Boolean).join(" ") || user.username}</h3>
                 <p className="text-sm text-muted-foreground">{user.username}</p>
               </div>
             </Link>
@@ -50,16 +50,16 @@ async function Sidebar() {
             <div className="w-full space-y-2 text-sm">
               <div className="flex items-center text-muted-foreground">
                 <MapPinIcon className="w-4 h-4 mr-2" />
-                {user.location || "No location"}
+                {user.address || "No address"}
               </div>
               <div className="flex items-center text-muted-foreground">
                 <LinkIcon className="w-4 h-4 mr-2 shrink-0" />
-                {user.website ? (
-                  <a href={`${user.website}`} className="hover:underline truncate" target="_blank">
-                    {user.website}
-                  </a>
+                {user.occupation ? (
+                  <span className="truncate">
+                    {user.occupation}
+                  </span>
                 ) : (
-                  "No website"
+                  "No occupation"
                 )}
               </div>
             </div>

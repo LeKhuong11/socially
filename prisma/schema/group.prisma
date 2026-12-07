@@ -1,0 +1,50 @@
+enum GroupPrivacy {
+  PUBLIC
+  PRIVATE
+}
+
+enum GroupRole {
+  OWNER
+  ADMIN
+  MODERATOR
+  MEMBER
+}
+
+enum MemberStatus {
+  PENDING
+  ACTIVE
+  BANNED
+}
+
+model Group {
+  id                  String       @id @default(cuid())
+  name                String
+  slug                String       @unique
+  description         String?
+  image               String?
+  coverImage          String?
+  privacy             GroupPrivacy @default(PUBLIC)
+  requirePostApproval Boolean      @default(false)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  members       GroupMember[]
+  posts         Post[]
+  notifications Notification[]
+}
+
+model GroupMember {
+  id       String       @id @default(cuid())
+  groupId  String
+  userId   String
+  role     GroupRole    @default(MEMBER)
+  status   MemberStatus @default(ACTIVE)
+  joinedAt DateTime     @default(now())
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+  @@index([userId, status])
+  @@index([groupId, status])
+}

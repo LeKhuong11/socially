@@ -35,7 +35,7 @@ Google và tải ảnh cần cấu hình dịch vụ tương ứng. API mẫu `/
 | `src/components` | Thành phần giao diện |
 | `src/lib/prisma.ts` | Prisma client dùng chung |
 | `config/firebase-config.ts` | Cấu hình Firebase |
-| `prisma/schema.prisma` | Cấu trúc bảng và quan hệ |
+| `prisma/schema/` | Schema Prisma chia theo nhóm tài khoản, quan hệ xã hội, bài viết, nhóm, tin nhắn và thông báo |
 | `messages` | Bản dịch Việt/Anh |
 | `public` | Tài nguyên tĩnh |
 | `docker` | Dockerfile và các file Compose |

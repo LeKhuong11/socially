@@ -1,0 +1,91 @@
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum Visibility {
+  PUBLIC
+  FRIENDS
+  ONLY_ME
+}
+
+enum WhoCanMessage {
+  EVERYONE
+  FRIENDS
+  NOBODY
+}
+
+enum Theme {
+  SYSTEM
+  LIGHT
+  DARK
+}
+
+model User {
+  id                   String    @id @default(cuid())
+  email                String    @unique
+  username             String    @unique
+  password             String?
+  lastPasswordChangeAt DateTime?
+  fristName            String?
+  lastName             String?
+  bio                  String?
+  address              String?
+  occupation           String?
+  avatar               String?
+  coverPhoto           String?
+  birthday             DateTime?
+  gender               Gender?
+  lastSeenAt           DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  deletedAt            DateTime?
+
+  settings UserSettings?
+
+  posts      Post[]
+  comments   PostComment[]
+  reactions  PostReaction[]
+  savedPosts SavedPost[]
+
+  following Follows[] @relation("follower")
+  followers Follows[] @relation("following")
+
+  friendRequestsSent     Friendship[] @relation("friendshipRequester")
+  friendRequestsReceived Friendship[] @relation("friendshipAddressee")
+
+  blocking  Block[] @relation("blocker")
+  blockedBy Block[] @relation("blocked")
+
+  groupMemberships GroupMember[]
+  conversations    ConversationParticipant[]
+  messages         Message[]
+
+  notificationsCreated Notification[] @relation("notificationCreator")
+  notifications        Notification[] @relation("userNotifications")
+}
+
+model UserSettings {
+  id     String @id @default(cuid())
+  userId String @unique
+
+  // Privacy
+  profileVisibility     Visibility    @default(PUBLIC)
+  friendListVisibility  Visibility    @default(FRIENDS)
+  defaultPostVisibility Visibility    @default(PUBLIC)
+  whoCanMessage         WhoCanMessage @default(EVERYONE)
+
+  // Notifications
+  notifyReactions      Boolean @default(true)
+  notifyComments       Boolean @default(true)
+  notifyFriendRequests Boolean @default(true)
+  notifyGroups         Boolean @default(true)
+
+  // Appearance
+  theme    Theme  @default(SYSTEM)
+  language String @default("vi")
+
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

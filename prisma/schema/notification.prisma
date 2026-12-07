@@ -1,0 +1,35 @@
+enum NotificationType {
+  REACTION
+  COMMENT
+  REPLY
+  MENTION
+  FOLLOW
+  FRIEND_REQUEST
+  FRIEND_ACCEPTED
+  POST_SHARE
+  GROUP_INVITE
+  GROUP_JOIN_REQUEST
+  GROUP_JOIN_APPROVED
+  GROUP_POST
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String // Notification recipient.
+  creatorId String // User who triggered the notification.
+  type      NotificationType
+  postId    String?
+  commentId String?
+  groupId   String?
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  user    User     @relation("userNotifications", fields: [userId], references: [id], onDelete: Cascade)
+  creator User     @relation("notificationCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  post    Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  comment PostComment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  group   Group?   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, read, createdAt])
+}
