@@ -1,0 +1,2 @@
+docker-start-wsl.sh text eol=lf
+.env.example text eol=lf

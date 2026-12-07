@@ -19,7 +19,7 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app)
+const getFirebaseAuth = () => getAuth(app)
 const googleProvider = new GoogleAuthProvider();
 
-export { auth, googleProvider };
+export { getFirebaseAuth, googleProvider };

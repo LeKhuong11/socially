@@ -1,0 +1,18 @@
+services:
+  app:
+    image: socially-dev:local
+    build:
+      target: deps
+    command: ["npm", "run", "dev", "--", "--hostname", "0.0.0.0"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/tasks').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+    environment:
+      WATCHPACK_POLLING: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ..:/app
+      - /app/node_modules
+      - /app/.next
