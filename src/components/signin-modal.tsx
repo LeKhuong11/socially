@@ -16,6 +16,7 @@ import { useRouter } from 'next/navigation';
 
 
 function SignInModal({ children }: { children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [clientErrors, setClientErrors] = useState<{ [key: string]: string[] }>({});
   const { setUser } = useAppContext();
@@ -60,15 +61,19 @@ function SignInModal({ children }: { children: React.ReactNode }) {
             createdAt: new Date(serverResult.user.createdAt),
             updatedAt: new Date(serverResult.user.updatedAt),
           };
-          setUser(user.id ? user : null);
+          setUser(user);
+          setOpen(false);
+          router.refresh();
         } else {
-          setUser(null);
+          setClientErrors(serverResult.errors || {});
+          toast.error(serverResult.message || "Sign in failed");
+          return;
         }
         toast.success(serverResult.message || "Sign in successfully!");
       })
       .catch(() => {
-        setProcessing(false);
-      });
+        toast.error("Sign in failed");
+      }).finally(() => setProcessing(false));
   };
 
   const handleGoogleSignIn = async () => {
@@ -103,7 +108,8 @@ function SignInModal({ children }: { children: React.ReactNode }) {
               }
               setUser(user.id ? user : null)
             }
-            router.push('/')
+            setOpen(false)
+            router.refresh()
             toast.success(serverResult.message || 'Sign in successfully!')
           }
         })
@@ -117,7 +123,7 @@ function SignInModal({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {children}
       </DialogTrigger>

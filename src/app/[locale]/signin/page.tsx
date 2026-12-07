@@ -54,6 +54,7 @@ function SignIn() {
             .then((serverResult) => {
                 if (serverResult?.errors) {
                     setErrors(serverResult.errors)
+                    return
                 }
                 if (serverResult.user) {
                     const user: SessionUser = {
@@ -70,14 +71,16 @@ function SignIn() {
                     }
                     setUser(user.id ? user : null)
                 } else {
-                    setUser(null)
+                    toast.error(serverResult.message || "Sign in failed")
+                    return
                 }
-                router.push('/')
+                router.replace('/')
+                        router.refresh()
                 toast.success(serverResult.message || 'Sign in successfully!')
 
             }).catch(() => {
-                setProcessing(false)
-            })
+                toast.error("Sign in failed")
+            }).finally(() => setProcessing(false))
     }
 
     const handleInputChange = (field: string, value: string) => {
@@ -134,7 +137,8 @@ function SignIn() {
                             }
                             setUser(user.id ? user : null)
                         }
-                        router.push('/')
+                        router.replace('/')
+                        router.refresh()
                         toast.success(serverResult.message || 'Sign in successfully!')
                     }
                 })

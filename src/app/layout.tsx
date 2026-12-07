@@ -1,6 +1,7 @@
 import localFont from "next/font/local";
 import { AppProvider } from "./context-provider";
 import "./globals.css";
+import { getUserFromToken } from "@/actions/user.action";
  
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -13,8 +14,9 @@ const geistMono = localFont({
   weight: "100 900",
 });
 
-function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <AppProvider>
+async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const user = await getUserFromToken();
+  return <AppProvider initialUser={user}>
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
     <head>
           <link rel="icon" href="/images/logo.jpg" />

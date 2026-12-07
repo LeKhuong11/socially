@@ -1,6 +1,5 @@
 "use client"
 
-import { getUserFromToken } from "@/actions/user.action";
 import { User } from "@prisma/client";
 import { createContext, useContext, useEffect, useState } from "react";
 
@@ -13,27 +12,10 @@ interface AuthContextType {
 
 const AppContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AppProvider({ children }: { children: React.ReactNode }) {
-    const [user, setUser] = useState<SessionUser | null>(null);
+export function AppProvider({ children, initialUser }: { children: React.ReactNode; initialUser: SessionUser | null }) {
+    const [user, setUser] = useState<SessionUser | null>(initialUser);
 
-    useEffect(() => {
-        async function fetchUser() {
-          try {
-            const user = await getUserFromToken();
-            
-            if (user) {
-              setUser(user);
-            } else {
-              setUser(null);
-            }
-            
-          } catch (error) {
-            console.error("Failed to fetch user", error);
-          }
-        }
-    
-        fetchUser();
-      }, []);
+    useEffect(() => { setUser(initialUser); }, [initialUser]);
 
     return <AppContext.Provider value={{ user, setUser }}>
         {children}
