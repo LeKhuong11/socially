@@ -25,7 +25,7 @@ async function Sidebar() {
               </Avatar>
 
               <div className="mt-4 space-y-1">
-                <h3 className="font-semibold">{[user.fristName, user.lastName].filter(Boolean).join(" ") || user.username}</h3>
+                <h3 className="font-semibold">{[user.firstName, user.lastName].filter(Boolean).join(" ") || user.username}</h3>
                 <p className="text-sm text-muted-foreground">{user.username}</p>
               </div>
             </Link>

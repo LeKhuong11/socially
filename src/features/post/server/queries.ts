@@ -13,7 +13,7 @@ export async function getPosts() {
           author: {
             select: {
               id: true,
-              fristName: true, lastName: true,
+              firstName: true, lastName: true,
               avatar: true,
               username: true,
             },
@@ -25,7 +25,7 @@ export async function getPosts() {
                   id: true,
                   username: true,
                   avatar: true,
-                  fristName: true, lastName: true,
+                  firstName: true, lastName: true,
                 },
               },
             },

@@ -11,25 +11,41 @@ enum NotificationType {
   GROUP_JOIN_REQUEST
   GROUP_JOIN_APPROVED
   GROUP_POST
+  POST_TAG
+  POST_TAG_PENDING_REVIEW
+  COMMENT_REACTION
+  COMMENT_MENTION
+  GROUP_POST_APPROVED
+  GROUP_POST_REJECTED
+  LOGIN_ALERT
+  REPORT_RESOLVED
+  SYSTEM
 }
 
 model Notification {
-  id        String           @id @default(cuid())
-  userId    String // Notification recipient.
-  creatorId String // User who triggered the notification.
-  type      NotificationType
-  postId    String?
-  commentId String?
-  groupId   String?
-  read      Boolean          @default(false)
-  createdAt DateTime         @default(now())
+  targetType TargetType?
+  targetId   String?
+  groupKey   String?          @db.VarChar(150)
+  actorCount Int              @default(1)
+  data       Json?
+  readAt     DateTime?
+  id         String           @id @default(cuid())
+  userId     String // Notification recipient.
+  creatorId  String // User who triggered the notification.
+  type       NotificationType
+  postId     String?
+  commentId  String?
+  groupId    String?
+  read       Boolean          @default(false)
+  createdAt  DateTime         @default(now())
 
-  user    User     @relation("userNotifications", fields: [userId], references: [id], onDelete: Cascade)
-  creator User     @relation("notificationCreator", fields: [creatorId], references: [id], onDelete: Cascade)
-  post    Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user    User         @relation("userNotifications", fields: [userId], references: [id], onDelete: Cascade)
+  creator User         @relation("notificationCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  post    Post?        @relation(fields: [postId], references: [id], onDelete: Cascade)
   comment PostComment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
-  group   Group?   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  group   Group?       @relation(fields: [groupId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+  @@index([userId, groupKey])
   @@index([userId, read, createdAt])
 }

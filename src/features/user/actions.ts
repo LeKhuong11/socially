@@ -10,7 +10,7 @@ export async function updateProfile(formData: FormData) {
         const userId = await getDbUserId();
         if (!userId) throw new Error("Unauthorized");
 
-        const name = formData.get("fristName") as string;
+        const name = formData.get("firstName") as string;
         const bio = formData.get("bio") as string;
         const address = formData.get("address") as string;
         const occupation = formData.get("occupation") as string;
@@ -18,7 +18,7 @@ export async function updateProfile(formData: FormData) {
         const user = await prisma.user.update({
             where: { id: userId },
             data: {
-                fristName: name,
+                firstName: name,
                 lastName: formData.get("lastName") as string,
                 bio,
                 address,

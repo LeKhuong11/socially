@@ -1,14 +1,9 @@
-enum FriendshipStatus {
-  PENDING
-  ACCEPTED
-  DECLINED
-}
-
 model Follows {
-  id          String   @id @default(cuid())
-  followerId  String
-  followingId String
-  createdAt   DateTime @default(now())
+  snoozedUntil DateTime?
+  id           String    @id @default(cuid())
+  followerId   String
+  followingId  String
+  createdAt    DateTime  @default(now())
 
   follower  User @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
   following User @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
@@ -17,23 +12,16 @@ model Follows {
   @@index([followingId])
 }
 
-// Friend requests and friendships share one table.
-// An accepted request represents a friendship.
-// Check both directions before creating a request.
 model Friendship {
-  id          String           @id @default(cuid())
-  requesterId String
-  addresseeId String
-  status      FriendshipStatus @default(PENDING)
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  userId    String
+  friendId  String
+  createdAt DateTime @default(now())
+  user      User     @relation("FriendshipUser", fields: [userId], references: [id], onDelete: Cascade)
+  friend    User     @relation("FriendshipFriend", fields: [friendId], references: [id], onDelete: Cascade)
 
-  requester User @relation("friendshipRequester", fields: [requesterId], references: [id], onDelete: Cascade)
-  addressee User @relation("friendshipAddressee", fields: [addresseeId], references: [id], onDelete: Cascade)
-
-  @@unique([requesterId, addresseeId])
-  @@index([addresseeId, status])
-  @@index([requesterId, status])
+  @@id([userId, friendId])
+  @@index([friendId])
+  @@map("FriendshipEdge")
 }
 
 model Block {
@@ -47,4 +35,31 @@ model Block {
 
   @@unique([blockerId, blockedId])
   @@index([blockedId])
+}
+
+enum FriendRequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED @map("DECLINED")
+  CANCELED
+
+  @@map("FriendshipStatus")
+}
+
+model FriendRequest {
+  id          String              @id @default(cuid())
+  senderId    String              @map("requesterId")
+  receiverId  String              @map("addresseeId")
+  status      FriendRequestStatus @default(PENDING)
+  respondedAt DateTime?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  sender   User @relation("FriendRequestSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("FriendRequestReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId])
+  @@index([receiverId, status])
+  @@index([senderId, status])
+  @@map("Friendship")
 }

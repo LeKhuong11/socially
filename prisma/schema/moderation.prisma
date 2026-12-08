@@ -1,0 +1,41 @@
+enum TargetType {
+  USER
+  POST
+  COMMENT
+  MESSAGE
+  GROUP
+}
+
+enum ReportReason {
+  SPAM
+  NUDITY
+  VIOLENCE
+  HARASSMENT
+  HATE_SPEECH
+  FALSE_INFORMATION
+  SCAM
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  RESOLVED
+  DISMISSED
+}
+
+model Report {
+  id          String       @id @default(cuid())
+  reporterId  String
+  targetType  TargetType
+  targetId    String
+  reason      ReportReason
+  description String?      @db.VarChar(1000)
+  status      ReportStatus @default(PENDING)
+  resolvedAt  DateTime?
+  createdAt   DateTime     @default(now())
+
+  reporter User @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@unique([reporterId, targetType, targetId])
+  @@index([status, createdAt])
+}

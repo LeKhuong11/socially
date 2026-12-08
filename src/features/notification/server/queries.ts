@@ -16,7 +16,7 @@ export async function getNotifications() {
                 creator: {
                     select: {
                         id: true,
-                        fristName: true, lastName: true,
+                        firstName: true, lastName: true,
                         username: true,
                         avatar: true,
                     },

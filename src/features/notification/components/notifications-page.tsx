@@ -87,7 +87,7 @@ function Notifications() {
                       {getNotificationType(notification.type)}
                       <span>
                         <span className="font-medium">
-                          {[notification.creator.fristName, notification.creator.lastName].filter(Boolean).join(" ") || notification.creator.username}
+                          {[notification.creator.firstName, notification.creator.lastName].filter(Boolean).join(" ") || notification.creator.username}
                         </span>{" "}
                         {notification.type === "FOLLOW"
                           ? t('Start following you')
@@ -116,7 +116,7 @@ function Notifications() {
                           {notification.type === "COMMENT" && notification.comment && (
                             <div className="mx-4 text-sm p-2 bg-accent/80 rounded-md">
                                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 \">
-                                  <span className="font-bold text-sm">{[notification.creator.fristName, notification.creator.lastName].filter(Boolean).join(" ") || notification.creator.username}</span>
+                                  <span className="font-bold text-sm">{[notification.creator.firstName, notification.creator.lastName].filter(Boolean).join(" ") || notification.creator.username}</span>
                                 </div>
                                 <p className="text-sm font-thin break-words">{notification.comment.content}</p>
                             </div>

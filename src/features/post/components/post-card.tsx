@@ -110,7 +110,7 @@ function PostCard({ post, dbUserId, isOwnPost }: { post: Post; dbUserId: string 
                     href={`/profile/${post.author.username}`}
                     className="font-semibold truncate"
                   >
-                    {[post.author.fristName, post.author.lastName].filter(Boolean).join(" ") || post.author.username}
+                    {[post.author.firstName, post.author.lastName].filter(Boolean).join(" ") || post.author.username}
                   </Link>
                   <div style={{ margin: 0 }} className="text-xs text-muted-foreground">
                     <span>{formatRelative(subDays(new Date(post.createdAt), 3), new Date(), { locale: locale === 'vi' ? vi : enUS })}</span>
@@ -181,7 +181,7 @@ function PostCard({ post, dbUserId, isOwnPost }: { post: Post; dbUserId: string 
                     <div>
                       <div className="flex-1 min-w-0 dark:bg-[#303031] bg-[#f3f3f3] py-1 px-3 rounded-lg">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 \">
-                          <span className="font-bold text-sm">{[comment.author.fristName, comment.author.lastName].filter(Boolean).join(" ") || comment.author.username}</span>
+                          <span className="font-bold text-sm">{[comment.author.firstName, comment.author.lastName].filter(Boolean).join(" ") || comment.author.username}</span>
                         </div>
                         <p className="text-sm font-thin break-words">{comment.content}</p>
                       </div>

@@ -36,7 +36,7 @@ function ProfilePage({userProfile, posts, likedPosts, isFollowing: initialIsFoll
     const [isUpdatingFollow, setIsUpdatingFollow] = useState(false);
 
     const [editForm, setEditForm] = useState({
-        fristName: userProfile.fristName || "",
+        firstName: userProfile.firstName || "",
         lastName: userProfile.lastName || "",
         bio: userProfile.bio || "",
         address: userProfile.address || "",
@@ -85,7 +85,7 @@ function ProfilePage({userProfile, posts, likedPosts, isFollowing: initialIsFoll
                     <Avatar className="w-24 h-24">
                       <AvatarImage src={userProfile.avatar || "/images/avatar-default.jpg"} />
                     </Avatar>
-                    <h1 className="mt-4 text-2xl font-bold">{[userProfile.fristName, userProfile.lastName].filter(Boolean).join(" ") || userProfile.username}</h1>
+                    <h1 className="mt-4 text-2xl font-bold">{[userProfile.firstName, userProfile.lastName].filter(Boolean).join(" ") || userProfile.username}</h1>
                     <p className="text-muted-foreground">@{userProfile.username}</p>
                     <p className="mt-2 text-sm">{userProfile.bio}</p>
 
@@ -228,9 +228,9 @@ function ProfilePage({userProfile, posts, likedPosts, isFollowing: initialIsFoll
               <div className="space-y-2">
                 <Label>First name</Label>
                 <Input
-                  name="fristName"
-                  value={editForm.fristName}
-                  onChange={(e) => setEditForm({ ...editForm, fristName: e.target.value })}
+                  name="firstName"
+                  value={editForm.firstName}
+                  onChange={(e) => setEditForm({ ...editForm, firstName: e.target.value })}
                   placeholder="Your name"
                 />
               </div>

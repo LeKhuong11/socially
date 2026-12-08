@@ -73,7 +73,7 @@ export async function signInWithGoogle(formData: FormData) {
         data: {
           email,
           username,
-          fristName: name.trim().split(/\s+/)[0],
+          firstName: name.trim().split(/\s+/)[0],
           lastName: name.trim().split(/\s+/).slice(1).join(" ") || null,
           password: '',
           avatar,
@@ -134,7 +134,7 @@ export async function signUp(formData: FormData) {
     const passwordHash = await bcrypt.hash(password, 10)
     await prisma.user.create({
       data: {
-        fristName: name.trim().split(/\s+/)[0],
+        firstName: name.trim().split(/\s+/)[0],
           lastName: name.trim().split(/\s+/).slice(1).join(" ") || null,
         email,
         password: passwordHash,

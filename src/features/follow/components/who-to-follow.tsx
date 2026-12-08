@@ -26,7 +26,7 @@ async function WhoToFollow() {
                 </Link>
                 <div className="text-xs">
                   <Link href={`/profile/${user.username}`} className="font-medium cursor-pointer">
-                    {[user.fristName, user.lastName].filter(Boolean).join(" ") || user.username}
+                    {[user.firstName, user.lastName].filter(Boolean).join(" ") || user.username}
                   </Link>
                   <p className="text-muted-foreground">@{user.username}</p>
                   <p className="text-muted-foreground">{user._count.followers} followers</p>

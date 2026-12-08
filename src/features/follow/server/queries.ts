@@ -29,7 +29,7 @@ export async function getRandomUsers() {
       },
       select: {
         id: true,
-        fristName: true, lastName: true,
+        firstName: true, lastName: true,
         username: true,
         avatar: true,
         _count: {

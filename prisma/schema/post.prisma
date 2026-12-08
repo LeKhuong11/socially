@@ -1,15 +1,20 @@
 enum MediaType {
+  GIF
+  FILE
   IMAGE
   VIDEO
 }
 
 enum PostStatus {
+  DRAFT
+  ARCHIVED
   PUBLISHED
   PENDING // Awaiting group admin approval.
   REJECTED
 }
 
 enum ReactionType {
+  CARE
   LIKE
   LOVE
   HAHA
@@ -19,20 +24,42 @@ enum ReactionType {
 }
 
 model Post {
-  id           String     @id @default(cuid())
-  authorId     String
-  groupId      String? // Null for posts on a personal profile.
-  sharedPostId String? // References the original post when sharing.
-  content      String?
-  visibility   Visibility @default(PUBLIC) // Group posts use the group's visibility.
-  status       PostStatus @default(PUBLISHED)
+  audiences         PostAudience[]
+  tags              PostTag[]
+  views             PostView[]
+  hashtags          PostHashtag[]
+  hiddenBy          HiddenPost[]
+  editHistory       PostEditHistory[]
+  poll              Poll?
+  sharedInMsgs      Message[]
+  type              PostType          @default(NORMAL)
+  backgroundStyle   String?           @db.VarChar(50)
+  feeling           String?           @db.VarChar(100)
+  locationName      String?           @db.VarChar(255)
+  linkUrl           String?
+  linkPreview       Json?
+  isAnonymous       Boolean           @default(false)
+  commentPermission CommentPermission @default(EVERYONE)
+  hideReactionCount Boolean           @default(false)
+  allowShare        Boolean           @default(true)
+  isPinned          Boolean           @default(false)
+  publishedAt       DateTime?
+  editedAt          DateTime?
+  rejectReason      String?           @db.VarChar(500)
+  id                String            @id @default(cuid())
+  authorId          String
+  groupId           String? // Null for posts on a personal profile.
+  sharedPostId      String? // References the original post when sharing.
+  content           String?
+  visibility        Visibility        @default(PUBLIC) // Group posts use the group's visibility.
+  status            PostStatus        @default(PUBLISHED)
 
   /// Authors can hide and show a post while preserving its audience.
-  isHidden     Boolean    @default(false)
-  archivedAt   DateTime?
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-  deletedAt    DateTime?
+  isHidden   Boolean   @default(false)
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
 
   author     User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
   group      Group? @relation(fields: [groupId], references: [id], onDelete: Cascade)
@@ -52,6 +79,9 @@ model Post {
 }
 
 model PostMedia {
+  mediaId  String?
+  media    Media?    @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+  caption  String?   @db.VarChar(500)
   id       String    @id @default(cuid())
   postId   String
   url      String
@@ -62,22 +92,30 @@ model PostMedia {
 
   post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
 
+  @@index([mediaId])
   @@index([postId, position])
 }
 
 model PostComment {
-  id        String    @id @default(cuid())
-  postId    String
-  authorId  String
-  parentId  String? // Null for top-level comments. Replies reference their parent.
-  content   String?
-  image     String?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  commentReactions CommentReaction[]
+  mediaId          String?
+  stickerId        String?
+  media            Media?            @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+  sticker          Sticker?          @relation(fields: [stickerId], references: [id], onDelete: SetNull)
+  isHidden         Boolean           @default(false)
+  editedAt         DateTime?
+  id               String            @id @default(cuid())
+  postId           String
+  authorId         String
+  parentId         String? // Null for top-level comments. Replies reference their parent.
+  content          String?
+  image            String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  deletedAt        DateTime?
 
-  post    Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
-  author  User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  post    Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author  User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
   parent  PostComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
   replies PostComment[] @relation("CommentReplies")
 
@@ -100,8 +138,8 @@ model PostReaction {
   type      ReactionType @default(LIKE)
   createdAt DateTime     @default(now())
 
-  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  post    Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post    Post?        @relation(fields: [postId], references: [id], onDelete: Cascade)
   comment PostComment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
 
   @@unique([userId, postId])
@@ -120,4 +158,153 @@ model SavedPost {
 
   @@id([userId, postId])
   @@index([userId, createdAt])
+}
+
+enum AudienceMode {
+  INCLUDE
+  EXCLUDE
+}
+
+enum PostType {
+  NORMAL
+  SHARE
+  POLL
+  PROFILE_PICTURE_UPDATE
+  COVER_PHOTO_UPDATE
+}
+
+enum CommentPermission {
+  EVERYONE
+  FRIENDS
+  DISABLED
+}
+
+model PostAudience {
+  postId String
+  userId String
+  mode   AudienceMode
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId])
+  @@index([userId])
+}
+
+model PostTag {
+  postId     String
+  userId     String
+  approvedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId])
+  @@index([userId])
+}
+
+model PostView {
+  userId   String
+  postId   String
+  viewedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+  @@index([userId, viewedAt])
+}
+
+model Hashtag {
+  id        String   @id @default(cuid())
+  name      String   @unique @db.VarChar(100)
+  postCount Int      @default(0)
+  createdAt DateTime @default(now())
+
+  posts PostHashtag[]
+}
+
+model PostHashtag {
+  postId    String
+  hashtagId String
+
+  post    Post    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  hashtag Hashtag @relation(fields: [hashtagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, hashtagId])
+  @@index([hashtagId])
+}
+
+model HiddenPost {
+  userId    String
+  postId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+}
+
+model PostEditHistory {
+  id        String   @id @default(cuid())
+  postId    String
+  content   String?
+  createdAt DateTime @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt])
+}
+
+model Poll {
+  id            String    @id @default(cuid())
+  postId        String    @unique
+  question      String    @db.VarChar(500)
+  allowMultiple Boolean   @default(false)
+  endsAt        DateTime?
+
+  post    Post         @relation(fields: [postId], references: [id], onDelete: Cascade)
+  options PollOption[]
+  votes   PollVote[]
+}
+
+model PollOption {
+  id        String @id @default(cuid())
+  pollId    String
+  text      String @db.VarChar(255)
+  position  Int    @default(0)
+  voteCount Int    @default(0)
+
+  poll  Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  votes PollVote[]
+
+  @@unique([pollId, id])
+}
+
+model PollVote {
+  pollId    String
+  optionId  String
+  userId    String
+  createdAt DateTime @default(now())
+
+  poll   Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  option PollOption @relation(fields: [pollId, optionId], references: [pollId, id], onDelete: Cascade)
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([optionId, userId])
+  @@index([pollId, userId])
+}
+
+model CommentReaction {
+  commentId String
+  userId    String
+  type      ReactionType
+  createdAt DateTime     @default(now())
+
+  comment PostComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([commentId, userId])
 }

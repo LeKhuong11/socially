@@ -9,7 +9,7 @@ export async function getProfileByUsername(username: string) {
         where: { username: username },
         select: {
           id: true,
-          fristName: true, lastName: true,
+          firstName: true, lastName: true,
           username: true,
           bio: true,
           avatar: true,
@@ -44,7 +44,7 @@ export async function getPostsByUserId(userId: string) {
                 author: {
                         select: {
                         id: true,
-                        fristName: true, lastName: true,
+                        firstName: true, lastName: true,
                         username: true,
                         avatar: true,
                         },
@@ -54,7 +54,7 @@ export async function getPostsByUserId(userId: string) {
                 author: {
                             select: {
                                 id: true,
-                                fristName: true, lastName: true,
+                                firstName: true, lastName: true,
                                 username: true,
                                 avatar: true,
                             },
@@ -104,7 +104,7 @@ export async function getUserLikedPosts(userId: string) {
                 author: {
                     select: {
                         id: true,
-                        fristName: true, lastName: true,
+                        firstName: true, lastName: true,
                         username: true,
                         avatar: true,
                     },
@@ -114,7 +114,7 @@ export async function getUserLikedPosts(userId: string) {
                 author: {
                         select: {
                             id: true,
-                            fristName: true, lastName: true,
+                            firstName: true, lastName: true,
                             username: true,
                             avatar: true,
                         },

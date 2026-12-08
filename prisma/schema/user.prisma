@@ -23,12 +23,29 @@ enum Theme {
 }
 
 model User {
-  id                   String    @id @default(cuid())
-  email                String    @unique
-  username             String    @unique
+  sessions             Session[]
+  loginHistories       LoginHistory[]
+  verificationTokens   VerificationToken[]
+  media                Media[]
+  postAudiences        PostAudience[]
+  postTags             PostTag[]
+  postViews            PostView[]
+  hiddenPosts          HiddenPost[]
+  pollVotes            PollVote[]
+  commentReactions     CommentReaction[]
+  messageReactions     MessageReaction[]
+  hiddenMessages       HiddenMessage[]
+  groupJoinRequests    GroupJoinRequest[]
+  reports              Report[]
+  ownedGroups          Group[]
+  sentRequests         FriendRequest[]     @relation("FriendRequestSender")
+  receivedRequests     FriendRequest[]     @relation("FriendRequestReceiver")
+  id                   String              @id @default(cuid())
+  email                String              @unique
+  username             String              @unique
   password             String?
   lastPasswordChangeAt DateTime?
-  fristName            String?
+  firstName            String?             @map("fristName")
   lastName             String?
   bio                  String?
   address              String?
@@ -38,11 +55,13 @@ model User {
   birthday             DateTime?
   gender               Gender?
   lastSeenAt           DateTime?
-  createdAt            DateTime  @default(now())
-  updatedAt            DateTime  @updatedAt
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
   deletedAt            DateTime?
 
-  settings UserSettings?
+  displayName String?      @db.VarChar(150)
+  profile     UserProfile?
+  settings    UserSetting?
 
   posts      Post[]
   comments   PostComment[]
@@ -52,8 +71,8 @@ model User {
   following Follows[] @relation("follower")
   followers Follows[] @relation("following")
 
-  friendRequestsSent     Friendship[] @relation("friendshipRequester")
-  friendRequestsReceived Friendship[] @relation("friendshipAddressee")
+  friendships Friendship[] @relation("FriendshipUser")
+  friendOf    Friendship[] @relation("FriendshipFriend")
 
   blocking  Block[] @relation("blocker")
   blockedBy Block[] @relation("blocked")
@@ -66,7 +85,32 @@ model User {
   notifications        Notification[] @relation("userNotifications")
 }
 
-model UserSettings {
+enum RelationshipStatus {
+  SINGLE
+  IN_RELATIONSHIP
+  MARRIED
+  COMPLICATED
+}
+
+enum FriendRequestPermission {
+  EVERYONE
+  FRIENDS_OF_FRIENDS
+  NOBODY
+}
+
+model UserProfile {
+  userId             String              @id
+  hometown           String?             @db.VarChar(150)
+  currentCity        String?             @db.VarChar(150)
+  workplace          String?             @db.VarChar(150)
+  school             String?             @db.VarChar(150)
+  relationshipStatus RelationshipStatus?
+  website            String?
+  updatedAt          DateTime            @updatedAt
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserSetting {
   id     String @id @default(cuid())
   userId String @unique
 
@@ -76,16 +120,26 @@ model UserSettings {
   defaultPostVisibility Visibility    @default(PUBLIC)
   whoCanMessage         WhoCanMessage @default(EVERYONE)
 
+  whoCanSendFriendRequest FriendRequestPermission @default(EVERYONE)
+  whoCanFollow            Visibility              @default(PUBLIC)
+  reviewTagsBeforeShow    Boolean                 @default(false)
+  showOnlineStatus        Boolean                 @default(true)
+  sendReadReceipts        Boolean                 @default(true)
+
   // Notifications
-  notifyReactions      Boolean @default(true)
-  notifyComments       Boolean @default(true)
-  notifyFriendRequests Boolean @default(true)
-  notifyGroups         Boolean @default(true)
+  inAppNotificationsEnabled Boolean @default(true)
+  notifyReactions           Boolean @default(true)
+  notifyComments            Boolean @default(true)
+  notifyFriendRequests      Boolean @default(true)
+  notifyGroups              Boolean @default(true)
 
   // Appearance
   theme    Theme  @default(SYSTEM)
+  timezone String @default("Asia/Ho_Chi_Minh") @db.VarChar(50)
   language String @default("vi")
 
   updatedAt DateTime @updatedAt
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("UserSettings")
 }

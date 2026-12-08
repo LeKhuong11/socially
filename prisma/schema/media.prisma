@@ -1,0 +1,48 @@
+model Media {
+  id           String    @id @default(cuid())
+  uploaderId   String
+  type         MediaType
+  url          String
+  thumbnailUrl String?
+  mimeType     String    @db.VarChar(100)
+  fileName     String?   @db.VarChar(255)
+  sizeBytes    Int
+  width        Int?
+  height       Int?
+  createdAt    DateTime  @default(now())
+  deletedAt    DateTime?
+
+  uploader           User                @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  postMedia          PostMedia[]
+  comments           PostComment[]
+  messageAttachments MessageAttachment[]
+
+  @@index([uploaderId, createdAt])
+}
+
+model StickerPack {
+  id           String   @id @default(cuid())
+  name         String   @db.VarChar(100)
+  thumbnailUrl String
+  isActive     Boolean  @default(true)
+  position     Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  stickers Sticker[]
+}
+
+model Sticker {
+  id         String   @id @default(cuid())
+  packId     String
+  imageUrl   String
+  isAnimated Boolean  @default(false)
+  keywords   String?  @db.VarChar(255)
+  position   Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  pack     StickerPack   @relation(fields: [packId], references: [id], onDelete: Cascade)
+  comments PostComment[]
+  messages Message[]
+
+  @@index([packId, position])
+}
