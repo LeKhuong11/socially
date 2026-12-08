@@ -31,10 +31,12 @@ Google và tải ảnh cần cấu hình dịch vụ tương ứng. API mẫu `/
 |---|---|
 | `src/app` | Trang, layout và API route |
 | `src/app/[locale]` | Trang theo ngôn ngữ |
-| `src/actions` | Xử lý tài khoản, bài viết, hồ sơ và thông báo |
-| `src/components` | Thành phần giao diện |
-| `src/lib/prisma.ts` | Prisma client dùng chung |
-| `config/firebase-config.ts` | Cấu hình Firebase |
+| `src/features` | Các tính năng auth, user, post, comment, reaction, follow và notification |
+| `src/features/*/server` | Truy vấn chỉ chạy phía server |
+| `src/components` | UI dùng chung, layout và providers |
+| `src/server/db.ts` | Prisma client dùng chung |
+| `src/server/auth.ts` | Cookie và xác minh phiên đăng nhập |
+| `src/features/auth/firebase.ts` | Cấu hình Firebase |
 | `prisma/schema/` | Schema Prisma chia theo nhóm tài khoản, quan hệ xã hội, bài viết, nhóm, tin nhắn và thông báo |
 | `messages` | Bản dịch Việt/Anh |
 | `public` | Tài nguyên tĩnh |

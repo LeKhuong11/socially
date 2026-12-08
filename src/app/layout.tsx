@@ -1,7 +1,7 @@
 import localFont from "next/font/local";
-import { AppProvider } from "./context-provider";
+import { AppProvider } from "@/components/providers/auth-provider";
 import "./globals.css";
-import { getUserFromToken } from "@/actions/user.action";
+import { getUserFromToken } from "@/server/auth";
  
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",

@@ -1,0 +1,1039 @@
+// =====================================================================
+// Social Network schema (Facebook-like)
+// DB: PostgreSQL. ID dùng UUID v7 (có thứ tự theo thời gian → index tốt, phân trang theo id được).
+// Update denormalized counters in the same transaction as their source records.
+// Soft delete: các bảng nội dung có `deletedAt`.
+// =====================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =====================================================================
+// ENUMS
+// =====================================================================
+
+enum UserStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  DEACTIVATED // user tự khóa tạm thời
+  SUSPENDED // bị admin khóa
+  DELETED
+}
+
+enum UserRole {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum RelationshipStatus {
+  SINGLE
+  IN_RELATIONSHIP
+  MARRIED
+  COMPLICATED
+}
+
+enum Theme {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+enum PrivacyLevel {
+  PUBLIC
+  FRIENDS
+  ONLY_ME
+}
+
+enum FriendRequestPermission {
+  EVERYONE
+  FRIENDS_OF_FRIENDS
+  NOBODY
+}
+
+enum MessagePermission {
+  EVERYONE
+  FRIENDS
+}
+
+enum TokenType {
+  EMAIL_VERIFICATION
+  PHONE_VERIFICATION
+  PASSWORD_RESET
+}
+
+enum FriendRequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELED
+}
+
+enum MediaType {
+  IMAGE
+  GIF
+  FILE
+}
+
+enum PostType {
+  NORMAL
+  SHARE
+  POLL
+  PROFILE_PICTURE_UPDATE
+  COVER_PHOTO_UPDATE
+}
+
+enum PostStatus {
+  DRAFT
+  PENDING_APPROVAL // bài trong group cần admin duyệt
+  PUBLISHED
+  REJECTED
+  ARCHIVED // tác giả ẩn khỏi trang cá nhân (lưu trữ)
+}
+
+enum PostVisibility {
+  PUBLIC
+  FRIENDS
+  FRIENDS_EXCEPT // bạn bè trừ ... (xem PostAudience EXCLUDE)
+  SPECIFIC_FRIENDS // chỉ một số bạn (xem PostAudience INCLUDE)
+  ONLY_ME
+}
+
+enum AudienceMode {
+  INCLUDE
+  EXCLUDE
+}
+
+enum CommentPermission {
+  EVERYONE
+  FRIENDS
+  DISABLED
+}
+
+enum ReactionType {
+  LIKE
+  LOVE
+  CARE
+  HAHA
+  WOW
+  SAD
+  ANGRY
+}
+
+enum ConversationType {
+  DIRECT
+  GROUP
+}
+
+enum ParticipantRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum MessageType {
+  TEXT
+  MEDIA
+  STICKER
+  POST_SHARE
+  SYSTEM // "A đã thêm B vào nhóm", "A đổi tên nhóm"...
+}
+
+enum GroupPrivacy {
+  PUBLIC // ai cũng xem được bài
+  PRIVATE // chỉ thành viên xem bài
+}
+
+enum GroupMemberRole {
+  OWNER
+  ADMIN
+  MODERATOR
+  MEMBER
+}
+
+enum GroupMemberStatus {
+  ACTIVE
+  INVITED
+  BANNED
+}
+
+enum JoinRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum NotificationType {
+  FRIEND_REQUEST
+  FRIEND_ACCEPT
+  NEW_FOLLOWER
+  POST_REACTION
+  POST_COMMENT
+  POST_SHARE
+  POST_TAG
+  POST_TAG_PENDING_REVIEW // có người tag mình, cần duyệt trước khi hiện (reviewTagsBeforeShow)
+  POST_MENTION
+  COMMENT_REPLY
+  COMMENT_REACTION
+  COMMENT_MENTION
+  GROUP_INVITE
+  GROUP_JOIN_REQUEST
+  GROUP_JOIN_APPROVED
+  GROUP_POST_PENDING // gửi admin: có bài chờ duyệt
+  GROUP_POST_APPROVED
+  GROUP_POST_REJECTED
+  LOGIN_ALERT // đăng nhập từ thiết bị / IP lạ
+  REPORT_RESOLVED // báo cáo của mình đã được xử lý
+  SYSTEM
+}
+
+enum TargetType {
+  USER
+  POST
+  COMMENT
+  MESSAGE
+  GROUP
+}
+
+enum ReportReason {
+  SPAM
+  NUDITY
+  VIOLENCE
+  HARASSMENT
+  HATE_SPEECH
+  FALSE_INFORMATION
+  SCAM
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  RESOLVED
+  DISMISSED
+}
+
+// =====================================================================
+// USER & AUTH
+// =====================================================================
+
+model User {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  username    String    @unique @db.VarChar(50) // dùng cho URL profile
+  email       String?   @unique @db.VarChar(255)
+  phone       String?   @unique @db.VarChar(20) // lưu dạng E.164: +84...
+  password    String?   @db.VarChar(255) // hash (bcrypt/argon2); null nếu chỉ đăng nhập Google
+  // Login Google: chỉ cần lưu "sub" (id Google của user). Thêm provider khác = thêm cột tương tự.
+  googleId    String?   @unique @db.VarChar(255)
+  firstName   String    @db.VarChar(100)
+  lastName    String    @db.VarChar(100)
+  displayName String?   @db.VarChar(150)
+  avatarUrl   String?
+  coverUrl    String?
+  bio         String?   @db.VarChar(500)
+  gender      Gender?
+  birthday    DateTime? @db.Date
+
+  status UserStatus @default(PENDING_VERIFICATION)
+  role   UserRole   @default(USER)
+
+  emailVerifiedAt DateTime?
+  phoneVerifiedAt DateTime?
+
+  // Bảo mật đăng nhập
+  lastLoginAt           DateTime?
+  lastLoginIp           String?   @db.VarChar(45) // đủ cho IPv6
+  lastActiveAt          DateTime? // hiển thị "hoạt động x phút trước"
+  lastPasswordChangedAt DateTime?
+  failedLoginCount      Int       @default(0)
+  lockedUntil           DateTime? // khóa tạm sau nhiều lần sai mật khẩu
+
+  // Counter denormalize
+  friendCount    Int @default(0)
+  followerCount  Int @default(0)
+  followingCount Int @default(0)
+
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  profile            UserProfile?
+  setting            UserSetting?
+  sessions           Session[]
+  loginHistories     LoginHistory[]
+  verificationTokens VerificationToken[]
+
+  sentFriendRequests     FriendRequest[] @relation("FriendRequestSender")
+  receivedFriendRequests FriendRequest[] @relation("FriendRequestReceiver")
+  friendships            Friendship[]    @relation("FriendshipUser")
+  friendOf               Friendship[]    @relation("FriendshipFriend")
+  following              Follow[]        @relation("Follower")
+  followers              Follow[]        @relation("Following")
+  blocking               Block[]         @relation("Blocker")
+  blockedBy              Block[]         @relation("Blocked")
+
+  media         Media[]
+  posts         Post[]
+  postAudiences PostAudience[]
+  postTags      PostTag[]
+  postViews     PostView[]
+  postReactions PostReaction[]
+  hiddenPosts   HiddenPost[]
+  savedPosts    SavedPost[]
+  pollVotes     PollVote[]
+
+  comments         Comment[]
+  commentReactions CommentReaction[]
+
+  participations   ConversationParticipant[]
+  messages         Message[]
+  messageReactions MessageReaction[]
+  hiddenMessages   HiddenMessage[]
+
+  ownedGroups       Group[]
+  groupMemberships  GroupMember[]
+  groupJoinRequests GroupJoinRequest[]
+
+  notifications      Notification[] @relation("NotificationRecipient")
+  actedNotifications Notification[] @relation("NotificationActor")
+  reports            Report[]
+
+  @@index([firstName, lastName])
+  @@index([status])
+}
+
+// Thông tin giới thiệu (tab "About") — tách khỏi User để bảng User gọn
+model UserProfile {
+  userId             String              @id @db.Uuid
+  hometown           String?             @db.VarChar(150)
+  currentCity        String?             @db.VarChar(150)
+  workplace          String?             @db.VarChar(150)
+  school             String?             @db.VarChar(150)
+  relationshipStatus RelationshipStatus?
+  website            String?
+  updatedAt          DateTime            @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserSetting {
+  userId String @id @db.Uuid
+
+  // Chung
+  language String @default("vi") @db.VarChar(10)
+  timezone String @default("Asia/Ho_Chi_Minh") @db.VarChar(50)
+  theme    Theme  @default(SYSTEM)
+
+  // Quyền riêng tư
+  defaultPostVisibility   PostVisibility          @default(FRIENDS)
+  whoCanSendFriendRequest FriendRequestPermission @default(EVERYONE)
+  whoCanFollow            PrivacyLevel            @default(PUBLIC) // PUBLIC = ai cũng follow được, FRIENDS = chỉ bạn bè
+  whoCanSeeFriendList     PrivacyLevel            @default(FRIENDS)
+  whoCanMessage           MessagePermission       @default(EVERYONE) // ngoài phạm vi → vào "Tin nhắn chờ"
+  reviewTagsBeforeShow    Boolean                 @default(false)
+
+  // Chat
+  showOnlineStatus Boolean @default(true)
+  sendReadReceipts Boolean @default(true)
+
+  // Control realtime popups and sounds. Notification history is always stored.
+  inAppNotificationsEnabled Boolean @default(true)
+
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Mỗi thiết bị đăng nhập = 1 session → cho phép "Đăng xuất khỏi thiết bị khác"
+model Session {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  userId           String    @db.Uuid
+  refreshTokenHash String    @unique
+  deviceName       String?   @db.VarChar(150)
+  userAgent        String?
+  ipAddress        String?   @db.VarChar(45)
+  lastUsedAt       DateTime  @default(now())
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model LoginHistory {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  userId     String?  @db.Uuid // null khi đăng nhập sai với tài khoản không tồn tại
+  identifier String   @db.VarChar(255) // email/phone/username đã nhập
+  ipAddress  String   @db.VarChar(45)
+  userAgent  String?
+  success    Boolean
+  failReason String?  @db.VarChar(100)
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([ipAddress, createdAt]) // phát hiện dò mật khẩu theo IP
+}
+
+model VerificationToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @db.Uuid
+  type      TokenType
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+}
+
+// =====================================================================
+// SOCIAL GRAPH: kết bạn, theo dõi, chặn
+// =====================================================================
+
+model FriendRequest {
+  id          String              @id @default(uuid(7)) @db.Uuid
+  senderId    String              @db.Uuid
+  receiverId  String              @db.Uuid
+  status      FriendRequestStatus @default(PENDING)
+  respondedAt DateTime?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  sender   User @relation("FriendRequestSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("FriendRequestReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId])
+  @@index([receiverId, status])
+}
+
+// Lưu 2 chiều (A→B và B→A) để "lấy bạn của X" chỉ cần WHERE userId = X.
+// Hủy kết bạn = xóa cả 2 dòng trong 1 transaction.
+model Friendship {
+  userId    String   @db.Uuid
+  friendId  String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  user   User @relation("FriendshipUser", fields: [userId], references: [id], onDelete: Cascade)
+  friend User @relation("FriendshipFriend", fields: [friendId], references: [id], onDelete: Cascade)
+
+  @@id([userId, friendId])
+  @@index([friendId])
+}
+
+// Follow 1 chiều: A follow B thì A thấy bài PUBLIC của B, B không cần follow lại.
+// - Follow người lạ: chỉ tạo 1 dòng A→B (giống follow người nổi tiếng).
+// - Kết bạn: tự tạo 2 dòng A→B và B→A. Bỏ theo dõi bạn = xóa 1 dòng, vẫn là bạn.
+model Follow {
+  followerId   String    @db.Uuid
+  followingId  String    @db.Uuid
+  snoozedUntil DateTime? // "Tạm ẩn 30 ngày"
+  createdAt    DateTime  @default(now())
+
+  follower  User @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+}
+
+model Block {
+  blockerId String   @db.Uuid
+  blockedId String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  blocker User @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+// =====================================================================
+// MEDIA (file user tự tải lên, dùng chung cho post, comment, message) — chỉ ảnh/GIF/file, chưa hỗ trợ video.
+// Sticker không nằm ở đây: sticker do hệ thống cung cấp, xem bảng Sticker.
+// =====================================================================
+
+model Media {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  uploaderId   String    @db.Uuid
+  type         MediaType
+  url          String
+  thumbnailUrl String?
+  mimeType     String    @db.VarChar(100)
+  fileName     String?   @db.VarChar(255)
+  sizeBytes    Int
+  width        Int?
+  height       Int?
+  createdAt    DateTime  @default(now())
+  deletedAt    DateTime?
+
+  uploader           User                @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  postMedia          PostMedia[]
+  comments           Comment[]
+  messageAttachments MessageAttachment[]
+
+  @@index([uploaderId, createdAt])
+}
+
+// =====================================================================
+// STICKER — bộ sticker do hệ thống/admin upload, mọi user đều dùng được ngay (không cần tải/thêm gói).
+// Emoji (😀❤️👍) KHÔNG cần bảng: là ký tự Unicode, lưu thẳng trong content.
+// =====================================================================
+
+model StickerPack {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  name         String   @db.VarChar(100)
+  thumbnailUrl String // icon của tab gói trong bảng chọn sticker
+  isActive     Boolean  @default(true) // tắt = ẩn khỏi bảng chọn, sticker đã gửi vẫn hiển thị
+  position     Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  stickers Sticker[]
+}
+
+model Sticker {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  packId     String   @db.Uuid
+  imageUrl   String // PNG/WebP; sticker động dùng WebP/GIF động
+  isAnimated Boolean  @default(false)
+  keywords   String?  @db.VarChar(255) // gợi ý khi gõ, VD "vui,cười,haha"
+  position   Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  pack     StickerPack @relation(fields: [packId], references: [id], onDelete: Cascade)
+  comments Comment[]
+  messages Message[]
+
+  @@index([packId, position])
+}
+
+// =====================================================================
+// POST
+// =====================================================================
+
+model Post {
+  id       String     @id @default(uuid(7)) @db.Uuid
+  authorId String     @db.Uuid
+  groupId  String?    @db.Uuid // null = bài trên trang cá nhân
+  type     PostType   @default(NORMAL)
+  status   PostStatus @default(PUBLISHED)
+
+  content         String? // text; mention lưu dạng @[userId]. Khi đăng/sửa: parse content → tạo Notification POST_MENTION cho người mới được nhắc
+  backgroundStyle String? @db.VarChar(50) // bài chữ có nền màu
+  feeling         String? @db.VarChar(100) // "đang cảm thấy vui"
+  locationName    String? @db.VarChar(255)
+
+  // Xem trước link: lấy link đầu tiên trong bài, server fetch Open Graph lúc đăng
+  linkUrl     String?
+  linkPreview Json? // { title, description, imageUrl, siteName }
+
+  // Ẩn danh trong group (khi Group.allowAnonymousPosts = true).
+  // authorId vẫn lưu thật để admin xử lý vi phạm; API phải giấu tác giả với người xem thường.
+  isAnonymous Boolean @default(false)
+
+  // Ai có thể nhìn thấy
+  visibility PostVisibility @default(FRIENDS)
+
+  // Share: bài share trỏ tới bài gốc
+  sharedPostId String? @db.Uuid
+
+  // Setting post
+  commentPermission CommentPermission @default(EVERYONE)
+  hideReactionCount Boolean           @default(false)
+  allowShare        Boolean           @default(true)
+  isPinned          Boolean           @default(false) // ghim lên đầu trang cá nhân / group
+
+  publishedAt DateTime?
+  editedAt    DateTime?
+
+  rejectReason String? @db.VarChar(500) // bài group bị admin từ chối
+
+  reactionCount   Int   @default(0)
+  commentCount    Int   @default(0)
+  shareCount      Int   @default(0)
+  // { "LIKE": 10, "LOVE": 3 } — để hiển thị top reaction mà không cần GROUP BY
+  reactionSummary Json?
+
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  author     User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  group      Group? @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  sharedPost Post?  @relation("PostShare", fields: [sharedPostId], references: [id], onDelete: SetNull)
+  shares     Post[] @relation("PostShare")
+
+  media        PostMedia[]
+  audiences    PostAudience[]
+  tags         PostTag[]
+  views        PostView[]
+  hashtags     PostHashtag[]
+  reactions    PostReaction[]
+  comments     Comment[]
+  hiddenBy     HiddenPost[]
+  savedBy      SavedPost[]
+  editHistory  PostEditHistory[]
+  poll         Poll?
+  sharedInMsgs Message[]
+
+  @@index([authorId, createdAt])
+  @@index([groupId, status, createdAt])
+  @@index([sharedPostId])
+}
+
+model PostMedia {
+  postId   String  @db.Uuid
+  mediaId  String  @db.Uuid
+  position Int     @default(0)
+  caption  String? @db.VarChar(500)
+
+  post  Post  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  media Media @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@id([postId, mediaId])
+}
+
+// Danh sách người được thấy (SPECIFIC_FRIENDS → INCLUDE) / bị loại (FRIENDS_EXCEPT → EXCLUDE)
+model PostAudience {
+  postId String       @db.Uuid
+  userId String       @db.Uuid
+  mode   AudienceMode
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId])
+  @@index([userId])
+}
+
+model PostTag {
+  postId     String    @db.Uuid
+  userId     String    @db.Uuid
+  approvedAt DateTime? // null khi người bị tag bật reviewTagsBeforeShow và chưa duyệt
+  createdAt  DateTime  @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId])
+  @@index([userId])
+}
+
+// Bài user đã thực sự xem (hiện ≥50% màn hình ≥1 giây) — thuật toán feed trừ điểm bài đã xem.
+// Feed queries use a bounded history window. Define retention separately when needed.
+model PostView {
+  userId   String   @db.Uuid
+  postId   String   @db.Uuid
+  viewedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+  @@index([userId, viewedAt])
+}
+
+model Hashtag {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String   @unique @db.VarChar(100) // lưu lowercase, không dấu #
+  postCount Int      @default(0)
+  createdAt DateTime @default(now())
+
+  posts PostHashtag[]
+}
+
+model PostHashtag {
+  postId    String @db.Uuid
+  hashtagId String @db.Uuid
+
+  post    Post    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  hashtag Hashtag @relation(fields: [hashtagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, hashtagId])
+  @@index([hashtagId])
+}
+
+model PostReaction {
+  postId    String       @db.Uuid
+  userId    String       @db.Uuid
+  type      ReactionType
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId]) // mỗi user 1 reaction / post, đổi loại = update
+  @@index([postId, type])
+  @@index([userId, createdAt])
+}
+
+// Người xem ẩn bài khỏi feed của mình ("Ẩn bài viết")
+model HiddenPost {
+  userId    String   @db.Uuid
+  postId    String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+}
+
+model SavedPost {
+  userId    String   @db.Uuid
+  postId    String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+  @@index([userId, createdAt])
+}
+
+model PostEditHistory {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  postId    String   @db.Uuid
+  content   String?
+  createdAt DateTime @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt])
+}
+
+model Poll {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  postId        String    @unique @db.Uuid
+  question      String    @db.VarChar(500)
+  allowMultiple Boolean   @default(false)
+  endsAt        DateTime?
+
+  post    Post         @relation(fields: [postId], references: [id], onDelete: Cascade)
+  options PollOption[]
+  votes   PollVote[]
+}
+
+model PollOption {
+  id        String @id @default(uuid(7)) @db.Uuid
+  pollId    String @db.Uuid
+  text      String @db.VarChar(255)
+  position  Int    @default(0)
+  voteCount Int    @default(0)
+
+  poll  Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  votes PollVote[]
+}
+
+model PollVote {
+  pollId    String   @db.Uuid
+  optionId  String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  poll   Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  option PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([optionId, userId])
+  @@index([pollId, userId])
+}
+
+// =====================================================================
+// COMMENT
+// =====================================================================
+
+model Comment {
+  id        String  @id @default(uuid(7)) @db.Uuid
+  postId    String  @db.Uuid
+  authorId  String  @db.Uuid
+  // Reply: chỉ lồng 2 cấp; reply của reply vẫn gắn vào comment gốc + mention người được trả lời
+  parentId  String? @db.Uuid
+  content   String? // mention dạng @[userId], giống Post.content
+  mediaId   String? @db.Uuid // ảnh/GIF user tải lên
+  stickerId String? @db.Uuid // comment bằng sticker
+
+  isHidden Boolean   @default(false) // chủ bài ẩn comment (chỉ người viết còn thấy)
+  editedAt DateTime?
+
+  reactionCount Int @default(0)
+  replyCount    Int @default(0)
+
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  post      Post              @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author    User              @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent    Comment?          @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   Comment[]         @relation("CommentReplies")
+  media     Media?            @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+  sticker   Sticker?          @relation(fields: [stickerId], references: [id], onDelete: SetNull)
+  reactions CommentReaction[]
+
+  @@index([postId, parentId, createdAt])
+  @@index([authorId])
+}
+
+model CommentReaction {
+  commentId String       @db.Uuid
+  userId    String       @db.Uuid
+  type      ReactionType
+  createdAt DateTime     @default(now())
+
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([commentId, userId])
+}
+
+// =====================================================================
+// CHAT
+// =====================================================================
+
+model Conversation {
+  id         String           @id @default(uuid(7)) @db.Uuid
+  type       ConversationType
+  // Chat 1-1: "<idNhỏ>_<idLớn>" → unique, chống tạo trùng cuộc trò chuyện giữa 2 người
+  directKey  String?          @unique @db.VarChar(80)
+  name       String?          @db.VarChar(150) // chỉ group
+  avatarUrl  String?
+  // Tùy chỉnh cuộc trò chuyện, cả 2 bên / cả nhóm cùng thấy
+  themeColor String?          @db.VarChar(20) // VD "#0084FF"
+  emoji      String?          @db.VarChar(20) // nút gửi nhanh, mặc định 👍
+
+  // Không đặt FK tới Message để tránh quan hệ vòng; cập nhật khi có tin mới để sort inbox
+  lastMessageId String?   @db.Uuid
+  lastMessageAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  participants ConversationParticipant[]
+  messages     Message[]
+
+  @@index([lastMessageAt])
+}
+
+model ConversationParticipant {
+  conversationId String          @db.Uuid
+  userId         String          @db.Uuid
+  role           ParticipantRole @default(MEMBER)
+  nickname       String?         @db.VarChar(100) // biệt danh của user này, mọi người trong chat đều thấy
+
+  // Đã đọc tới đâu → tính số chưa đọc + hiển thị "Đã xem"
+  lastReadMessageId String?   @db.Uuid
+  lastReadAt        DateTime?
+  unreadCount       Int       @default(0)
+
+  isRequest        Boolean   @default(false) // tin nhắn chờ (người lạ nhắn)
+  isArchived       Boolean   @default(false)
+  isPinned         Boolean   @default(false) // ghim cuộc trò chuyện lên đầu inbox (riêng user này)
+  mutedUntil       DateTime?
+  historyClearedAt DateTime? // "Xóa đoạn chat": chỉ ẩn tin trước mốc này với user này
+
+  joinedAt DateTime  @default(now())
+  leftAt   DateTime? // rời group / bị kick
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+  @@index([userId, isArchived])
+}
+
+model Message {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  conversationId String      @db.Uuid
+  senderId       String?     @db.Uuid // null với tin SYSTEM
+  type           MessageType @default(TEXT)
+  content        String?
+  metadata       Json? // dữ liệu thêm cho SYSTEM, preview link...
+
+  replyToId    String? @db.Uuid
+  sharedPostId String? @db.Uuid // share bài viết qua tin nhắn
+  stickerId    String? @db.Uuid // khi type = STICKER
+
+  isPinned  Boolean   @default(false) // ghim tin nhắn trong cuộc trò chuyện
+  pinnedAt  DateTime?
+  editedAt  DateTime?
+  unsentAt  DateTime? // "Thu hồi với mọi người"
+  createdAt DateTime  @default(now())
+
+  conversation Conversation        @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User?               @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  replyTo      Message?            @relation("MessageReply", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies      Message[]           @relation("MessageReply")
+  sharedPost   Post?               @relation(fields: [sharedPostId], references: [id], onDelete: SetNull)
+  sticker      Sticker?            @relation(fields: [stickerId], references: [id], onDelete: SetNull)
+  attachments  MessageAttachment[]
+  reactions    MessageReaction[]
+  hiddenBy     HiddenMessage[]
+
+  @@index([conversationId, createdAt])
+  @@index([conversationId, isPinned])
+}
+
+model MessageAttachment {
+  messageId String @db.Uuid
+  mediaId   String @db.Uuid
+  position  Int    @default(0)
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  media   Media   @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, mediaId])
+}
+
+model MessageReaction {
+  messageId String   @db.Uuid
+  userId    String   @db.Uuid
+  emoji     String   @db.VarChar(20) // chat cho phép emoji bất kỳ, không giới hạn như ReactionType
+  createdAt DateTime @default(now())
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, userId])
+}
+
+// "Gỡ ở phía bạn": chỉ ẩn với 1 user
+model HiddenMessage {
+  messageId String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, userId])
+}
+
+// =====================================================================
+// GROUP (cộng đồng)
+// =====================================================================
+
+model Group {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  slug        String       @unique @db.VarChar(100)
+  name        String       @db.VarChar(150)
+  description String?
+  rules       String? // nội quy group, dạng text
+  avatarUrl   String?
+  coverUrl    String?
+  ownerId     String       @db.Uuid
+  privacy     GroupPrivacy @default(PUBLIC)
+
+  // Setting
+  postApprovalRequired Boolean @default(false)
+  joinApprovalRequired Boolean @default(true)
+  allowAnonymousPosts  Boolean @default(false)
+
+  memberCount Int @default(0)
+  postCount   Int @default(0)
+
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  owner        User               @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  members      GroupMember[]
+  joinRequests GroupJoinRequest[]
+  posts        Post[]
+
+  @@index([name])
+}
+
+model GroupMember {
+  groupId    String            @db.Uuid
+  userId     String            @db.Uuid
+  role       GroupMemberRole   @default(MEMBER)
+  status     GroupMemberStatus @default(ACTIVE)
+  mutedUntil DateTime? // admin tạm cấm đăng/bình luận
+  joinedAt   DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([userId, status])
+}
+
+model GroupJoinRequest {
+  id         String            @id @default(uuid(7)) @db.Uuid
+  groupId    String            @db.Uuid
+  userId     String            @db.Uuid
+  status     JoinRequestStatus @default(PENDING)
+  reviewedAt DateTime?
+  createdAt  DateTime          @default(now())
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, status])
+  @@index([userId])
+}
+
+// =====================================================================
+// NOTIFICATION & REPORT
+// =====================================================================
+
+model Notification {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  recipientId String           @db.Uuid
+  actorId     String?          @db.Uuid // người gây ra; null với SYSTEM hoặc khi actor đăng ẩn danh (không lộ danh tính qua thông báo)
+  type        NotificationType
+  // Đối tượng liên quan (polymorphic, không FK): post/comment/group...
+  targetType  TargetType?
+  targetId    String?          @db.Uuid
+  // Gộp "A và 5 người khác đã bày tỏ cảm xúc": cùng groupKey → update thay vì insert
+  groupKey    String?          @db.VarChar(150)
+  actorCount  Int              @default(1)
+  data        Json?
+  readAt      DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  recipient User  @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  actor     User? @relation("NotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([recipientId, createdAt])
+  @@index([recipientId, readAt])
+  @@index([recipientId, groupKey])
+}
+
+model Report {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  reporterId  String       @db.Uuid
+  targetType  TargetType
+  targetId    String       @db.Uuid
+  reason      ReportReason
+  description String?      @db.VarChar(1000)
+  status      ReportStatus @default(PENDING)
+  resolvedAt  DateTime?
+  createdAt   DateTime     @default(now())
+
+  reporter User @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@unique([reporterId, targetType, targetId]) // 1 người chỉ report 1 đối tượng 1 lần
+  @@index([status, createdAt])
+}

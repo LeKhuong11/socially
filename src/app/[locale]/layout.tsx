@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeProvider } from "@/components/providers/theme-provider";
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { getMessages } from 'next-intl/server';
 import { NextIntlClientProvider } from 'next-intl';
-import Navbar from "@/components/navbar";
-import Sidebar from "@/components/sidebar";
 import { Toaster } from "react-hot-toast";
 
 export const metadata: Metadata = {
@@ -36,21 +34,7 @@ export default async function RootLayout({
         enableSystem
         disableTransitionOnChange
       >
-        <div className="min-h-screen">
-          <Navbar />
-          <main className="py-8">
-            <div className="max-w-7xl mx-auto px-4">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div className="hidden lg:block lg:col-span-3">
-                  <Sidebar />
-                </div>
-                <div className="lg:col-span-9">
-                  {children}
-                </div>
-              </div>
-            </div>
-          </main>
-        </div>
+        {children}
         <Toaster />
       </ThemeProvider>
     </NextIntlClientProvider>
