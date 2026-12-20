@@ -17,6 +17,15 @@ To add a feature, add a route under the matching locale group and compose featur
 
 ## Kiểm tra giao diện và bài viết
 
+### Route thật và PostgreSQL local
+
+- Bảng tin chạy tại `/en` và `/vi`. Hộp tìm bài áp dụng bộ lọc quyền xem của bảng tin. Hồ sơ chạy tại `/<locale>/profile/<username>`. Trang đăng nhập và đăng ký dùng chung `/<locale>/auth`.
+- Bảng tin và hồ sơ dùng chung thẻ bài, phần bình luận và trình xem ảnh. Phản hồi hỗ trợ một cấp. Server kiểm tra quyền bình luận, trạng thái bình luận gốc và bài viết chứa bình luận đó trước khi ghi. Gợi ý và danh sách bạn bè lấy dữ liệu PostgreSQL theo quyền hiện có.
+- Kiểm tra trong Edge ở 1440 × 900 và 390 × 844 với dữ liệu trong PostgreSQL local. Đã thử quyền xem bài, tìm kiếm, tải thêm bình luận, gửi phản hồi, viết bình luận từ trình xem ảnh, zoom, chuyển ảnh, theo dõi, chỉnh sửa hồ sơ, tải lên hai ảnh và đổi sáng/tối. Đã tải lại trang và đối chiếu các thao tác ghi với DB.
+- Stories và Sự kiện cần chốt dữ liệu, quyền xem và thời hạn trước khi triển khai. Google OAuth bằng tài khoản thật và thao tác trên điện thoại thật vẫn cần kiểm tra.
+
+### Các lần đối chiếu trước
+
 - Đối chiếu prototype bảng tin và hồ sơ trong Edge ở 1440 × 900 và 390 × 844. Header cao 73 px tính cả viền, sidebar 248 px trên desktop và ẩn trên mobile. Thẻ bài trên bảng tin rộng 809 px ở desktop và 343 px ở mobile trong lần đo.
 - Phát hiện thanh đầu trang tràn ở chiều rộng 320 px khi đã đăng nhập. Thu gọn nút ở màn hình nhỏ, căn giữa phần đầu hồ sơ trên mobile và giữ locale khi bấm logo hoặc mở hồ sơ từ thẻ bài.
 - Dùng tài khoản và dữ liệu kiểm thử trong PostgreSQL local. Các route đã mở gồm `/en`, `/vi`, `/en/profile/<username>`, `/vi/profile/<username>`, `/en/signin` và `/vi/signin`. Đăng nhập bằng email và mật khẩu, gửi bình luận từ bảng tin, kiểm tra bộ đếm, đóng và mở lại dialog, tải hồ sơ để xác nhận dữ liệu đã lưu và đổi ngôn ngữ ngay trên hồ sơ.

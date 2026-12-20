@@ -1,51 +1,39 @@
 import "server-only";
 
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/server/db";
 import { getDbUserId } from "@/server/auth";
 
-export async function getRandomUsers() {
-  try {
-    const userId = await getDbUserId();
-    if (!userId) throw new Error("User ID is null");
+export function followableUsers(viewerId: string): Prisma.UserWhereInput {
+  return {
+    id: { not: viewerId },
+    deletedAt: null,
+    status: { in: ["ACTIVE", "PENDING_VERIFICATION"] },
+    blocking: { none: { blockedId: viewerId } },
+    blockedBy: { none: { blockerId: viewerId } },
+    OR: [
+      { setting: null },
+      { setting: { whoCanFollow: "PUBLIC" } },
+      { setting: { whoCanFollow: "FRIENDS" }, friendships: { some: { friendId: viewerId } } },
+    ],
+  };
+}
 
-    const randomUser = await prisma.user.findMany({
-      where: {
-        AND: [
-          {
-            NOT: {
-              id: userId as string
-            }
-          },
-          {
-            NOT: {
-              followers: {
-                some: {
-                  followerId: userId as string
-                }
-              }
-            }
-          },
-        ]
-      },
-      select: {
-        id: true,
-        firstName: true, lastName: true,
-        username: true,
-        avatarUrl: true,
-        _count: {
-          select: {
-            followers: true,
-            following: true,
-            posts: true,
-          }
-        }
-      },
-      take: 3,
-    })
+export async function getFollowSuggestions() {
+  const viewerId = await getDbUserId();
+  if (!viewerId) return [];
 
-    return randomUser;
-  } catch (error) {
-    console.error(error);
-    return [];
-  }
+  return prisma.user.findMany({
+    where: { ...followableUsers(viewerId), followers: { none: { followerId: viewerId } } },
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      username: true,
+      avatarUrl: true,
+      _count: { select: { followers: true } },
+    },
+    take: 3,
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+  });
 }

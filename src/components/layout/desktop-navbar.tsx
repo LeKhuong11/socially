@@ -1,56 +1,52 @@
-'use client'
+"use client";
 
-import { BellIcon, Globe, UserIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { ModeToggle } from "./mode-toggle";
-import LocaleSwitcher from "./local-switcher";
+import { Bell, House, Menu, UserRound } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/routing";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useAppContext } from "@/components/providers/auth-provider";
+import LocaleSwitcher from "./local-switcher";
+import { ModeToggle } from "./mode-toggle";
 
-function DesktopNavbar() {
-    const { user } = useAppContext();
-    
-    const locale = useLocale();
-    const t = useTranslations('Sidebar');
+export default function DesktopNavbar() {
+  const { user } = useAppContext();
+  const locale = useLocale();
+  const t = useTranslations("Sidebar");
+  const auth = useTranslations("Auth");
 
-    return (
-      <div className="flex items-center gap-1 sm:gap-3">
-        <ModeToggle />
-
-        <Button variant="ghost" className="flex items-center gap-2 px-0 sm:px-4" asChild>
-        <div className='flex items-center gap-1'>
-          <Globe className='h-2 w-2 text-muted-foreground' />
-          <LocaleSwitcher defaultValue={locale} label='Select a locale' />
-        </div>
-        </Button>
-
-        {user ? (
-          <>
-                <Button variant="ghost" className="flex w-9 items-center gap-2 px-0 lg:w-auto lg:px-4" asChild>
-              <Link href={`/${locale}/notifications`} aria-label={t("Notifications")}>
-                <BellIcon className="w-4 h-4" />
-                <span className="hidden lg:inline">{t("Notifications")}</span>
-              </Link>
-            </Button>
-            <Button variant="ghost" className="flex w-9 items-center gap-2 px-0 lg:w-auto lg:px-4" asChild>
-              <Link
-                aria-label={t("Profile")} href={`/${locale}/profile/${
-                  user.username
-                }`}
-              >
-                <UserIcon className="w-4 h-4" />
-                <span className="hidden lg:inline">{t("Profile")}</span>
-              </Link>
-            </Button>
-          </>
-        ) : (
-            <Button variant="default" asChild>
-              <Link href={`/${locale}/auth`}>Sign In</Link>
-            </Button>
-        )}
-      </div>
-    );
+  return (
+    <div className="flex items-center gap-1 sm:gap-2">
+      <ModeToggle label={auth("theme")} />
+      <LocaleSwitcher defaultValue={locale} label={auth("language")} />
+      {user ? (
+        <>
+          <Button variant="ghost" size="icon" className="hidden sm:inline-flex" asChild>
+            <Link href="/notifications" aria-label={t("Notifications")}><Bell /></Link>
+          </Button>
+          <Button variant="ghost" size="icon" className="hidden sm:inline-flex" asChild>
+            <Link href={`/profile/${user.username}`} aria-label={t("Profile")}><UserRound /></Link>
+          </Button>
+        </>
+      ) : (
+        <Button asChild size="sm" className="hidden sm:inline-flex"><Link href="/auth">{auth("Login")}</Link></Button>
+      )}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon" className="sm:hidden" aria-label={t("Navigation")}><Menu /></Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem asChild><Link href="/"><House />{t("Feed")}</Link></DropdownMenuItem>
+          {user ? (
+            <>
+              <DropdownMenuItem asChild><Link href="/notifications"><Bell />{t("Notifications")}</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild><Link href={`/profile/${user.username}`}><UserRound />{t("Profile")}</Link></DropdownMenuItem>
+            </>
+          ) : (
+            <DropdownMenuItem asChild><Link href="/auth">{auth("Login")}</Link></DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
 }
-
-export default DesktopNavbar;

@@ -32,7 +32,6 @@ export default function AuthPage() {
 
   async function handleGoogleSignIn() {
     if (isGooglePending) return
-
     setGoogleError(false)
     setIsGooglePending(true)
     try {

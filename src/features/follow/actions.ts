@@ -2,6 +2,7 @@
 import { prisma } from "@/server/db";
 import { getDbUserId } from "@/server/auth";
 import { revalidatePath } from "next/cache";
+import { followableUsers } from "./server/queries";
 
 export async function toggleFollow(targetUserId: string) {
 
@@ -22,6 +23,13 @@ export async function toggleFollow(targetUserId: string) {
     });
 
     const change = existingFollow ? -1 : 1;
+    if (!existingFollow) {
+      const target = await prisma.user.findFirst({
+        where: { AND: [{ id: targetUserId }, followableUsers(userId)] },
+        select: { id: true },
+      });
+      if (!target) return { success: false, error: "Follow is not allowed" };
+    }
     const counts = [
       prisma.user.update({ where: { id: userId }, data: { followingCount: { increment: change } } }),
       prisma.user.update({ where: { id: targetUserId }, data: { followerCount: { increment: change } } }),
@@ -57,7 +65,7 @@ export async function toggleFollow(targetUserId: string) {
       ]);
     }
 
-    revalidatePath("/");
+    revalidatePath("/[locale]", "layout");
     return { success: true };
   } catch (error) {
     console.log("Error in toggleFollow", error);
