@@ -12,7 +12,7 @@ import { signIn } from "@/features/auth/actions"
 import { signInSchema } from "@/features/auth/signin.schema"
 import { useRouter } from "@/i18n/routing"
 
-export default function SignInForm() {
+export default function SignInForm({ preview = false }: { preview?: boolean }) {
   const t = useTranslations("Auth")
   const router = useRouter()
   const { setUser } = useAppContext()
@@ -35,6 +35,10 @@ export default function SignInForm() {
     }
 
     setFieldErrors({ email: false, password: false })
+    if (preview) {
+      router.push("/demo")
+      return
+    }
     setPending(true)
     try {
       const response = await signIn(formData)

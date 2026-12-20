@@ -2,12 +2,31 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from "@/components/ui/button";
 import { Separator } from '@radix-ui/react-select';
-import { LinkIcon, MapPinIcon } from 'lucide-react';
+import { House, LinkIcon, LogIn, MapPinIcon, UserRound } from 'lucide-react';
 import { Link } from "@/i18n/routing";
 import { getUserFromToken } from "@/server/auth";
 import { Avatar, AvatarImage } from '@/components/ui/avatar';
+import { getTranslations } from "next-intl/server";
 
-async function Sidebar() {
+async function Sidebar({ preview = false }: { preview?: boolean }) {
+    if (preview) {
+      const t = await getTranslations("Demo");
+      return (
+        <Card className="rounded-xl p-3 shadow-sm">
+          <nav aria-label={t("navigation")} className="space-y-1">
+            {[
+              { href: "/demo", label: t("feed"), Icon: House },
+              { href: "/demo/profile", label: t("profile"), Icon: UserRound },
+              { href: "/demo-auth", label: t("auth"), Icon: LogIn },
+            ].map(({ href, label, Icon }) => (
+              <Button key={href} variant="ghost" asChild className="h-12 w-full justify-start">
+                <Link href={href}><Icon className="text-blue-600 dark:text-blue-300" />{label}</Link>
+              </Button>
+            ))}
+          </nav>
+        </Card>
+      );
+    }
     const user = await getUserFromToken();
     if(!user) return <UnAuthenticatedSidebar />;
     

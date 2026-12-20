@@ -9,13 +9,14 @@ import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import LocaleSwitcher from "@/components/layout/local-switcher"
 import { ModeToggle } from "@/components/layout/mode-toggle"
-import { getPathname, Link } from "@/i18n/routing"
+import { getPathname, Link, useRouter } from "@/i18n/routing"
 import SignInForm from "./signin-form"
 import SignUpForm from "./signup-form"
 
-export default function AuthPage() {
+export default function AuthPage({ preview = false }: { preview?: boolean } = {}) {
   const t = useTranslations("Auth")
   const locale = useLocale()
+  const router = useRouter()
   const searchParams = useSearchParams()
   const tab = searchParams.get("tab") === "signup" ? "signup" : "signin"
   const [isGooglePending, setIsGooglePending] = useState(false)
@@ -32,6 +33,10 @@ export default function AuthPage() {
 
   async function handleGoogleSignIn() {
     if (isGooglePending) return
+    if (preview) {
+      router.push("/demo")
+      return
+    }
 
     setGoogleError(false)
     setIsGooglePending(true)
@@ -52,7 +57,7 @@ export default function AuthPage() {
         <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,#3d9bff,transparent_55%),radial-gradient(ellipse_at_bottom_right,#6857ee,transparent_60%),linear-gradient(135deg,#0863cf,#2346ac)] dark:brightness-75" />
         <div aria-hidden="true" className="absolute -right-24 -top-32 size-96 rounded-full bg-white/10" />
         <div aria-hidden="true" className="absolute -bottom-24 -left-20 size-72 rounded-full bg-white/10" />
-        <Link href="/" className={`${logoClass} relative`}>Socially</Link>
+        <Link href={preview ? "/demo" : "/"} className={`${logoClass} relative`}>Socially</Link>
         <div className="relative my-auto w-full max-w-lg py-12">
           <h2 className="text-balance text-3xl font-extrabold leading-tight xl:text-4xl">{t("heroTitle")}</h2>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-white/90 xl:text-base">{t("heroDescription")}</p>
@@ -87,17 +92,18 @@ export default function AuthPage() {
           <ModeToggle label={t("theme")} />
         </div>
         <div className="w-full max-w-[430px] rounded-2xl border bg-card p-5 text-card-foreground shadow-xl shadow-blue-950/5 dark:shadow-black/25 sm:p-8">
-          <Link href="/" className={`${logoClass} mx-auto mb-6 block text-primary min-[901px]:hidden`}>Socially</Link>
+          <Link href={preview ? "/demo" : "/"} className={`${logoClass} mx-auto mb-6 block text-primary min-[901px]:hidden`}>Socially</Link>
+          {preview && <p className="mb-4 rounded-lg bg-muted p-2.5 text-xs text-muted-foreground">{t("previewHint")}</p>}
           <Tabs value={tab} onValueChange={selectTab} activationMode="manual">
             <TabsList aria-label={t("account")} className="mb-6 grid h-auto grid-cols-2 rounded-xl">
               <TabsTrigger value="signin" className="rounded-lg py-2.5 font-semibold data-[state=active]:text-blue-700 dark:data-[state=active]:text-blue-300">{t("Login")}</TabsTrigger>
               <TabsTrigger value="signup" className="rounded-lg py-2.5 font-semibold data-[state=active]:text-blue-700 dark:data-[state=active]:text-blue-300">{t("register")}</TabsTrigger>
             </TabsList>
             <TabsContent value="signin" className="mt-0">
-              <SignInForm />
+              <SignInForm preview={preview} />
             </TabsContent>
             <TabsContent value="signup" className="mt-0">
-              <SignUpForm onSuccess={() => selectTab("signin", true)} />
+              <SignUpForm preview={preview} onSuccess={() => selectTab("signin", true)} />
             </TabsContent>
           </Tabs>
 
