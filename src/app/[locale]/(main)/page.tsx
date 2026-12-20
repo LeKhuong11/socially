@@ -5,20 +5,19 @@ import PostCard from "@/features/post/components/post-card";
 import WhoToFollow from "@/features/follow/components/who-to-follow";
 
 export default async function Home() {
-  const user = true;
-  const post = await getPosts();  
-  const dbUserId = await getDbUserId();
+  const [posts, dbUserId] = await Promise.all([getPosts(), getDbUserId()]);
   
   return (
-    <div className='grid grid-cols-1 lg:grid-cols-10 gap-6' >
-      <div className="lg:col-span-6">
-        {user ? <CreatePost /> : null}
-        {post.map((post) => (
+    <div className='grid gap-6 xl:grid-cols-[minmax(0,1fr)_17rem]' >
+      <div className="min-w-0">
+        {dbUserId && <CreatePost />}
+        {posts.length === 0 && <p className="rounded-xl border bg-card p-6 text-muted-foreground">No posts yet.</p>}
+        {posts.map((post) => (
           <PostCard key={post.id} post={post} dbUserId={dbUserId} isOwnPost={post.authorId == dbUserId} />
         ))}
       </div>
 
-      <div className="hidden lg:block lg:col-span-4 sticky top-20">
+      <div className="hidden xl:block self-start sticky top-24">
         <WhoToFollow />
       </div>
     </div>

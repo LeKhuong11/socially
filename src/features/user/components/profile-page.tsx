@@ -1,12 +1,13 @@
 "use client"
 
+import { Link } from "@/i18n/routing";
 import type { getPostsByUserId, getProfileByUsername } from "@/features/user/server/profile.queries";
 import { updateProfile } from "@/features/user/actions";
 import { toggleFollow } from "@/features/follow/actions";
 import PostCard from "@/features/post/components/post-card"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -76,18 +77,19 @@ function ProfilePage({userProfile, posts, likedPosts, isFollowing: initialIsFoll
     const formattedDate = format(new Date(userProfile.createdAt), "MMMM yyyy");
 
   return (
-    <div className="max-w-3xl mx-auto">
+    <div className="max-w-5xl mx-auto">
       <div className="grid grid-cols-1 gap-6">
-        <div className="w-full max-w-lg mx-auto">
-            <Card className="bg-card">
+        <div className="w-full">
+            <Card className="overflow-hidden bg-card">
+                <div aria-hidden="true" className="h-36 bg-gradient-to-br from-primary/25 via-primary/10 to-muted sm:h-52" />
                 <CardContent className="pt-6">
-                <div className="flex flex-col items-center text-center">
-                    <Avatar className="w-24 h-24">
+                <div className="flex flex-col items-center text-center sm:items-start sm:text-left">
+                    <Avatar className="-mt-16 size-24 border-4 border-card">
                       <AvatarImage src={userProfile.avatarUrl || "/images/avatar-default.jpg"} />
                     </Avatar>
-                    <h1 className="mt-4 text-2xl font-bold">{[userProfile.firstName, userProfile.lastName].filter(Boolean).join(" ") || userProfile.username}</h1>
+                    <h1 className="mt-4 max-w-full break-words text-2xl font-bold">{[userProfile.firstName, userProfile.lastName].filter(Boolean).join(" ") || userProfile.username}</h1>
                     <p className="text-muted-foreground">@{userProfile.username}</p>
-                    <p className="mt-2 text-sm">{userProfile.bio}</p>
+                    <p className="mt-2 max-w-full break-words text-sm">{userProfile.bio}</p>
 
                     {/* PROFILE STATS */}
                     <div className="w-full mt-6">
@@ -110,36 +112,9 @@ function ProfilePage({userProfile, posts, likedPosts, isFollowing: initialIsFoll
                     </div>
 
                     {!currentUser ? (
-                      <Dialog>
-                        <DialogTrigger asChild>
-                          <Button variant="default" className="w-full mt-4">Follow</Button>
-                        </DialogTrigger>
-                        <DialogContent className="sm:max-w-[425px]">
-                          <DialogHeader>
-                            <DialogTitle>Edit profile</DialogTitle>
-                            <DialogDescription>
-                              Make changes to your profile here. Click save when you are done.
-                            </DialogDescription>
-                          </DialogHeader>
-                          <div className="grid gap-4 py-4">
-                            <div className="grid grid-cols-4 items-center gap-4">
-                              <Label htmlFor="name" className="text-right">
-                                Name
-                              </Label>
-                              <Input id="name" value="Pedro Duarte" className="col-span-3" />
-                            </div>
-                            <div className="grid grid-cols-4 items-center gap-4">
-                              <Label htmlFor="username" className="text-right">
-                                Username
-                              </Label>
-                              <Input id="username" value="@peduarte" className="col-span-3" />
-                            </div>
-                          </div>
-                          <DialogFooter>
-                            <Button type="submit">Save changes</Button>
-                          </DialogFooter>
-                        </DialogContent>
-                      </Dialog>
+                      <Button asChild className="mt-4">
+                        <Link href="/auth">Sign in to follow</Link>
+                      </Button>
                     ) : isOwnProfile ? (
                     <Button className="w-full mt-4" onClick={() => setShowEditDialog(true)}>
                         <EditIcon className="size-4 mr-2" />

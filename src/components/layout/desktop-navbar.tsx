@@ -15,10 +15,10 @@ function DesktopNavbar() {
     const t = useTranslations('Sidebar');
 
     return (
-      <div className="hidden md:flex items-center space-x-4">
+      <div className="flex items-center gap-1 sm:gap-3">
         <ModeToggle />
 
-        <Button variant="ghost" className="flex items-center gap-2" asChild>
+        <Button variant="ghost" className="flex items-center gap-2 px-0 sm:px-4" asChild>
         <div className='flex items-center gap-1'>
           <Globe className='h-2 w-2 text-muted-foreground' />
           <LocaleSwitcher defaultValue={locale} label='Select a locale' />
@@ -27,15 +27,15 @@ function DesktopNavbar() {
 
         {user ? (
           <>
-            <Button variant="ghost" className="flex items-center gap-2" asChild>
-              <Link href="/notifications">
+                <Button variant="ghost" className="flex w-9 items-center gap-2 px-0 lg:w-auto lg:px-4" asChild>
+              <Link href={`/${locale}/notifications`} aria-label={t("Notifications")}>
                 <BellIcon className="w-4 h-4" />
                 <span className="hidden lg:inline">{t("Notifications")}</span>
               </Link>
             </Button>
-            <Button variant="ghost" className="flex items-center gap-2" asChild>
+            <Button variant="ghost" className="flex w-9 items-center gap-2 px-0 lg:w-auto lg:px-4" asChild>
               <Link
-                href={`/profile/${
+                aria-label={t("Profile")} href={`/${locale}/profile/${
                   user.username
                 }`}
               >
@@ -45,8 +45,8 @@ function DesktopNavbar() {
             </Button>
           </>
         ) : (
-            <Button variant="default">
-              <Link href={'/signin'}>Sign In</Link>
+            <Button variant="default" asChild>
+              <Link href={`/${locale}/auth`}>Sign In</Link>
             </Button>
         )}
       </div>

@@ -1,0 +1,36 @@
+.shell {
+  --social-header-height: 4.5rem;
+  --social-layout-gap: clamp(1rem, 2vw, 1.5rem);
+  --social-sidebar-width: 15.5rem;
+  --social-surface: hsl(var(--muted) / 0.45);
+  min-height: 100dvh;
+  background: var(--social-surface);
+}
+
+.layout {
+  display: grid;
+  gap: var(--social-layout-gap);
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: var(--social-layout-gap);
+}
+
+.sidebar {
+  display: none;
+}
+
+.content {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: var(--social-sidebar-width) minmax(0, 1fr);
+  }
+  .sidebar {
+    display: block;
+    position: sticky;
+    top: calc(var(--social-header-height) + var(--social-layout-gap));
+    align-self: start;
+  }
+}

@@ -1,7 +1,7 @@
 import { getUserFromToken } from "@/server/auth";
 import { redirect } from "next/navigation";
 
-export default async function SignInLayout({
+export default async function AuthLayout({
   children,
   params,
 }: {
@@ -12,5 +12,5 @@ export default async function SignInLayout({
     redirect(`/${(await params).locale}`);
   }
 
-  return <main className="min-h-screen max-w-3xl mx-auto px-4 py-8">{children}</main>;
+  return <main>{children}</main>;
 }

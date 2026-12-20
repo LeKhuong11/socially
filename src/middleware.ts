@@ -14,7 +14,8 @@ export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
 
   // Kiểm tra nếu route có locale (VD: /en/profile, /vi/dashboard)
-  const pathWithoutLocale = pathname.replace(/^\/(en|vi)/, '')
+  const localePrefix = pathname.match(/^\/(en|vi)(?=\/|$)/)?.[0] ?? ''
+  const pathWithoutLocale = pathname.slice(localePrefix.length)
 
   // Kiểm tra tính hợp lệ của JWT
   let isAuthenticated = false
@@ -28,7 +29,7 @@ export function middleware(req: NextRequest) {
 
   // Nếu chưa đăng nhập và cố vào trang bảo mật -> Chuyển hướng về login
   if (privatePaths.some(path => pathWithoutLocale.startsWith(path)) && !isAuthenticated) {
-    return NextResponse.redirect(new URL('/signin', req.url))
+    return NextResponse.redirect(new URL(`${localePrefix}/auth`, req.url))
   }
 
   return intlMiddleware(req) // Middleware xử lý đa ngôn ngữ
@@ -41,7 +42,6 @@ export const config = {
     '/dashboard/:path*',
     '/admin/:path*',
     '/profile/:path*',
-    '/signin',
-    '/signup',
+    '/auth',
   ],
 }
