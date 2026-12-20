@@ -56,50 +56,6 @@ export async function signIn(formData: FormData) {
   }
 }
 
-export async function signInWithGoogle(formData: FormData) {
-  try {
-    const email = formData.get('email') as string;
-    const username = formData.get('username') as string;
-    const name = formData.get('name') as string;
-    const avatar = formData.get('avatar') as string;
-
-    let user = await prisma.user.findUnique({
-      where: { email },
-    });
-
-    if (user) {
-      await createCookie(user.id);
-    } else {
-      const newUser = await prisma.user.create({
-        data: {
-          email,
-          username,
-          firstName: name.trim().split(/\s+/)[0],
-          lastName: name.trim().split(/\s+/).slice(1).join(" "),
-          password: '',
-          avatarUrl: avatar,
-        },
-      });
-
-      await createCookie(newUser.id);
-      user = newUser;
-    }
-
-    return {
-      success: true,
-      user: await getUserById(user.id),
-      message: "Sign in successfully!",
-    };
-  } catch (error) {
-    console.log(error);
-    return {
-      success: false,
-      user: null,
-      message: "Server error. Please try again!",
-    };
-  }
-}
-
 export async function signUp(formData: FormData) {
   try {
     const validatedFields = signUpSchema.safeParse({

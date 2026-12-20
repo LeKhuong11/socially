@@ -8,14 +8,13 @@ import { LoaderCircle } from 'lucide-react'
 import Link from 'next/link'
 import React, { useState } from 'react'
 import { signInSchema } from '@/features/auth/signin.schema'
-import { signIn, signInWithGoogle } from "@/features/auth/actions";
+import { signIn as googleSignIn } from "next-auth/react";
+import { signIn } from "@/features/auth/actions";
 import { useAppContext } from '@/components/providers/auth-provider'
 import { useRouter } from 'next/navigation'
 import type { SessionUser } from '@/components/providers/auth-provider'
 import toast from 'react-hot-toast'
 import GoogleButton from 'react-google-button'
-import { signInWithPopup } from 'firebase/auth'
-import { getFirebaseAuth, googleProvider } from '@/features/auth/firebase'
 
 function SignIn() {
     const [processing, setProcessing] = useState(false);
@@ -106,53 +105,9 @@ function SignIn() {
         }
     }
 
-    const handleGoogleSignIn = async () => {
-        try {
-            const result = await signInWithPopup(getFirebaseAuth(), googleProvider);
-            const user = result.user;
+    const handleGoogleSignIn = () => googleSignIn("google");
 
-            const formData = new FormData();
-            formData.append("email", user.email || "");
-            formData.append("username", user.email ? user.email.split('@')[0] : "");
-            formData.append("name", user.displayName || "");
-            formData.append("avatar", user.photoURL || "");
-
-            signInWithGoogle(formData)
-                .then((serverResult) => {
-                    if (!serverResult?.success) {
-                        setUser(null)
-                        toast.error(serverResult.message || 'Server error!')
-                    } else {
-                        if (serverResult.user) {
-                            const user: SessionUser = {
-                                id: serverResult.user.id,
-                                email: serverResult.user.email,
-                                username: serverResult.user.username,
-                                firstName: serverResult.user.firstName, lastName: serverResult.user.lastName ?? null,
-                                bio: serverResult.user.bio ?? null,
-                                avatarUrl: serverResult.user.avatarUrl ?? null,
-
-
-                                createdAt: new Date(serverResult.user.createdAt),
-                                updatedAt: new Date(serverResult.user.updatedAt),
-                            }
-                            setUser(user.id ? user : null)
-                        }
-                        router.replace('/')
-                        router.refresh()
-                        toast.success(serverResult.message || 'Sign in successfully!')
-                    }
-                })
-                .catch((serverResult) => {
-                    toast.error(serverResult.message || "Sign-in fail. Please try again!")
-                });
-
-        } catch (error) {
-            console.error("Lỗi đăng nhập với Google:", error);
-        }
-    };
-
-    return (
+  return (
         <div className='grid grid-cols-1 lg:grid-cols-10 gap-6' >
             <div className="lg:col-span-6">
                 <div className="logo flex justify-center py-5">

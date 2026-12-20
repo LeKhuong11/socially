@@ -8,13 +8,11 @@ Socially là ứng dụng mạng xã hội sử dụng Next.js App Router. Ngư�
 - Tailwind CSS, Radix UI và next-themes cho giao diện.
 - Prisma và PostgreSQL cho dữ liệu.
 - JWT và bcryptjs cho đăng nhập bằng mật khẩu.
-- Firebase Authentication cho Google, UploadThing cho tải ảnh.
 - next-intl cho tiếng Việt và tiếng Anh.
 
 ## Chức năng hiện tại
 
 - Đăng ký và đăng nhập bằng email, mật khẩu.
-- Tích hợp đăng nhập Google qua Firebase.
 - Xem bảng tin, tạo bài viết kèm ảnh, xóa bài viết của mình.
 - Thích, bỏ thích và bình luận bài viết.
 - Xem hồ sơ, bài viết và bài viết đã thích.
@@ -36,7 +34,6 @@ Google và tải ảnh cần cấu hình dịch vụ tương ứng. API mẫu `/
 | `src/components` | UI dùng chung, layout và providers |
 | `src/server/db.ts` | Prisma client dùng chung |
 | `src/server/auth.ts` | Cookie và xác minh phiên đăng nhập |
-| `src/features/auth/firebase.ts` | Cấu hình Firebase |
 | `prisma/schema/` | Schema Prisma chia theo nhóm tài khoản, quan hệ xã hội, bài viết, nhóm, tin nhắn và thông báo |
 | `messages` | Bản dịch Việt/Anh |
 | `public` | Tài nguyên tĩnh |
@@ -83,15 +80,7 @@ File `.env` nằm tại gốc dự án và được Git bỏ qua.
 | `POSTGRES_PASSWORD` | Mật khẩu PostgreSQL, script sinh lần đầu |
 | `DATABASE_URL` | Kết nối khi chạy Next.js hoặc Prisma trực tiếp trên máy |
 | `JWT_SECRET` | Khóa ký token, script sinh lần đầu |
-| `NEXT_PUBLIC_FIREBASE_API_KEY` | Firebase API key |
-| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Firebase auth domain |
-| `NEXT_PUBLIC_FIRENBASE_PROJECT_ID` | Firebase project ID, giữ đúng tên FIRENBASE trong code |
-| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | Firebase storage bucket |
-| `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Firebase messaging sender ID |
-| `NEXT_PUBLIC_FIREBASE_APP_ID` | Firebase app ID |
-| `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID` | Measurement ID nếu có |
 
-Để dùng Google, điền cấu hình Firebase, bật Google trong Firebase Authentication và cho phép domain `localhost`. Điền `UPLOADTHING_TOKEN` để tải ảnh. Chạy `boot --build` sau khi sửa cấu hình Firebase vì các biến public được đưa vào mã trình duyệt lúc build.
 
 Có thể đặt `APP_PORT=3001` trong `.env` để đổi cổng web. Hai biến tùy chọn `ACCESS_TOKEN_DURATION` và `REFRESH_TOKEN_DURATION` tính bằng giây, mặc định là 3600 và 604800.
 
@@ -185,7 +174,6 @@ Docker Compose dùng PostgreSQL local. Vercel dùng PostgreSQL cloud được c�
 
 1. Kết nối repository Git với project trên Vercel.
 2. Trong Settings → Environment Variables, đặt `DATABASE_URL` bằng URL PostgreSQL cloud cho Production. Nếu dùng Neon, lấy URL pooled dành cho ứng dụng từ dashboard Neon.
-3. Đặt `JWT_SECRET` riêng cho production cùng `UPLOADTHING_TOKEN` và các biến Firebase ở bảng trên.
 4. Với Preview, dùng database thử nghiệm riêng và cấu hình các biến cho môi trường Preview.
 5. Redeploy sau khi cập nhật biến môi trường.
 
@@ -201,10 +189,13 @@ Kiểm tra đúng database đích trước khi đồng bộ. Khi dịch vụ cun
 
 ## Các phần cần hoàn thiện
 
-Luồng Google hiện nhận thông tin từ client và cần bổ sung xác minh Firebase ID token ở server. UploadThing đang dùng ID giả ở bước xác thực. Cần hoàn thiện hai luồng xác thực này trước khi cung cấp công khai.
 
 Middleware dùng sự tồn tại của cookie để điều hướng trang. Các thao tác dữ liệu cần xác minh token và quyền truy cập ở server.
 
 ## Local image storage
 
 Uploads accept JPEG, PNG and WebP up to 4 MiB. The server converts images to WebP and stores them in `public/uploads/`. Docker Compose mounts the project uploads directory into the container. PostgreSQL stores image metadata. This storage requires a persistent writable filesystem.
+
+## Google OAuth
+
+Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the server environment. Set NEXTAUTH_URL to the public origin and register its /api/auth/callback/google URL as an authorized redirect URI in Google Cloud. Local callback: http://localhost:3000/api/auth/callback/google. JWT_SECRET signs the session.
