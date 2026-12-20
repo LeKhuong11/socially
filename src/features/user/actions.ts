@@ -25,7 +25,7 @@ export async function updateProfile(formData: FormData) {
             },
         });
 
-        revalidatePath("/profile");
+        revalidatePath("/[locale]", "layout");
         return { success: true };
     } catch (error) {
         console.error("Error updating profile:", error);

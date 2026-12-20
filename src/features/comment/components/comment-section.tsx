@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { useAppContext } from "@/components/providers/auth-provider";
@@ -11,12 +13,11 @@ import { CommentInput } from "./comment-input";
 import { CommentItem } from "./comment-item";
 
 const PAGE_SIZE = 3;
-export type PreviewCommentHandler = (content: string, parentId?: string) => void;
-
-export function CommentSection({ postId, comments, onPreviewComment }: {
+export function CommentSection({ postId, comments, canComment, children }: {
   postId: string;
   comments: PostComment[];
-  onPreviewComment?: PreviewCommentHandler;
+  canComment: boolean;
+  children?: ReactNode;
 }) {
   const t = useTranslations("Post");
   const { user } = useAppContext();
@@ -24,35 +25,37 @@ export function CommentSection({ postId, comments, onPreviewComment }: {
   const [replyTo, setReplyTo] = useState<PostComment | null>(null);
 
   async function submit(content: string) {
-    if (onPreviewComment) {
-      onPreviewComment(content, replyTo?.id);
+    const result = await createComment(postId, content, replyTo?.id);
+    if (result.success) {
       if (!replyTo) setLimit(comments.length + 1);
       setReplyTo(null);
-      return true;
     }
-    const result = await createComment(postId, content);
-    if (result.success) setLimit(comments.length + 1);
     return result.success;
   }
 
   return (
-    <section aria-label={t("discussion")} className="min-w-0 space-y-3">
-      {comments.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
-      <ul className="space-y-3">
-        {comments.slice(0, limit).map((comment) =>
-          <CommentItem key={comment.id} comment={comment} onReply={onPreviewComment ? setReplyTo : undefined} />)}
-      </ul>
-      {limit < comments.length && (
-        <Button type="button" variant="ghost" size="sm" onClick={() => setLimit(limit + PAGE_SIZE)}>{t("moreComments")}</Button>
-      )}
-      <div className="border-t pt-3">
+    <section aria-label={t("discussion")} className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className={cn("min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain", children ? "px-4 py-4 sm:px-5" : undefined)}>
+        {children}
+        {comments.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
+        <ul className="space-y-3">
+          {comments.slice(0, limit).map((comment) =>
+            <CommentItem key={comment.id} comment={comment} onReply={user && canComment ? setReplyTo : undefined} />)}
+        </ul>
+        {limit < comments.length && (
+          <Button type="button" variant="ghost" size="sm" onClick={() => setLimit(limit + PAGE_SIZE)}>{t("moreComments")}</Button>
+        )}
+      </div>
+      <div className={cn("mt-3 shrink-0 border-t pt-3", children ? "mt-0 bg-card px-4 py-3" : undefined)}>
         {replyTo && (
           <div className="mb-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>{t("replyingTo", { name: replyTo.author.firstName })}</span>
             <Button type="button" variant="ghost" size="sm" onClick={() => setReplyTo(null)}>{t("cancelReply")}</Button>
           </div>
         )}
-        {onPreviewComment || user ? <CommentInput key={replyTo?.id ?? "post"} submit={submit} isReply={Boolean(replyTo)} /> : (
+        {!canComment ? <p className="text-sm text-muted-foreground">{t("commentRestricted")}</p> : user ? (
+          <CommentInput key={replyTo?.id ?? "post"} submit={submit} isReply={Boolean(replyTo)} avatarUrl={user.avatarUrl} />
+        ) : (
           <SignInModal><Button variant="outline" size="sm">{t("signIn")}</Button></SignInModal>
         )}
       </div>

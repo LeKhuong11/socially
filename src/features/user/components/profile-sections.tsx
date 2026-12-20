@@ -18,7 +18,8 @@ export function ProfileHeader({ name, username, avatar, cover, counts, actions }
   return (
     <Card className="overflow-hidden rounded-xl shadow-sm">
       <div className="relative h-36 bg-gradient-to-br from-blue-500/25 via-violet-500/15 to-muted sm:h-52">
-        {cover && <Image src={cover} alt="" fill sizes="(max-width: 1024px) 100vw, 1024px" className="object-cover" />}
+        {cover && <Image src={cover} alt="" fill sizes="(max-width: 1024px) 100vw, 1024px"
+          unoptimized={!cover.startsWith("/images/")} className="object-cover" />}
       </div>
       <CardContent className="relative flex flex-col items-center gap-3 p-4 pt-0 text-center sm:flex-row sm:items-end sm:gap-5 sm:p-5 sm:pt-0 sm:text-left">
         <Image src={avatar || "/images/avatar-default.jpg"} alt="" width={112} height={112}

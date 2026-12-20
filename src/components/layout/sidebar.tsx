@@ -1,114 +1,52 @@
-
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from "@/components/ui/button";
-import { Separator } from '@radix-ui/react-select';
-import { House, LinkIcon, LogIn, MapPinIcon, UserRound } from 'lucide-react';
-import { Link } from "@/i18n/routing";
-import { getUserFromToken } from "@/server/auth";
-import { Avatar, AvatarImage } from '@/components/ui/avatar';
+import Image from "next/image";
+import { Bell, House, UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/routing";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { getUserFromToken } from "@/server/auth";
 
-async function Sidebar({ preview = false }: { preview?: boolean }) {
-    if (preview) {
-      const t = await getTranslations("Demo");
-      return (
-        <Card className="rounded-xl p-3 shadow-sm">
-          <nav aria-label={t("navigation")} className="space-y-1">
-            {[
-              { href: "/demo", label: t("feed"), Icon: House },
-              { href: "/demo/profile", label: t("profile"), Icon: UserRound },
-              { href: "/demo-auth", label: t("auth"), Icon: LogIn },
-            ].map(({ href, label, Icon }) => (
-              <Button key={href} variant="ghost" asChild className="h-12 w-full justify-start">
-                <Link href={href}><Icon className="text-blue-600 dark:text-blue-300" />{label}</Link>
-              </Button>
-            ))}
-          </nav>
-        </Card>
-      );
-    }
-    const user = await getUserFromToken();
-    if(!user) return <UnAuthenticatedSidebar />;
-    
+export default async function Sidebar() {
+  const [user, t, auth] = await Promise.all([getUserFromToken(), getTranslations("Sidebar"), getTranslations("Auth")]);
+
   return (
-    <div className="sticky top-20">
-      <Card>
-        <CardContent className="pt-6">
-          <div className="flex flex-col items-center text-center">
-            <Link
-              href={`/profile/${user.username}`}
-              className="flex flex-col items-center justify-center"
-            >
-              <Avatar className="w-20 h-20 border-2">
-                <AvatarImage src={user.avatarUrl || "/images/avatar-default.jpg"} />
-              </Avatar>
+    <Card className="shadow-sm">
+      <CardContent className="space-y-3 p-3">
+        {user && (
+          <Link href={`/profile/${user.username}`} className="flex items-center gap-3 rounded-lg border-b p-2 pb-3 hover:bg-muted">
+            <Image src={user.avatarUrl || "/images/avatar-default.jpg"} alt="" width={40} height={40}
+              unoptimized={Boolean(user.avatarUrl && !user.avatarUrl.startsWith("/images/"))} className="size-10 rounded-full object-cover" />
+            <span className="min-w-0">
+              <span className="block truncate font-semibold">{[user.firstName, user.lastName].filter(Boolean).join(" ") || user.username}</span>
+              <span className="block truncate text-xs text-muted-foreground">@{user.username}</span>
+            </span>
+          </Link>
+        )}
 
-              <div className="mt-4 space-y-1">
-                <h3 className="font-semibold">{[user.firstName, user.lastName].filter(Boolean).join(" ") || user.username}</h3>
-                <p className="text-sm text-muted-foreground">{user.username}</p>
-              </div>
-            </Link>
-
-            {user.bio && <p className="mt-3 text-sm text-muted-foreground">{user.bio}</p>}
-
-            <div className="w-full">
-              <Separator className="my-4" />
-              <div className="flex justify-between">
-                <div>
-                  <p className="font-medium text-base">{user._count.following}</p>
-                  <p className="text-xs text-muted-foreground">Following</p>
-                </div>
-                <div>
-                  <p className="font-medium text-base">{user._count.followers}</p>
-                  <p className="text-xs text-muted-foreground">Followers</p>
-                </div>
-              </div>
-              <Separator className="my-4" />
-            </div>
-
-            <div className="w-full space-y-2 text-sm">
-              <div className="flex items-center text-muted-foreground">
-                <MapPinIcon className="w-4 h-4 mr-2" />
-                {user.profile?.currentCity || "No address"}
-              </div>
-              <div className="flex items-center text-muted-foreground">
-                <LinkIcon className="w-4 h-4 mr-2 shrink-0" />
-                {user.profile?.workplace ? (
-                  <span className="truncate">
-                    {user.profile?.workplace}
-                  </span>
-                ) : (
-                  "No occupation"
-                )}
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
-  )
-}
-
-const UnAuthenticatedSidebar = () => (
-    <div className="sticky top-20">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-center text-xl font-semibold">Welcome Back!</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-center text-muted-foreground mb-4 text-sm">
-            Login to access your profile and connect with others.
-          </p>
-          <Button asChild className="w-full">
-            <Link href="/auth">Sign In</Link>
+        <nav aria-label={t("Navigation")} className="space-y-1">
+          <Button asChild variant="ghost" className="h-11 w-full justify-start">
+            <Link href="/"><House className="text-blue-600 dark:text-blue-300" />{t("Feed")}</Link>
           </Button>
-          <Button asChild className="mt-2 w-full" variant="destructive">
-            <Link href={{ pathname: "/auth", query: { tab: "signup" } }}>Sign Up</Link>
-          </Button>
-        </CardContent>
-      </Card>
-    </div>
+          {user ? (
+            <>
+              <Button asChild variant="ghost" className="h-11 w-full justify-start">
+                <Link href="/notifications"><Bell className="text-blue-600 dark:text-blue-300" />{t("Notifications")}</Link>
+              </Button>
+              <Button asChild variant="ghost" className="h-11 w-full justify-start">
+                <Link href={`/profile/${user.username}`}><UserRound className="text-blue-600 dark:text-blue-300" />{t("Profile")}</Link>
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button asChild className="w-full"><Link href="/auth">{auth("Login")}</Link></Button>
+              <Button asChild variant="outline" className="w-full">
+                <Link href={{ pathname: "/auth", query: { tab: "signup" } }}>{auth("register")}</Link>
+              </Button>
+            </>
+          )}
+        </nav>
+      </CardContent>
+    </Card>
   );
-
-export default Sidebar
+}
 

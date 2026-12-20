@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 export async function toogleLike(postId: string) {
     try {
       const userId = await getDbUserId();
-      if (!userId) return;
+      if (!userId) return { success: false, error: "Not signed in" };
   
       const like = await prisma.postReaction.findFirst({
         where: {
@@ -56,7 +56,8 @@ export async function toogleLike(postId: string) {
         ]);
       }
   
-      revalidatePath('/');
+      revalidatePath("/[locale]", "layout");
+      return { success: true };
     } catch (error) {
       console.error("Failed to like post:", error);
       return { success: false, error: "Failed to like post" };

@@ -1,23 +1,26 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { CommentSection, type PreviewCommentHandler } from "@/features/comment/components/comment-section";
+import { CommentSection } from "@/features/comment/components/comment-section";
 import type { PostComment, PostView } from "../post.types";
 import { PostImages } from "./post-images";
+import { PostHeader } from "./post-header";
 
-export function PostDialog({ post, comments, onPreviewComment }: {
+export function PostDialog({ post, comments, actions }: {
   post: PostView;
   comments: PostComment[];
-  onPreviewComment?: PreviewCommentHandler;
+  actions: ReactNode;
 }) {
   const t = useTranslations("Post");
   const author = [post.author.firstName, post.author.lastName].filter(Boolean).join(" ") || post.author.username;
-  const count = onPreviewComment
-    ? comments.reduce((total, comment) => total + 1 + (comment.replies?.length ?? 0), 0)
-    : post._count.comments;
+  const count = post._count.comments;
+
+  const images = post.media.map(({ media }) => media.url);
+  const discussion = { postId: post.id, comments, canComment: post.canComment };
 
   return (
     <Dialog>
@@ -28,11 +31,19 @@ export function PostDialog({ post, comments, onPreviewComment }: {
         </Button>
       </DialogTrigger>
       <DialogContent aria-describedby={undefined}
-        className="max-h-[90dvh] w-[calc(100%-1rem)] max-w-xl overflow-y-auto rounded-lg p-4 sm:p-5">
-        <DialogTitle className="break-words pr-8">{t("title", { name: author })}</DialogTitle>
-        {post.content && <p className="whitespace-pre-wrap break-words text-sm">{post.content}</p>}
-        <PostImages images={post.media.map(({ media }) => media.url)} />
-        <CommentSection postId={post.id} comments={comments} onPreviewComment={onPreviewComment} />
+        closeClassName="right-3 top-2.5 grid size-9 place-items-center rounded-full bg-muted opacity-100"
+        className="flex max-h-[calc(100dvh-2rem)] w-[calc(100%-1rem)] max-w-[640px] flex-col gap-0 overflow-hidden rounded-xl bg-card p-0 sm:rounded-xl">
+        <DialogTitle className="shrink-0 break-words border-b px-14 py-4 text-center text-base">
+          {t("title", { name: author })}
+        </DialogTitle>
+        <CommentSection {...discussion}>
+          <div className="space-y-3 border-b pb-2">
+            <PostHeader author={post.author} createdAt={post.createdAt} />
+            {post.content && <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{post.content}</p>}
+            <PostImages images={images} panel={<CommentSection {...discussion} />} />
+            {actions}
+          </div>
+        </CommentSection>
       </DialogContent>
     </Dialog>
   );

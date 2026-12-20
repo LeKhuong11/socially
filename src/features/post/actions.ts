@@ -3,31 +3,40 @@
 import { prisma } from "@/server/db";
 import { getDbUserId } from "@/server/auth";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { MAX_POST_IMAGES } from "./image-upload";
 
-export async function createPost(content: string, mediaId: string | null) {
-    // Create a new post
-    // Return the new post 
+const postInput = z.object({ content: z.string().trim(), mediaIds: z.array(z.uuid()).max(MAX_POST_IMAGES) });
 
+export async function createPost(content: string, mediaIds: string[]) {
+    const input = postInput.safeParse({ content, mediaIds });
+    if (!input.success || (!input.data.content && !input.data.mediaIds.length)) {
+        return { success: false, error: "Invalid post" };
+    }
+    const ids = [...new Set(input.data.mediaIds)];
     try {
         const userId = await getDbUserId();
         if (!userId) return;
-        
-        const media = mediaId ? await prisma.media.findFirst({
-            where: { id: mediaId, uploaderId: userId, type: "IMAGE", deletedAt: null },
-            select: { id: true },
-        }) : null;
-        if (mediaId && !media) return { success: false, error: "Invalid image" };
-
-        const post = await prisma.post.create({
-            data: {
-                content,
-                publishedAt: new Date(),
-                media: media ? { create: { mediaId: media.id } } : undefined,
-                authorId: userId,
+        const post = await prisma.$transaction(async (tx) => {
+            if (ids.length) {
+                const count = await tx.media.count({
+                    where: { id: { in: ids }, uploaderId: userId, type: "IMAGE", deletedAt: null },
+                });
+                if (count !== ids.length) return null;
             }
-        });
 
-        revalidatePath('/');
+            return tx.post.create({
+                data: {
+                    content: input.data.content,
+                    publishedAt: new Date(),
+                    media: { create: ids.map((mediaId, position) => ({ mediaId, position })) },
+                    authorId: userId,
+                },
+            });
+        });
+        if (!post) return { success: false, error: "Invalid image" };
+
+        revalidatePath("/[locale]", "layout");
         return { success: true, post };
     } catch (error) {
         console.error("Failed to create post:", error);
@@ -52,7 +61,7 @@ export async function createPost(content: string, mediaId: string | null) {
         where: { id: postId },
       });
   
-      revalidatePath("/"); // purge the cache
+      revalidatePath("/[locale]", "layout");
       return { success: true };
     } catch (error) {
       console.error("Failed to delete post:", error);

@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/button";
 import SignInModal from "@/features/auth/components/signin-modal";
 import toast from "react-hot-toast";
 
-export function PostActions({ postId, count, liked, canLike, pending, onLike, children }: {
+export function PostActions({ postId, count, liked, canLike, canShare, pending, onLike, children }: {
   postId: string;
   count: number;
   liked: boolean;
   canLike: boolean;
+  canShare: boolean;
   pending: boolean;
   onLike: () => void;
   children: ReactNode;
@@ -45,8 +46,10 @@ export function PostActions({ postId, count, liked, canLike, pending, onLike, ch
         </SignInModal>
       )}
       {children}
-      <Button type="button" variant="ghost" size="sm" aria-label={t("copyLink")} onClick={copyLink}
-        className="ml-auto text-muted-foreground"><Share2 />{t("copyLink")}</Button>
+      {canShare && (
+        <Button type="button" variant="ghost" size="sm" aria-label={t("copyLink")} onClick={copyLink}
+          className="ml-auto text-muted-foreground"><Share2 /><span className="hidden sm:inline">{t("copyLink")}</span></Button>
+      )}
     </div>
   );
 }

@@ -21,7 +21,7 @@ const fields = [
 type Field = typeof fields[number]["name"]
 type FieldError = typeof fields[number]["error"] | "registeredEmail"
 
-export default function SignUpForm({ onSuccess, preview = false }: { onSuccess: () => void; preview?: boolean }) {
+export default function SignUpForm({ onSuccess }: { onSuccess: () => void }) {
   const t = useTranslations("Auth")
   const [pending, setPending] = useState(false)
   const [errors, setErrors] = useState<Partial<Record<Field, FieldError>>>({})
@@ -53,11 +53,6 @@ export default function SignUpForm({ onSuccess, preview = false }: { onSuccess: 
     }
 
     setErrors({})
-    if (preview) {
-      toast.success(t("previewRegistered"))
-      onSuccess()
-      return
-    }
     setPending(true)
     try {
       const response = await signUp(formData)

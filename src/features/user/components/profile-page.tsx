@@ -22,13 +22,11 @@ import { ProfileHeader, ProfileIntro, ProfilePhotos } from "./profile-sections";
 
 type UserProfile = NonNullable<Awaited<ReturnType<typeof getProfileByUsername>>>;
 
-export default function ProfilePage({ userProfile, posts, likedPosts, isFollowing: initialFollowing, preview = false, cover, friends }: {
+export default function ProfilePage({ userProfile, posts, likedPosts, isFollowing: initialFollowing, friends }: {
   userProfile: UserProfile;
   posts: PostView[];
   likedPosts: PostView[];
   isFollowing: boolean;
-  preview?: boolean;
-  cover?: string;
   friends?: ReactNode;
 }) {
   const t = useTranslations("Profile");
@@ -37,19 +35,16 @@ export default function ProfilePage({ userProfile, posts, likedPosts, isFollowin
   const [isFollowingPending, setIsFollowingPending] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const isOwnProfile = !preview && user?.id === userProfile.id;
+  const isOwnProfile = user?.id === userProfile.id;
   const name = [userProfile.firstName, userProfile.lastName].filter(Boolean).join(" ") || userProfile.username;
   const photos = Array.from(new Set(posts.flatMap((post) => post.media.map(({ media }) => media.url))));
 
   async function follow() {
-    if (preview) {
-      setIsFollowing((current) => !current);
-      return;
-    }
     if (!user || isFollowingPending) return;
     setIsFollowingPending(true);
     try {
-      await toggleFollow(userProfile.id);
+      const result = await toggleFollow(userProfile.id);
+      if (!result?.success) throw new Error();
       setIsFollowing((current) => !current);
     } catch {
       toast.error(t("Follow error"));
@@ -74,7 +69,7 @@ export default function ProfilePage({ userProfile, posts, likedPosts, isFollowin
 
   function renderPosts(items: PostView[], empty: "No posts yet" | "No liked posts") {
     return items.length ? items.map((post) => (
-      <PostCard key={post.id} post={post} dbUserId={user?.id ?? null} isOwnPost={!preview && post.author.id === user?.id} preview={preview} />
+      <PostCard key={post.id} post={post} dbUserId={user?.id ?? null} isOwnPost={post.author.id === user?.id} />
     )) : <p className="rounded-lg border bg-card p-4 text-muted-foreground">{t(empty)}</p>;
   }
 
@@ -88,10 +83,11 @@ export default function ProfilePage({ userProfile, posts, likedPosts, isFollowin
 
   return (
     <div className="mx-auto min-w-0 max-w-5xl space-y-4">
-      <ProfileHeader name={name} username={userProfile.username} avatar={userProfile.avatarUrl} cover={cover} counts={userProfile._count}
+      <ProfileHeader name={name} username={userProfile.username} avatar={userProfile.avatarUrl} cover={userProfile.coverUrl ?? undefined}
+        counts={{ ...userProfile._count, posts: posts.length }}
         actions={isOwnProfile ? (
           <Button type="button" variant="outline" onClick={() => setEditOpen(true)}><EditIcon />{t("Edit Profile")}</Button>
-        ) : preview || user ? (
+        ) : user ? (
           <Button type="button" variant={isFollowing ? "outline" : "default"} disabled={isFollowingPending} onClick={follow}>
             {t(isFollowing ? "Unfollow" : "Follow")}
           </Button>
@@ -104,7 +100,7 @@ export default function ProfilePage({ userProfile, posts, likedPosts, isFollowin
           <TabsTrigger value="posts">{t("Posts")}</TabsTrigger>
           <TabsTrigger value="photos">{t("Photos")}</TabsTrigger>
           {friends && <TabsTrigger value="friends">{t("Friends")}</TabsTrigger>}
-          {!preview && <TabsTrigger value="likes">{t("Likes")}</TabsTrigger>}
+          <TabsTrigger value="likes">{t("Likes")}</TabsTrigger>
         </TabsList>
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
           <ProfileIntro bio={userProfile.bio} city={userProfile.profile?.currentCity} workplace={userProfile.profile?.workplace} joined={userProfile.createdAt} />
@@ -112,7 +108,7 @@ export default function ProfilePage({ userProfile, posts, likedPosts, isFollowin
             <TabsContent value="posts" className="mt-0">{renderPosts(posts, "No posts yet")}</TabsContent>
             <TabsContent value="photos" className="mt-0"><ProfilePhotos photos={photos} /></TabsContent>
             {friends && <TabsContent value="friends" className="mt-0">{friends}</TabsContent>}
-            {!preview && <TabsContent value="likes" className="mt-0">{renderPosts(likedPosts, "No liked posts")}</TabsContent>}
+            <TabsContent value="likes" className="mt-0">{renderPosts(likedPosts, "No liked posts")}</TabsContent>
           </div>
         </div>
       </Tabs>
