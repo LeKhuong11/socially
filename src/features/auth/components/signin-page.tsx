@@ -37,8 +37,9 @@ function SignIn() {
 
         if (!result.success) {
             const formattedErrors: { [key: string]: string[] } = {}
-            result.error.errors.forEach((error) => {
-                const path = error.path[0].toString()
+            result.error.issues.forEach((error) => {
+                const path = error.path[0];
+                if (typeof path !== "string") return;
                 if (!formattedErrors[path]) {
                     formattedErrors[path] = []
                 }
@@ -90,7 +91,7 @@ function SignIn() {
         })
 
         if (!result.success) {
-            const fieldError = result.error.errors.find((error) => error.path[0] === field)
+            const fieldError = result.error.issues.find((error) => error.path[0] === field)
             if (fieldError) {
                 setClientErrors((prev) => ({
                     ...prev,

@@ -8,7 +8,6 @@ const intlMiddleware = createMiddleware({
 
 // Các route cần xác thực
 const privatePaths = ['/dashboard', '/admin', '/notifications']
-const authPaths = ['/signin', '/signup',]
 
 export function middleware(req: NextRequest) {
   const accessToken = req.cookies.get('access_token')?.value
@@ -30,11 +29,6 @@ export function middleware(req: NextRequest) {
   // Nếu chưa đăng nhập và cố vào trang bảo mật -> Chuyển hướng về login
   if (privatePaths.some(path => pathWithoutLocale.startsWith(path)) && !isAuthenticated) {
     return NextResponse.redirect(new URL('/signin', req.url))
-  }
-
-  // Nếu đã đăng nhập mà vào /login hoặc /register -> Chuyển hướng về dashboard
-  if (authPaths.includes(pathWithoutLocale) && isAuthenticated) {
-    return NextResponse.redirect(new URL('/', req.url))
   }
 
   return intlMiddleware(req) // Middleware xử lý đa ngôn ngữ

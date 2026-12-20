@@ -37,3 +37,5 @@ yarn-error.log*
 docker/.build-fingerprint
 next-env.d.ts
 .vscode
+/uploads/
+/public/uploads/

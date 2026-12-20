@@ -31,8 +31,9 @@ function SignUp() {
 
     if (!result.success) {
       const formattedErrors: { [key: string]: string[] } = {}
-      result.error.errors.forEach((error) => {
-        const path = error.path[0].toString()
+      result.error.issues.forEach((error) => {
+        const path = error.path[0];
+        if (typeof path !== "string") return;
         if (!formattedErrors[path]) {
           formattedErrors[path] = []
         }
@@ -67,7 +68,7 @@ function SignUp() {
     })
     
     if (!result.success) {
-      const fieldErrors = result.error.errors
+      const fieldErrors = result.error.issues
         .filter((error) => error.path[0] === field)
         .map((error) => error.message)
 

@@ -188,6 +188,95 @@ button{font-family:inherit;cursor:pointer;border:0}
 @media (max-width:1100px){.p-body{grid-template-columns:minmax(0,1fr)}.p-side{position:static}}
 @media (max-width:600px){.p-info,.p-actions{width:100%}.p-avatar{margin-left:auto;margin-right:auto}.p-head{justify-content:center;text-align:center}.p-info h1,.stack{justify-content:center}.p-actions .btn{flex:1}}
 
+
+/* ===== Comments / Modal / Viewer ===== */
+body.lock{overflow:hidden}
+.post-foot>span:not(.share){cursor:pointer}
+.post-foot>span:not(.share):hover,.post-foot .share:hover{color:var(--blue)}
+.photo-grid>div,.post-img,.video,.mini-photos img{cursor:zoom-in}
+.modal{position:fixed;inset:0;z-index:100;display:none;background:rgba(15,20,35,.6);align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.pm{background:#fff;border-radius:12px;width:min(640px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.pm-head{position:relative;text-align:center;font-weight:700;font-size:15px;padding:16px 56px;border-bottom:1px solid #eef0f4}
+.x-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:#555}
+.x-btn:hover{background:#e4e6ec}
+.pm-body{overflow-y:auto;padding:16px 20px;flex:1;min-height:0}
+.pm-body .post-head{margin-bottom:10px}
+.pm-body .post-text{margin:6px 0 12px}
+.pm-body .photo-grid.g2{margin-bottom:8px}
+.pm .post-foot{padding-bottom:12px;border-bottom:1px solid #eef0f4}
+.pm-foot{border-top:1px solid #eef0f4;padding:12px 16px}
+.cmt-sort{font-weight:600;font-size:12.5px;color:#6b7280;margin:14px 0 4px}
+.cmt-list{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.cmt{display:flex;gap:10px;align-items:flex-start}
+.cmt>img{width:36px;height:36px;border-radius:50%;flex:none;object-fit:cover}
+.cmt.reply>img{width:28px;height:28px}
+.cmt-main{min-width:0;flex:1}
+.bub{background:var(--soft);border-radius:14px;padding:8px 12px;display:inline-block;max-width:100%}
+.bub b{font-size:12.5px;display:flex;align-items:center;gap:6px}
+.bub .t{font-size:13px;line-height:1.5;display:block;overflow-wrap:anywhere;margin-top:1px;font-weight:500}
+.atag{font-style:normal;font-size:9.5px;font-weight:700;color:var(--blue);background:rgba(10,124,255,.12);padding:2px 6px;border-radius:4px}
+.cmt-img{display:block;margin-top:6px;border-radius:12px;width:min(180px,60%);height:auto;aspect-ratio:3/4;object-fit:cover}
+.cmt-meta{display:flex;align-items:center;gap:14px;font-size:11.5px;font-weight:600;color:var(--muted);padding:4px 6px 0}
+.cmt-meta span{cursor:pointer}.cmt-meta span:hover{text-decoration:underline}
+.cmt-meta .tm{font-weight:500;cursor:default}.cmt-meta .tm:hover{text-decoration:none}
+.cmt-meta .lk.on{color:var(--blue)}
+.cmt-meta .rc{margin-left:auto;display:flex;align-items:center;gap:4px;cursor:default;font-weight:600}
+.cmt-meta .rc:hover{text-decoration:none}
+.cmt-meta .rc i{width:16px;height:16px;border-radius:50%;background:var(--blue);color:#fff;font-size:8px;display:grid;place-items:center}
+.view-rep{font-size:12px;font-weight:600;color:var(--muted);margin:6px 6px 0;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.view-rep:hover{text-decoration:underline}
+.reps{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.more-cmts{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;color:#6b7280;font-weight:600;font-size:12.5px;margin-top:16px;padding:4px 0}
+.more-cmts:hover span{text-decoration:underline}
+.more-cmts small{font-weight:500;color:var(--muted);font-size:11.5px}
+.more-cmts.loading span::after{content:" ...";}
+.cmt-input{display:flex;align-items:center;gap:10px}
+.cmt-input>img{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none}
+.cmt-input .box{flex:1;min-width:0;display:flex;align-items:center;background:var(--soft);border-radius:20px;padding:0 6px 0 14px;height:40px}
+.cmt-input input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;font-size:13px;color:var(--text)}
+.cmt-input .send{width:30px;height:30px;border-radius:50%;background:transparent;color:var(--blue);font-size:14px}
+.cmt-input .send:hover{background:rgba(10,124,255,.12)}
+
+/* Photo viewer (kiểu Facebook) */
+.viewer{position:fixed;inset:0;z-index:110;background:#000;display:none;grid-template-columns:minmax(0,1fr) 360px;color:#e4e6eb}
+.viewer.open{display:grid}
+.v-stage{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#000;touch-action:none}
+.v-stage img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .2s;user-select:none;-webkit-user-drag:none;transform-origin:center}
+.v-stage.zoomed img{cursor:grab;transition:none}
+.v-btn{position:absolute;width:40px;height:40px;border-radius:50%;background:rgba(70,72,75,.85);color:#e4e6eb;display:grid;place-items:center;font-size:16px;z-index:2}
+.v-btn:hover{background:rgba(100,102,106,.95)}
+.v-close{top:16px;left:16px}
+.v-tools{position:absolute;top:16px;right:16px;display:flex;gap:8px;z-index:2}
+.v-tools .v-btn{position:static}
+.v-prev,.v-next{top:50%;transform:translateY(-50%)}
+.v-prev{left:16px}.v-next{right:16px}
+.v-count{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(70,72,75,.85);font-size:12px;font-weight:600;padding:5px 12px;border-radius:14px}
+.v-panel{background:#242526;display:flex;flex-direction:column;min-height:0;--soft:#3a3b3c;--muted:#b0b3b8;--text:#e4e6eb;color:#e4e6eb}
+.v-scroll{flex:1;overflow-y:auto;padding:18px 16px;min-height:0}
+.v-panel .post-head b{color:#e4e6eb}
+.v-panel .post-text{color:#e4e6eb;line-height:1.55;margin:4px 0 12px;font-size:13.5px}
+.v-panel .post-foot{padding:10px 0;border-top:1px solid #3e4042;border-bottom:1px solid #3e4042;font-size:12.5px}
+.v-panel .react i.love{border-color:#242526}
+.v-panel .dots{background:#3a3b3c;color:#e4e6eb;width:36px;height:36px}
+.v-panel .cmt-sort,.v-panel .more-cmts{color:#b0b3b8}
+.v-panel .more-cmts small{color:#8a8d91}
+.v-panel .pm-foot,.v-foot{border-top:1px solid #3e4042;padding:12px 14px;background:#242526}
+.v-panel .x-btn{display:none}
+.v-panel .rc{color:#e4e6eb}
+
+@media (max-width:900px){
+  .viewer.open{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(220px,45vh) minmax(0,1fr)}
+  .v-btn{width:36px;height:36px}
+  .v-prev,.v-next{top:50%}
+}
+@media (max-width:600px){
+  .modal{padding:0}
+  .pm{width:100%;max-height:100%;height:100%;border-radius:0}
+  .pm-body{padding:14px}
+  .v-tools .v-zoom-out{display:none}
+}
+
 /* ===== Right sidebar ===== */
 .contact{display:flex;align-items:center;gap:12px;padding:8px 0;font-weight:600;font-size:12.5px;color:#4b5563}
 .contact img{width:36px;height:36px;border-radius:50%;object-fit:cover}
@@ -441,6 +530,31 @@ button{font-family:inherit;cursor:pointer;border:0}
   </aside>
 </div>
 
+
+<div class="modal" id="pm" role="dialog" aria-modal="true">
+  <div class="pm">
+    <div class="pm-head"><span id="pmTitle">Post</span><button class="x-btn" data-close="pm" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="pm-body" id="pmBody"></div>
+    <div class="pm-foot" id="pmFoot"></div>
+  </div>
+</div>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true">
+  <div class="v-stage" id="vStage">
+    <button class="v-btn v-close" data-close="viewer" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    <div class="v-tools">
+      <button class="v-btn" id="vZoomIn" aria-label="Zoom in"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+      <button class="v-btn v-zoom-out" id="vZoomOut" aria-label="Zoom out"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+      <button class="v-btn" id="vFull" aria-label="Fullscreen"><i class="fa-solid fa-expand"></i></button>
+    </div>
+    <button class="v-btn v-prev" id="vPrev" aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button>
+    <button class="v-btn v-next" id="vNext" aria-label="Next"><i class="fa-solid fa-chevron-right"></i></button>
+    <img id="vImg" alt="">
+    <div class="v-count" id="vCount"></div>
+  </div>
+  <aside class="v-panel"><div class="v-scroll" id="vScroll"></div><div class="v-foot" id="vFoot"></div></aside>
+</div>
+
 <script>
 // Ảnh dự phòng: nếu ảnh nào không tải được thì tự thay bằng ảnh khác
 document.addEventListener('error', e => {
@@ -459,13 +573,7 @@ document.querySelectorAll('.fr').forEach(fr => {
     setTimeout(() => fr.remove(), 250);
   }));
 });
-document.querySelectorAll('.post-foot .react').forEach(r => {
-  let liked = false;
-  r.addEventListener('click', () => {
-    liked = !liked;
-    r.querySelector('.likes').textContent = liked ? '2.8K+1 Like' : '2.8K Like';
-  });
-});
+
 
 // Chuyển trang Home / Profile bằng hash
 function route(){
@@ -482,6 +590,161 @@ document.querySelectorAll('.tabs a').forEach(a => a.addEventListener('click', e 
   e.preventDefault();
   document.querySelectorAll('.tabs a').forEach(x => x.classList.remove('on')); a.classList.add('on');
 }));
+
+/* ===== Comments, popup & photo viewer ===== */
+(() => {
+const $ = id => document.getElementById(id);
+const esc = t => t.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PAL=[["#f5a53d","#ffd08a"],["#ee5a24","#ffb199"],["#0a7cff","#9cc9ff"],["#10b981","#9be8c8"],["#8b5cf6","#cdb8ff"],["#ec4899","#ffb3d6"],["#475569","#cbd5e1"],["#e11d48","#fda4b8"]];
+const svgUri = x => 'data:image/svg+xml;utf8,' + encodeURIComponent(x);
+const av = n => { const [a,b]=PAL[n%8]; return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${a}"/><circle cx="50" cy="38" r="18" fill="${b}"/><ellipse cx="50" cy="92" rx="34" ry="28" fill="${b}"/></svg>`); };
+const PIC = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 200"><rect width="150" height="200" fill="#efe7dc"/><path d="M0 130 Q75 90 150 130 L150 200 L0 200Z" fill="#fff"/><circle cx="75" cy="85" r="34" fill="#d9a98c"/><path d="M42 80 Q75 30 108 80 Q100 60 75 56 Q50 60 42 80Z" fill="#2b1d16"/></svg>`);
+const NAMES=["Hurin Seary","Victor Exrixon","Surfiya Zakir","Goria Coast","David Goria","Ana Seary","Seary Victor","Mohannad Zitoun","Hugury Daugloi","David Agfree","Richard Bowers","Vincent Parks"];
+const TEXTS=["This is amazing, love it! 😍","Can't wait to see more of this.","Where was this taken? Looks incredible.","Great shot! The colors are perfect.","Haha, count me in 😂","Congrats! Well deserved 👏","Need to visit this place soon.","Send me the details please.","Absolutely stunning ❤️","Who else is going? Let's meet up!","Totally agree with you.","Beautiful! Keep sharing more."];
+const TIMES=["14h","13h","12h","10h","8h","6h","5h","3h","2h","1h"];
+const ME = document.querySelector('.avatar-sm').src;
+const gen=(n,seed,off=0)=>Array.from({length:n},(_,i)=>({name:NAMES[(i+seed+off)%12],av:av((i+seed+off)%12+1),text:TEXTS[(i*5+seed+off)%12],time:TIMES[(i+off)%TIMES.length],likes:(i*7+seed+off)%9,replies:off?0:(i%4===0?1+(i%3===0?1:0):0),img:!off&&i===1,author:!off&&i%5===2}));
+const cmtHTML=(c,reply)=>`<div class="cmt${reply?' reply':''}"><img src="${c.av}" alt=""><div class="cmt-main"><div class="bub"><b>${esc(c.name)}${c.author?'<em class="atag">Author</em>':''}</b><span class="t">${esc(c.text)}</span></div>${c.img?`<img class="cmt-img" src="${PIC}" alt="">`:''}<div class="cmt-meta"><span class="lk">Like</span><span class="rp" data-name="${esc(c.name)}">Reply</span><span class="tm">${c.time}</span>${c.likes?`<span class="rc"><i class="fa-solid fa-thumbs-up"></i>${c.likes}</span>`:''}</div>${c.replies?`<div class="view-rep" data-n="${c.replies}" data-seed="${c.name.length}"><i class="fa-solid fa-turn-up fa-rotate-90"></i>View ${c.replies} ${c.replies>1?'replies':'reply'}</div><div class="reps"></div>`:''}</div></div>`;
+
+/* Phần comment + nút "View more comments" */
+function commentSection(total, seed){
+  const sec=document.createElement('div');
+  sec.innerHTML=`<div class="cmt-sort">Most relevant <i class="fa-solid fa-caret-down"></i></div><div class="cmt-list"></div><button class="more-cmts"><span>View more comments</span><small></small></button>`;
+  const list=sec.querySelector('.cmt-list'), btn=sec.querySelector('.more-cmts'), all=gen(total,seed);
+  let shown=0; const STEP=5;
+  const render=()=>{
+    const next=all.slice(shown,shown+STEP);
+    list.insertAdjacentHTML('beforeend',next.map(c=>cmtHTML(c)).join(''));
+    shown+=next.length;
+    if(shown>=total) btn.remove(); else btn.querySelector('small').textContent=`${shown} of ${total}`;
+  };
+  btn.addEventListener('click',()=>{ btn.classList.add('loading'); setTimeout(()=>{btn.classList.remove('loading');render();},450); });
+  render(); return sec;
+}
+const inputBox=()=>`<div class="cmt-input"><img src="${ME}" alt=""><div class="box"><input placeholder="Write a comment..."><button class="send" aria-label="Send"><i class="fa-solid fa-paper-plane"></i></button></div></div>`;
+
+/* Lấy phần head/text/media/foot của 1 bài post */
+const MEDIA='.photo-grid,.post-img,.video';
+function postBlock(art, withMedia){
+  const w=document.createElement('div'); w.className='pm-post'; w.dataset.seed=art.dataset.seed||0;
+  w.appendChild(art.querySelector('.post-head').cloneNode(true));
+  const t=art.querySelector('.post-text'); if(t) w.appendChild(t.cloneNode(true));
+  if(withMedia) [...art.children].filter(c=>c.matches(MEDIA)).forEach(c=>w.appendChild(c.cloneNode(true)));
+  const f=art.querySelector('.post-foot'); if(f) w.appendChild(f.cloneNode(true));
+  return w;
+}
+const countOf=art=>{const m=(art.querySelector('.post-foot')||{textContent:''}).textContent.match(/(\d+)\s*Comment/);return m?+m[1]:12;};
+const lock=on=>document.body.classList.toggle('lock',on);
+
+/* Popup bài post */
+function openPopup(art, focus){
+  const body=$('pmBody'); body.innerHTML='';
+  body.appendChild(postBlock(art,true));
+  body.appendChild(commentSection(countOf(art),+art.dataset.seed||0));
+  $('pmTitle').textContent=art.querySelector('.post-head b').textContent+"'s Post";
+  $('pmFoot').innerHTML=inputBox();
+  $('pm').classList.add('open'); lock(true); body.scrollTop=0;
+  if(focus) $('pmFoot').querySelector('input').focus();
+}
+
+/* Photo viewer */
+const V={imgs:[],i:0,scale:1,x:0,y:0};
+function showImg(){
+  const img=$('vImg'); img.src=V.imgs[V.i].src; V.scale=1;V.x=V.y=0; applyZoom();
+  $('vCount').textContent=`${V.i+1} / ${V.imgs.length}`;
+  const one=V.imgs.length<2; $('vPrev').hidden=$('vNext').hidden=one; $('vCount').hidden=one;
+}
+function applyZoom(){ $('vImg').style.transform=`translate(${V.x}px,${V.y}px) scale(${V.scale})`; $('vStage').classList.toggle('zoomed',V.scale>1); }
+function openViewer(imgs,i,block,total,seed){
+  V.imgs=imgs; V.i=i;
+  const sc=$('vScroll'); sc.innerHTML=''; sc.appendChild(block); sc.appendChild(commentSection(total,seed));
+  $('vFoot').innerHTML=inputBox(); sc.scrollTop=0;
+  $('viewer').classList.add('open'); lock(true); showImg();
+}
+const step=d=>{ if(V.imgs.length>1){ V.i=(V.i+d+V.imgs.length)%V.imgs.length; showImg(); } };
+function zoom(d){ V.scale=Math.min(3,Math.max(1,V.scale+d)); if(V.scale===1)V.x=V.y=0; applyZoom(); }
+$('vPrev').onclick=()=>step(-1); $('vNext').onclick=()=>step(1);
+$('vZoomIn').onclick=()=>zoom(.5); $('vZoomOut').onclick=()=>zoom(-.5);
+$('vFull').onclick=()=>{ const v=$('viewer'); if(document.fullscreenElement) document.exitFullscreen(); else if(v.requestFullscreen) v.requestFullscreen().catch(()=>{}); };
+$('vStage').addEventListener('dblclick',e=>{ if(e.target.closest('.v-btn'))return; V.scale=V.scale>1?1:2; V.x=V.y=0; applyZoom(); });
+let drag=null;
+$('vImg').addEventListener('pointerdown',e=>{ if(V.scale>1){ drag={x:e.clientX-V.x,y:e.clientY-V.y}; e.target.setPointerCapture(e.pointerId);} });
+$('vImg').addEventListener('pointermove',e=>{ if(drag){ V.x=e.clientX-drag.x; V.y=e.clientY-drag.y; applyZoom(); } });
+$('vImg').addEventListener('pointerup',()=>drag=null);
+let tx=null;
+$('vStage').addEventListener('touchstart',e=>{ tx=V.scale===1?e.touches[0].clientX:null; },{passive:true});
+$('vStage').addEventListener('touchend',e=>{ if(tx===null)return; const d=e.changedTouches[0].clientX-tx; if(Math.abs(d)>50) step(d<0?1:-1); tx=null; });
+
+const closeAll=()=>{ $('pm').classList.remove('open'); $('viewer').classList.remove('open'); if(document.fullscreenElement) document.exitFullscreen(); lock(false); };
+const closeOne=id=>{ $(id).classList.remove('open'); if(id==='viewer'&&document.fullscreenElement) document.exitFullscreen(); if(!document.querySelector('.modal.open,.viewer.open')) lock(false); };
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!document.fullscreenElement){ if($('viewer').classList.contains('open')) closeOne('viewer'); else closeOne('pm'); }
+  if($('viewer').classList.contains('open')&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){ if(e.key==='ArrowLeft')step(-1); if(e.key==='ArrowRight')step(1); }
+});
+
+/* Thêm comment mới */
+function addComment(input){
+  const text=input.value.trim(); if(!text) return;
+  const root=input.closest('.pm,.v-panel'); const list=root.querySelector('.cmt-list'); if(!list) return;
+  list.insertAdjacentHTML('afterbegin',cmtHTML({name:'You',av:ME,text,time:'Just now',likes:0,replies:0,img:false,author:false}));
+  input.value=''; (root.querySelector('.pm-body,.v-scroll')).scrollTop=(root.querySelector('.cmt-sort')||list).offsetTop-60;
+}
+
+/* Event delegation */
+document.addEventListener('click',e=>{
+  const t=e.target;
+  const cl=t.closest('[data-close]'); if(cl){ closeOne(cl.dataset.close); return; }
+  if(t.classList&&t.classList.contains('modal')){ closeOne('pm'); return; }
+
+  // Like bài post
+  const react=t.closest('.post-foot .react');
+  if(react){ const on=react.dataset.liked==='1'; react.dataset.liked=on?'':'1'; react.querySelector('.likes').textContent=on?'2.8K Like':'2.8K+1 Like'; return; }
+
+  // Nút Comment -> popup (hoặc focus ô nhập nếu đang ở trong popup/viewer)
+  const cbtn=t.closest('.post-foot > span:not(.share)');
+  if(cbtn){
+    const inPanel=cbtn.closest('.pm,.v-panel');
+    if(inPanel){ inPanel.querySelector('.cmt-input input').focus(); return; }
+    const art=cbtn.closest('article.card'); if(art) openPopup(art,true); return;
+  }
+
+  // Bấm vào ảnh -> viewer
+  const med=t.closest('.photo-grid > div, .post-img, .video, .mini-photos img');
+  if(med && !t.closest('.viewer')){
+    const clicked=med.matches('img')?med:med.querySelector('img');
+    if(clicked){
+      const scope=clicked.closest('article.card,.pm-post');
+      if(scope){
+        const imgs=[...scope.children].filter(c=>c.matches(MEDIA)).flatMap(c=>[...c.querySelectorAll('img')]);
+        const block=postBlock(scope,false); block.querySelectorAll('.dots').forEach(d=>d.remove());
+        openViewer(imgs,Math.max(0,imgs.indexOf(clicked)),block,countOf(scope),+scope.dataset.seed||0);
+      } else { // ảnh trong mục Photos của profile
+        const imgs=[...document.querySelectorAll('.mini-photos img')];
+        const ref=document.querySelector('article.card'); const block=postBlock(ref,false);
+        block.querySelector('.post-head b').textContent=document.querySelector('.p-info h1').childNodes[0].textContent.trim();
+        block.querySelector('.post-head small').textContent='Photos'; const tx=block.querySelector('.post-text'); if(tx) tx.remove();
+        block.querySelectorAll('.dots').forEach(d=>d.remove());
+        openViewer(imgs,imgs.indexOf(clicked),block,18,3);
+      }
+    }
+    return;
+  }
+
+  // Like comment
+  const lk=t.closest('.cmt-meta .lk'); if(lk){ lk.classList.toggle('on'); return; }
+  // Reply
+  const rp=t.closest('.cmt-meta .rp');
+  if(rp){ const root=rp.closest('.pm,.v-panel'); const inp=root.querySelector('.cmt-input input'); inp.value='@'+rp.dataset.name+' '; inp.focus(); return; }
+  // Xem replies
+  const vr=t.closest('.view-rep');
+  if(vr){ const box=vr.nextElementSibling; const n=+vr.dataset.n; box.innerHTML=gen(n,+vr.dataset.seed,5).map(c=>cmtHTML(c,true)).join(''); vr.remove(); return; }
+  // Gửi comment
+  const send=t.closest('.send'); if(send){ addComment(send.parentElement.querySelector('input')); return; }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.matches('.cmt-input input')) addComment(e.target); });
+
+document.querySelectorAll('article.card').forEach((a,i)=>a.dataset.seed=i);
+})();
 </script>
 </body>
 </html>

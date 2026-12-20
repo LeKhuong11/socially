@@ -34,8 +34,9 @@ function SignInModal({ children }: { children: React.ReactNode }) {
 
     if (!result.success) {
       const formattedErrors: { [key: string]: string[] } = {};
-      result.error.errors.forEach((error: import("zod").ZodIssue) => {
-        const path = error.path[0].toString();
+      result.error.issues.forEach((error: import("zod").ZodIssue) => {
+        const path = error.path[0];
+        if (typeof path !== "string") return;
         if (!formattedErrors[path]) formattedErrors[path] = [];
         formattedErrors[path].push(error.message);
       });

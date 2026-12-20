@@ -44,6 +44,8 @@ services:
         NEXT_PUBLIC_FIREBASE_APP_ID: ${NEXT_PUBLIC_FIREBASE_APP_ID:-}
         NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID: ${NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID:-}
         NEXT_PUBLIC_FIRENBASE_PROJECT_ID: ${NEXT_PUBLIC_FIRENBASE_PROJECT_ID:-}
+    volumes:
+      - ../public/uploads:/app/public/uploads
     ports:
       - "${APP_PORT:-3000}:3000"
     env_file: ../.env

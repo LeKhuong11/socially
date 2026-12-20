@@ -6,10 +6,10 @@ export default async function SignInLayout({
   params,
 }: {
   children: React.ReactNode;
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
   if (await getUserFromToken()) {
-    redirect(`/${params.locale}`);
+    redirect(`/${(await params).locale}`);
   }
 
   return <main className="min-h-screen max-w-3xl mx-auto px-4 py-8">{children}</main>;

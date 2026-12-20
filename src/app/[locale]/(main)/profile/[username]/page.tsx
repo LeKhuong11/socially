@@ -2,8 +2,8 @@ import { getPostsByUserId, getProfileByUsername, getUserLikedPosts, isFollowing 
 import { notFound } from "next/navigation";
 import ProfilePage from "@/features/user/components/profile-page";
 
-async function Profile({params}: {params: {username: string}}) {
-    const userProfile = await getProfileByUsername(params.username);
+async function Profile({params}: {params: Promise<{username: string}>}) {
+    const userProfile = await getProfileByUsername((await params).username);
     if (!userProfile) notFound();
 
     const [posts, likedPosts, isCurrentUserFollowing] = await Promise.all([

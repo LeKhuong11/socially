@@ -83,7 +83,6 @@ File `.env` nằm tại gốc dự án và được Git bỏ qua.
 | `POSTGRES_PASSWORD` | Mật khẩu PostgreSQL, script sinh lần đầu |
 | `DATABASE_URL` | Kết nối khi chạy Next.js hoặc Prisma trực tiếp trên máy |
 | `JWT_SECRET` | Khóa ký token, script sinh lần đầu |
-| `UPLOADTHING_TOKEN` | Token dịch vụ tải ảnh |
 | `NEXT_PUBLIC_FIREBASE_API_KEY` | Firebase API key |
 | `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Firebase auth domain |
 | `NEXT_PUBLIC_FIRENBASE_PROJECT_ID` | Firebase project ID, giữ đúng tên FIRENBASE trong code |
@@ -205,3 +204,7 @@ Kiểm tra đúng database đích trước khi đồng bộ. Khi dịch vụ cun
 Luồng Google hiện nhận thông tin từ client và cần bổ sung xác minh Firebase ID token ở server. UploadThing đang dùng ID giả ở bước xác thực. Cần hoàn thiện hai luồng xác thực này trước khi cung cấp công khai.
 
 Middleware dùng sự tồn tại của cookie để điều hướng trang. Các thao tác dữ liệu cần xác minh token và quyền truy cập ở server.
+
+## Local image storage
+
+Uploads accept JPEG, PNG and WebP up to 4 MiB. The server converts images to WebP and stores them in `public/uploads/`. Docker Compose mounts the project uploads directory into the container. PostgreSQL stores image metadata. This storage requires a persistent writable filesystem.

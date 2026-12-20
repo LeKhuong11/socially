@@ -20,3 +20,5 @@ coverage
 .aws
 out
 build
+/uploads/
+/public/uploads/
