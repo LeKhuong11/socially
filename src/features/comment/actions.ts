@@ -1,4 +1,5 @@
 "use server";
+import { visiblePosts } from "@/features/post/server/visibility";
 import { prisma } from "@/server/db";
 import { getDbUserId } from "@/server/auth";
 import { revalidatePath } from "next/cache";
@@ -10,8 +11,8 @@ export async function createComment(postId: string, content: string) {
       if (!userId) return;
       if (!content) throw new Error("Content is required");
   
-      const post = await prisma.post.findUnique({
-        where: { id: postId },
+      const post = await prisma.post.findFirst({
+        where: { id: postId, ...visiblePosts(userId) },
         select: { authorId: true },
       });
   
@@ -20,7 +21,7 @@ export async function createComment(postId: string, content: string) {
       // Create comment and notification in a transaction
       const [comment] = await prisma.$transaction(async (tx) => {
         // Create comment first
-        const newComment = await tx.postComment.create({
+        const newComment = await tx.comment.create({
           data: {
             content,
             authorId: userId,
@@ -32,15 +33,16 @@ export async function createComment(postId: string, content: string) {
         if (post.authorId !== userId) {
           await tx.notification.create({
             data: {
-              type: "COMMENT",
-              userId: post.authorId,
-              creatorId: userId,
-              postId,
-              commentId: newComment.id,
+              type: "POST_COMMENT",
+              recipientId: post.authorId,
+              actorId: userId,
+              targetId: postId, targetType: "POST",
+              data: { commentId: newComment.id },
             },
           });
         }
   
+        await tx.post.update({ where: { id: postId }, data: { commentCount: { increment: 1 } } });
         return [newComment];
       });
   

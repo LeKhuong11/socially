@@ -24,10 +24,10 @@ enum ReportStatus {
 }
 
 model Report {
-  id          String       @id @default(cuid())
-  reporterId  String
+  id          String       @id @default(uuid(7)) @db.Uuid
+  reporterId  String       @db.Uuid
   targetType  TargetType
-  targetId    String
+  targetId    String       @db.Uuid
   reason      ReportReason
   description String?      @db.VarChar(1000)
   status      ReportStatus @default(PENDING)

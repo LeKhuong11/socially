@@ -9,28 +9,28 @@ import { ImageIcon, Loader2Icon, SendIcon } from 'lucide-react';
 import { createPost } from "@/features/post/actions";
 import toast from "react-hot-toast";
 import { useTranslations } from 'next-intl';
-import UploadImage from '@/features/post/components/upload-image';
+import UploadImage, { type UploadedImage } from '@/features/post/components/upload-image';
 import { useAppContext } from '@/components/providers/auth-provider';
 
 function CreatePost() {
     const { user } = useAppContext();
     const [ content, setContent ] = useState("");
-    const [ imageUrl, setImageUrl ] = useState("");
+    const [ image, setImage ] = useState<UploadedImage | null>(null);
     const [ isPosting, setIsPosting ] = useState(false);
     const [showImageUpload, setShowImageUpload] = useState(false);
 
     const t = useTranslations('Home');
 
     const handleSubmit = async () => {
-        if (!content.trim() && !imageUrl) return;
+        if (!content.trim() && !image) return;
     
         setIsPosting(true);
         try {
-            const result = await createPost(content, imageUrl);
+            const result = await createPost(content, image);
             if (result?.success) {
                 // reset the form
                 setContent("");
-                setImageUrl("");
+                setImage(null);
                 setShowImageUpload(false);
         
                 toast.success("Post created successfully");
@@ -49,7 +49,7 @@ function CreatePost() {
                 <div className='space-y-4'>
                     <div className="space-x-4 flex">
                         <Avatar className="w-10 h-10">
-                            <AvatarImage width={50} src={user?.avatar || '/images/avatar-default.jpg'} alt={user?.username || 'User Avatar'} />
+                            <AvatarImage width={50} src={user?.avatarUrl || '/images/avatar-default.jpg'} alt={user?.username || 'User Avatar'} />
                         </Avatar>
                         <Textarea 
                             placeholder={t('createPostPlaceholder')}
@@ -60,14 +60,14 @@ function CreatePost() {
                         />
                     </div>
 
-                    {(showImageUpload || imageUrl) && (
+                    {(showImageUpload || image) && (
                         <div className="border rounded-lg p-4">
                             <UploadImage
                                 onUpload={(url) => {
-                                    setImageUrl(url);
+                                    setImage(url);
                                     if (!url) setShowImageUpload(false);
                                 }}
-                                value={imageUrl}
+                                value={image}
                                 endpoint="imageUploader" 
                             />
                         </div>
@@ -90,7 +90,7 @@ function CreatePost() {
                         <Button
                         className="flex items-center"
                         onClick={handleSubmit}
-                        disabled={(!content.trim() && !imageUrl) || isPosting}
+                        disabled={(!content.trim() && !image) || isPosting}
                         >
                         {isPosting ? (
                             <>

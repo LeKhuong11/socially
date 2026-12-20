@@ -34,5 +34,6 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+docker/.build-fingerprint
 next-env.d.ts
 .vscode

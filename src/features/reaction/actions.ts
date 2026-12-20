@@ -1,4 +1,5 @@
 "use server";
+import { visiblePosts } from "@/features/post/server/visibility";
 import { prisma } from "@/server/db";
 import { getDbUserId } from "@/server/auth";
 import { revalidatePath } from "next/cache";
@@ -15,24 +16,27 @@ export async function toogleLike(postId: string) {
         },
       });
 
-      const post = await prisma.post.findUnique({
-        where: { id: postId },
+      const post = await prisma.post.findFirst({
+        where: { id: postId, ...visiblePosts(userId) },
         select: { authorId: true },
       });
   
+      if (!post) return { success: false, error: "Post not found" };
       if (like) {
-        await prisma.postReaction.delete({
+        await prisma.$transaction([prisma.postReaction.delete({
           where: {
-            userId_postId: {
+            postId_userId: {
               userId,
               postId,
             },
           },
-        });
+        }), prisma.post.update({where: {id: postId}, data: {reactionCount: {decrement: 1}}})]);
       } else {
         await prisma.$transaction([
+          prisma.post.update({where: {id: postId}, data: {reactionCount: {increment: 1}}}),
           prisma.postReaction.create({
             data: {
+              type: "LIKE",
               userId,
               postId,
             },
@@ -41,10 +45,10 @@ export async function toogleLike(postId: string) {
             ? [
                 prisma.notification.create({
                   data: {
-                    userId: post.authorId,
-                    type: "REACTION",
-                    creatorId: userId,
-                    postId,
+                    recipientId: post.authorId,
+                    type: "POST_REACTION",
+                    actorId: userId,
+                    targetId: postId, targetType: "POST",
                   },
                 }),
               ]

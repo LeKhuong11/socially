@@ -1,6 +1,12 @@
+enum MediaType {
+  IMAGE
+  GIF
+  FILE
+}
+
 model Media {
-  id           String    @id @default(cuid())
-  uploaderId   String
+  id           String    @id @default(uuid(7)) @db.Uuid
+  uploaderId   String    @db.Uuid
   type         MediaType
   url          String
   thumbnailUrl String?
@@ -14,14 +20,14 @@ model Media {
 
   uploader           User                @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
   postMedia          PostMedia[]
-  comments           PostComment[]
+  comments           Comment[]
   messageAttachments MessageAttachment[]
 
   @@index([uploaderId, createdAt])
 }
 
 model StickerPack {
-  id           String   @id @default(cuid())
+  id           String   @id @default(uuid(7)) @db.Uuid
   name         String   @db.VarChar(100)
   thumbnailUrl String
   isActive     Boolean  @default(true)
@@ -32,16 +38,16 @@ model StickerPack {
 }
 
 model Sticker {
-  id         String   @id @default(cuid())
-  packId     String
+  id         String   @id @default(uuid(7)) @db.Uuid
+  packId     String   @db.Uuid
   imageUrl   String
   isAnimated Boolean  @default(false)
   keywords   String?  @db.VarChar(255)
   position   Int      @default(0)
   createdAt  DateTime @default(now())
 
-  pack     StickerPack   @relation(fields: [packId], references: [id], onDelete: Cascade)
-  comments PostComment[]
+  pack     StickerPack @relation(fields: [packId], references: [id], onDelete: Cascade)
+  comments Comment[]
   messages Message[]
 
   @@index([packId, position])

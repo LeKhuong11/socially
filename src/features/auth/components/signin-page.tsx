@@ -63,9 +63,9 @@ function SignIn() {
                         username: serverResult.user.username,
                         firstName: serverResult.user.firstName, lastName: serverResult.user.lastName ?? null,
                         bio: serverResult.user.bio ?? null,
-                        avatar: serverResult.user.avatar ?? null,
-                        address: serverResult.user.address ?? null,
-                        occupation: serverResult.user.occupation ?? null,
+                        avatarUrl: serverResult.user.avatarUrl ?? null,
+
+
                         createdAt: new Date(serverResult.user.createdAt),
                         updatedAt: new Date(serverResult.user.updatedAt),
                     }
@@ -129,9 +129,9 @@ function SignIn() {
                                 username: serverResult.user.username,
                                 firstName: serverResult.user.firstName, lastName: serverResult.user.lastName ?? null,
                                 bio: serverResult.user.bio ?? null,
-                                avatar: serverResult.user.avatar ?? null,
-                                address: serverResult.user.address ?? null,
-                                occupation: serverResult.user.occupation ?? null,
+                                avatarUrl: serverResult.user.avatarUrl ?? null,
+
+
                                 createdAt: new Date(serverResult.user.createdAt),
                                 updatedAt: new Date(serverResult.user.updatedAt),
                             }

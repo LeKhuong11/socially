@@ -1,4 +1,5 @@
 import "server-only";
+import { visiblePosts } from "@/features/post/server/visibility";
 
 import { prisma } from "@/server/db";
 import { getDbUserId } from "@/server/auth";
@@ -12,9 +13,8 @@ export async function getProfileByUsername(username: string) {
           firstName: true, lastName: true,
           username: true,
           bio: true,
-          avatar: true,
-          address: true,
-          occupation: true,
+          avatarUrl: true,
+          profile: { select: { currentCity: true, workplace: true } },
           createdAt: true,
           _count: {
             select: {
@@ -37,16 +37,17 @@ export async function getPostsByUserId(userId: string) {
     try {
         const posts = await prisma.post.findMany({
             where: {
+                ...visiblePosts(await getDbUserId()),
                 authorId: userId,
             },
             include: {
-                media: { orderBy: { position: "asc" } },
+                media: { include: { media: true }, orderBy: { position: "asc" } },
                 author: {
                         select: {
                         id: true,
                         firstName: true, lastName: true,
                         username: true,
-                        avatar: true,
+                        avatarUrl: true,
                         },
                 },
                 comments: {
@@ -56,7 +57,7 @@ export async function getPostsByUserId(userId: string) {
                                 id: true,
                                 firstName: true, lastName: true,
                                 username: true,
-                                avatar: true,
+                                avatarUrl: true,
                             },
                         },
                     },
@@ -93,6 +94,7 @@ export async function getUserLikedPosts(userId: string) {
     try {
         const likedPosts = await prisma.post.findMany({
             where: {
+                ...visiblePosts(await getDbUserId()),
                 reactions: {
                     some: {
                         userId,
@@ -100,13 +102,13 @@ export async function getUserLikedPosts(userId: string) {
                 },
             },
             include: {
-                media: { orderBy: { position: "asc" } },
+                media: { include: { media: true }, orderBy: { position: "asc" } },
                 author: {
                     select: {
                         id: true,
                         firstName: true, lastName: true,
                         username: true,
-                        avatar: true,
+                        avatarUrl: true,
                     },
                 },
                 comments: {
@@ -116,7 +118,7 @@ export async function getUserLikedPosts(userId: string) {
                             id: true,
                             firstName: true, lastName: true,
                             username: true,
-                            avatar: true,
+                            avatarUrl: true,
                         },
                     },
                     },
@@ -153,7 +155,7 @@ export async function isFollowing(userId: string) {
         const currentUserId = await getDbUserId();
         if (!currentUserId) return false;
     
-        const follow = await prisma.follows.findUnique({
+        const follow = await prisma.follow.findUnique({
             where: {
             followerId_followingId: {
                 followerId: currentUserId,

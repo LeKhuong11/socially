@@ -5,8 +5,8 @@ enum TokenType {
 }
 
 model Session {
-  id               String    @id @default(cuid())
-  userId           String
+  id               String    @id @default(uuid(7)) @db.Uuid
+  userId           String    @db.Uuid
   refreshTokenHash String    @unique
   deviceName       String?   @db.VarChar(150)
   userAgent        String?
@@ -22,8 +22,8 @@ model Session {
 }
 
 model LoginHistory {
-  id         String   @id @default(cuid())
-  userId     String?
+  id         String   @id @default(uuid(7)) @db.Uuid
+  userId     String?  @db.Uuid
   identifier String   @db.VarChar(255)
   ipAddress  String   @db.VarChar(45)
   userAgent  String?
@@ -38,8 +38,8 @@ model LoginHistory {
 }
 
 model VerificationToken {
-  id        String    @id @default(cuid())
-  userId    String
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @db.Uuid
   type      TokenType
   tokenHash String    @unique
   expiresAt DateTime

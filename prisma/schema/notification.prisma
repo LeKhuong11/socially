@@ -1,20 +1,20 @@
 enum NotificationType {
-  REACTION
-  COMMENT
-  REPLY
-  MENTION
-  FOLLOW
   FRIEND_REQUEST
-  FRIEND_ACCEPTED
+  FRIEND_ACCEPT
+  NEW_FOLLOWER
+  POST_REACTION
+  POST_COMMENT
   POST_SHARE
+  POST_TAG
+  POST_TAG_PENDING_REVIEW
+  POST_MENTION
+  COMMENT_REPLY
+  COMMENT_REACTION
+  COMMENT_MENTION
   GROUP_INVITE
   GROUP_JOIN_REQUEST
   GROUP_JOIN_APPROVED
-  GROUP_POST
-  POST_TAG
-  POST_TAG_PENDING_REVIEW
-  COMMENT_REACTION
-  COMMENT_MENTION
+  GROUP_POST_PENDING
   GROUP_POST_APPROVED
   GROUP_POST_REJECTED
   LOGIN_ALERT
@@ -23,29 +23,25 @@ enum NotificationType {
 }
 
 model Notification {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  recipientId String           @db.Uuid
+  actorId     String?          @db.Uuid
+  type        NotificationType
+
   targetType TargetType?
-  targetId   String?
-  groupKey   String?          @db.VarChar(150)
-  actorCount Int              @default(1)
+  targetId   String?     @db.Uuid
+
+  groupKey   String?   @db.VarChar(150)
+  actorCount Int       @default(1)
   data       Json?
   readAt     DateTime?
-  id         String           @id @default(cuid())
-  userId     String // Notification recipient.
-  creatorId  String // User who triggered the notification.
-  type       NotificationType
-  postId     String?
-  commentId  String?
-  groupId    String?
-  read       Boolean          @default(false)
-  createdAt  DateTime         @default(now())
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
 
-  user    User         @relation("userNotifications", fields: [userId], references: [id], onDelete: Cascade)
-  creator User         @relation("notificationCreator", fields: [creatorId], references: [id], onDelete: Cascade)
-  post    Post?        @relation(fields: [postId], references: [id], onDelete: Cascade)
-  comment PostComment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
-  group   Group?       @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  recipient User  @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  actor     User? @relation("NotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
 
-  @@index([userId, createdAt])
-  @@index([userId, groupKey])
-  @@index([userId, read, createdAt])
+  @@index([recipientId, createdAt])
+  @@index([recipientId, readAt])
+  @@index([recipientId, groupKey])
 }

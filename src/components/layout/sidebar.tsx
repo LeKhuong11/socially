@@ -21,7 +21,7 @@ async function Sidebar() {
               className="flex flex-col items-center justify-center"
             >
               <Avatar className="w-20 h-20 border-2">
-                <AvatarImage src={user.avatar || "/images/avatar-default.jpg"} />
+                <AvatarImage src={user.avatarUrl || "/images/avatar-default.jpg"} />
               </Avatar>
 
               <div className="mt-4 space-y-1">
@@ -50,13 +50,13 @@ async function Sidebar() {
             <div className="w-full space-y-2 text-sm">
               <div className="flex items-center text-muted-foreground">
                 <MapPinIcon className="w-4 h-4 mr-2" />
-                {user.address || "No address"}
+                {user.profile?.currentCity || "No address"}
               </div>
               <div className="flex items-center text-muted-foreground">
                 <LinkIcon className="w-4 h-4 mr-2 shrink-0" />
-                {user.occupation ? (
+                {user.profile?.workplace ? (
                   <span className="truncate">
-                    {user.occupation}
+                    {user.profile?.workplace}
                   </span>
                 ) : (
                   "No occupation"

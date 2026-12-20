@@ -3,58 +3,17 @@ enum GroupPrivacy {
   PRIVATE
 }
 
-enum GroupRole {
+enum GroupMemberRole {
   OWNER
   ADMIN
   MODERATOR
   MEMBER
 }
 
-enum MemberStatus {
-  PENDING
+enum GroupMemberStatus {
   ACTIVE
+  INVITED
   BANNED
-}
-
-model Group {
-  ownerId              String?
-  owner                User?              @relation(fields: [ownerId], references: [id], onDelete: Restrict)
-  rules                String?
-  joinApprovalRequired Boolean            @default(true)
-  allowAnonymousPosts  Boolean            @default(false)
-  deletedAt            DateTime?
-  joinRequests         GroupJoinRequest[]
-  id                   String             @id @default(cuid())
-  name                 String
-  slug                 String             @unique
-  description          String?
-  image                String?
-  coverImage           String?
-  privacy              GroupPrivacy       @default(PUBLIC)
-  requirePostApproval  Boolean            @default(false)
-  createdAt            DateTime           @default(now())
-  updatedAt            DateTime           @updatedAt
-
-  members       GroupMember[]
-  posts         Post[]
-  notifications Notification[]
-}
-
-model GroupMember {
-  mutedUntil DateTime?
-  id         String       @id @default(cuid())
-  groupId    String
-  userId     String
-  role       GroupRole    @default(MEMBER)
-  status     MemberStatus @default(ACTIVE)
-  joinedAt   DateTime     @default(now())
-
-  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([groupId, userId])
-  @@index([userId, status])
-  @@index([groupId, status])
 }
 
 enum JoinRequestStatus {
@@ -63,10 +22,56 @@ enum JoinRequestStatus {
   REJECTED
 }
 
+model Group {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  slug        String       @unique @db.VarChar(100)
+  name        String       @db.VarChar(150)
+  description String?
+  rules       String?
+  avatarUrl   String?
+  coverUrl    String?
+  ownerId     String       @db.Uuid
+  privacy     GroupPrivacy @default(PUBLIC)
+
+  postApprovalRequired Boolean @default(false)
+  joinApprovalRequired Boolean @default(true)
+  allowAnonymousPosts  Boolean @default(false)
+
+  memberCount Int @default(0)
+  postCount   Int @default(0)
+
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  owner        User               @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  members      GroupMember[]
+  joinRequests GroupJoinRequest[]
+  posts        Post[]
+
+  @@index([name])
+}
+
+model GroupMember {
+  groupId    String            @db.Uuid
+  userId     String            @db.Uuid
+  role       GroupMemberRole   @default(MEMBER)
+  status     GroupMemberStatus @default(ACTIVE)
+  mutedUntil DateTime?
+  joinedAt   DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([userId, status])
+}
+
 model GroupJoinRequest {
-  id         String            @id @default(cuid())
-  groupId    String
-  userId     String
+  id         String            @id @default(uuid(7)) @db.Uuid
+  groupId    String            @db.Uuid
+  userId     String            @db.Uuid
   status     JoinRequestStatus @default(PENDING)
   reviewedAt DateTime?
   createdAt  DateTime          @default(now())

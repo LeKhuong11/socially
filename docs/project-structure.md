@@ -62,9 +62,9 @@ social-app/
 
 ## 1.1 Schema thiết kế và cấu hình Prisma
 
-File docs/schema.prisma là bản thiết kế đầy đủ cho app mới. Khi triển khai, chia các model và enum vào prisma/schema/ theo nhóm ở trên. Các model có thể tham chiếu nhau giữa các file. Mỗi model, enum, generator và datasource được khai báo đúng một lần trong thư mục này.
+Bộ schema trong `prisma/schema/` triển khai thiết kế ở `docs/schema.prisma`, chia theo nhóm tính năng. Kiểm tra hai bên bằng `npx prisma migrate diff --from-schema-datamodel docs/schema.prisma --to-schema-datamodel prisma/schema --exit-code`.
 
-Schema đang được ứng dụng sử dụng nằm trong prisma/schema/. Những model chỉ có trong bản thiết kế cần được triển khai và migration trước khi app sử dụng.
+Database cũ dùng CUID cần chuyển ID và khóa ngoại sang UUID trước khi triển khai. Script `prisma/backfill-social.sql` chỉ dành cho phiên bản CUID cũ.
 
 Với Prisma 6.4.1 hiện tại, bật previewFeatures = ["prismaSchemaFolder"] trong generator của prisma/schema/schema.prisma. Cấu hình đường dẫn trong package.json để npm, Docker và Vercel cùng đọc toàn bộ thư mục.
 

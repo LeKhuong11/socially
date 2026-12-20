@@ -39,8 +39,8 @@ function ProfilePage({userProfile, posts, likedPosts, isFollowing: initialIsFoll
         firstName: userProfile.firstName || "",
         lastName: userProfile.lastName || "",
         bio: userProfile.bio || "",
-        address: userProfile.address || "",
-        occupation: userProfile.occupation || "",
+        address: userProfile.profile?.currentCity || "",
+        occupation: userProfile.profile?.workplace || "",
     });
 
     const handleEditSubmit = async () => {
@@ -72,7 +72,7 @@ function ProfilePage({userProfile, posts, likedPosts, isFollowing: initialIsFoll
         }
     }
 
-    const isOwnProfile = currentUser?.username === userProfile.username || currentUser?.email.split("@")[0] === userProfile.username;
+    const isOwnProfile = currentUser?.id === userProfile.id;
     const formattedDate = format(new Date(userProfile.createdAt), "MMMM yyyy");
 
   return (
@@ -83,7 +83,7 @@ function ProfilePage({userProfile, posts, likedPosts, isFollowing: initialIsFoll
                 <CardContent className="pt-6">
                 <div className="flex flex-col items-center text-center">
                     <Avatar className="w-24 h-24">
-                      <AvatarImage src={userProfile.avatar || "/images/avatar-default.jpg"} />
+                      <AvatarImage src={userProfile.avatarUrl || "/images/avatar-default.jpg"} />
                     </Avatar>
                     <h1 className="mt-4 text-2xl font-bold">{[userProfile.firstName, userProfile.lastName].filter(Boolean).join(" ") || userProfile.username}</h1>
                     <p className="text-muted-foreground">@{userProfile.username}</p>
@@ -158,16 +158,16 @@ function ProfilePage({userProfile, posts, likedPosts, isFollowing: initialIsFoll
 
                     {/* LOCATION & WEBSITE */}
                     <div className="w-full mt-6 space-y-2 text-sm">
-                    {userProfile.address && (
+                    {userProfile.profile?.currentCity && (
                         <div className="flex items-center text-muted-foreground">
                         <MapPinIcon className="size-4 mr-2" />
-                        {userProfile.address}
+                        {userProfile.profile?.currentCity}
                         </div>
                     )}
-                    {userProfile.occupation && (
+                    {userProfile.profile?.workplace && (
                         <div className="flex items-center text-muted-foreground">
                         <LinkIcon className="size-4 mr-2" />
-                        <span>{userProfile.occupation}</span>
+                        <span>{userProfile.profile?.workplace}</span>
                         </div>
                     )}
                     <div className="flex items-center text-muted-foreground">

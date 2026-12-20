@@ -3,9 +3,11 @@
 import { UploadDropzone } from "@/features/post/uploadthing";
 import { XIcon } from "lucide-react";
 
+export type UploadedImage = { url: string; mimeType: string; sizeBytes: number };
+
 interface ImageUploadProps {
-    onUpload: (url: string) => void;
-    value: string;
+    onUpload: (image: UploadedImage | null) => void;
+    value: UploadedImage | null;
     endpoint: "imageUploader";
 }
 
@@ -13,9 +15,9 @@ function UploadImage({ endpoint, onUpload, value }: ImageUploadProps) {
   if (value) {
     return (
       <div className="relative size-40">
-        <img src={value} alt="Upload" className="rounded-md size-36 object-cover" />
+        <img src={value.url} alt="Upload" className="rounded-md size-36 object-cover" />
         <button
-          onClick={() => onUpload("")}
+          onClick={() => onUpload(null)}
           className="absolute top-0 right-0 p-1 bg-red-500 rounded-full shadow-sm"
           type="button"
         >
@@ -29,7 +31,8 @@ function UploadImage({ endpoint, onUpload, value }: ImageUploadProps) {
     <UploadDropzone
       endpoint={endpoint}
       onClientUploadComplete={(res) => {
-        onUpload(res?.[0].url);
+        const file = res[0];
+        if (file) onUpload({ url: file.url, mimeType: file.type, sizeBytes: file.size });
       }}
       onUploadError={(error: Error) => {
         console.log(error);

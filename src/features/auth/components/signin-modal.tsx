@@ -55,9 +55,9 @@ function SignInModal({ children }: { children: React.ReactNode }) {
             username: serverResult.user.username,
             firstName: serverResult.user.firstName, lastName: serverResult.user.lastName ?? null,
             bio: serverResult.user.bio ?? null,
-            avatar: serverResult.user.avatar ?? null,
-            address: serverResult.user.address ?? null,
-            occupation: serverResult.user.occupation ?? null,
+            avatarUrl: serverResult.user.avatarUrl ?? null,
+
+
             createdAt: new Date(serverResult.user.createdAt),
             updatedAt: new Date(serverResult.user.updatedAt),
           };
@@ -100,9 +100,9 @@ function SignInModal({ children }: { children: React.ReactNode }) {
                 username: serverResult.user.username,
                 bio: serverResult.user.bio ?? null,
                 firstName: serverResult.user.firstName, lastName: serverResult.user.lastName ?? null,
-                avatar: serverResult.user.avatar ?? null,
-                occupation: serverResult.user.occupation ?? null,
-                address: serverResult.user.address ?? null,
+                avatarUrl: serverResult.user.avatarUrl ?? null,
+
+
                 createdAt: new Date(serverResult.user.createdAt),
                 updatedAt: new Date(serverResult.user.updatedAt),
               }

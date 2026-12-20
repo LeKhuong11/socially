@@ -1,26 +1,38 @@
+enum ConversationType {
+  DIRECT
+  GROUP
+}
+
+enum ParticipantRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
 enum MessageType {
+  TEXT
   MEDIA
   STICKER
   POST_SHARE
-  TEXT
-  IMAGE
-  VIDEO
-  FILE
   SYSTEM
 }
 
 model Conversation {
-  themeColor    String?   @db.VarChar(20)
-  emoji         String?   @db.VarChar(20)
-  lastMessageId String?
-  id            String    @id @default(cuid())
-  isGroup       Boolean   @default(false)
-  name          String? // Group chat name.
-  image         String?
-  directKey     String?   @unique // Join the two sorted user IDs with a colon to prevent duplicate direct chats.
+  id   String           @id @default(uuid(7)) @db.Uuid
+  type ConversationType
+
+  directKey String? @unique @db.VarChar(80)
+  name      String? @db.VarChar(150)
+  avatarUrl String?
+
+  themeColor String? @db.VarChar(20)
+  emoji      String? @db.VarChar(20)
+
+  lastMessageId String?   @db.Uuid
   lastMessageAt DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   participants ConversationParticipant[]
   messages     Message[]
@@ -29,63 +41,66 @@ model Conversation {
 }
 
 model ConversationParticipant {
-  nickname          String?   @db.VarChar(100)
-  lastReadMessageId String?
-  isRequest         Boolean   @default(false)
-  isArchived        Boolean   @default(false)
-  isPinned          Boolean   @default(false)
-  historyClearedAt  DateTime?
-  id                String    @id @default(cuid())
-  conversationId    String
-  userId            String
-  isAdmin           Boolean   @default(false)
-  lastReadAt        DateTime? // Used to count unread messages.
-  mutedUntil        DateTime?
-  joinedAt          DateTime  @default(now())
-  leftAt            DateTime?
+  conversationId String          @db.Uuid
+  userId         String          @db.Uuid
+  role           ParticipantRole @default(MEMBER)
+  nickname       String?         @db.VarChar(100)
+
+  lastReadMessageId String?   @db.Uuid
+  lastReadAt        DateTime?
+  unreadCount       Int       @default(0)
+
+  isRequest        Boolean   @default(false)
+  isArchived       Boolean   @default(false)
+  isPinned         Boolean   @default(false)
+  mutedUntil       DateTime?
+  historyClearedAt DateTime?
+
+  joinedAt DateTime  @default(now())
+  leftAt   DateTime?
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([conversationId, userId])
-  @@index([userId])
+  @@id([conversationId, userId])
+  @@index([userId, isArchived])
 }
 
 model Message {
-  metadata       Json?
-  sharedPostId   String?
-  stickerId      String?
-  sharedPost     Post?               @relation(fields: [sharedPostId], references: [id], onDelete: SetNull)
-  sticker        Sticker?            @relation(fields: [stickerId], references: [id], onDelete: SetNull)
-  attachments    MessageAttachment[]
-  reactions      MessageReaction[]
-  hiddenBy       HiddenMessage[]
-  isPinned       Boolean             @default(false)
-  pinnedAt       DateTime?
-  unsentAt       DateTime?
-  id             String              @id @default(cuid())
-  conversationId String
-  senderId       String
+  id             String      @id @default(uuid(7)) @db.Uuid
+  conversationId String      @db.Uuid
+  senderId       String?     @db.Uuid
+  type           MessageType @default(TEXT)
   content        String?
-  type           MessageType         @default(TEXT)
-  mediaUrl       String?
-  replyToId      String?
-  createdAt      DateTime            @default(now())
-  editedAt       DateTime?
-  deletedAt      DateTime?
+  metadata       Json?
 
-  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  sender       User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
-  replyTo      Message?     @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
-  replies      Message[]    @relation("MessageReplies")
+  replyToId    String? @db.Uuid
+  sharedPostId String? @db.Uuid
+  stickerId    String? @db.Uuid
+
+  isPinned  Boolean   @default(false)
+  pinnedAt  DateTime?
+  editedAt  DateTime?
+  unsentAt  DateTime?
+  createdAt DateTime  @default(now())
+
+  conversation Conversation        @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User?               @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  replyTo      Message?            @relation("MessageReply", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies      Message[]           @relation("MessageReply")
+  sharedPost   Post?               @relation(fields: [sharedPostId], references: [id], onDelete: SetNull)
+  sticker      Sticker?            @relation(fields: [stickerId], references: [id], onDelete: SetNull)
+  attachments  MessageAttachment[]
+  reactions    MessageReaction[]
+  hiddenBy     HiddenMessage[]
 
   @@index([conversationId, createdAt])
-  @@index([senderId])
+  @@index([conversationId, isPinned])
 }
 
 model MessageAttachment {
-  messageId String
-  mediaId   String
+  messageId String @db.Uuid
+  mediaId   String @db.Uuid
   position  Int    @default(0)
 
   message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
@@ -95,8 +110,8 @@ model MessageAttachment {
 }
 
 model MessageReaction {
-  messageId String
-  userId    String
+  messageId String   @db.Uuid
+  userId    String   @db.Uuid
   emoji     String   @db.VarChar(20)
   createdAt DateTime @default(now())
 
@@ -107,8 +122,8 @@ model MessageReaction {
 }
 
 model HiddenMessage {
-  messageId String
-  userId    String
+  messageId String   @db.Uuid
+  userId    String   @db.Uuid
   createdAt DateTime @default(now())
 
   message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)

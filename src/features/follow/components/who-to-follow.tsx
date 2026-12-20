@@ -21,7 +21,7 @@ async function WhoToFollow() {
               <div className="flex items-center gap-1">
                 <Link href={`/profile/${user.username}`}>
                   <Avatar>
-                    <AvatarImage src={user.avatar || "/images/avatar-default.jpg"} />
+                    <AvatarImage src={user.avatarUrl || "/images/avatar-default.jpg"} />
                   </Avatar>
                 </Link>
                 <div className="text-xs">

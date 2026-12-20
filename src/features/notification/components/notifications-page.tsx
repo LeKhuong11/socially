@@ -18,11 +18,11 @@ type Notification = Notifications[number];
 
 const getNotificationType = (type: string) => {
     switch (type) {
-      case "REACTION":
+      case "POST_REACTION":
         return <HeartIcon className="size-4 text-red-500" />;
-      case "COMMENT":
+      case "POST_COMMENT":
         return <MessageCircleIcon className="size-4 text-blue-500" />;
-      case "FOLLOW":
+      case "NEW_FOLLOWER":
         return <UserPlusIcon className="size-4 text-green-500" />;
       default:
         return null;
@@ -41,7 +41,7 @@ function Notifications() {
                 const data = await getNotifications();
                 setNotifications(data);
 
-                const unreadIds = data.filter((n) => !n.read).map((n) => n.id);
+                const unreadIds = data.filter((n) => !n.readAt).map((n) => n.id);
                 if (unreadIds.length > 0) {
                     await markNotificationsAsRead(unreadIds);
                 }
@@ -63,7 +63,7 @@ function Notifications() {
           <div className="flex items-center justify-between">
             <CardTitle>{t('Notifications')}</CardTitle>
             <span className="text-sm text-muted-foreground">
-              {notifications.filter((n) => !n.read).length} {t('Unread')}
+              {notifications.filter((n) => !n.readAt).length} {t('Unread')}
             </span>
           </div>
         </CardHeader>
@@ -76,35 +76,35 @@ function Notifications() {
                 <div
                   key={notification.id}
                   className={`flex items-start gap-4 p-4 border-b hover:bg-muted/25 transition-colors ${
-                    !notification.read ? "bg-muted/50" : ""
+                    !notification.readAt ? "bg-muted/50" : ""
                   }`}
                 >
                   <Avatar className="mt-1">
-                    <AvatarImage src={notification.creator.avatar || "/images/avatar-default.jpg"} />
+                    <AvatarImage src={notification.actor?.avatarUrl || "/images/avatar-default.jpg"} />
                   </Avatar>
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center gap-2">
                       {getNotificationType(notification.type)}
                       <span>
                         <span className="font-medium">
-                          {[notification.creator.firstName, notification.creator.lastName].filter(Boolean).join(" ") || notification.creator.username}
+                          {[notification.actor?.firstName, notification.actor?.lastName].filter(Boolean).join(" ") || notification.actor?.username}
                         </span>{" "}
-                        {notification.type === "FOLLOW"
+                        {notification.type === "NEW_FOLLOWER"
                           ? t('Start following you')
-                          : notification.type === "REACTION"
+                          : notification.type === "POST_REACTION"
                           ? t('Like your post')
                           : t('Commented on your post')}
                       </span>
                     </div>
 
                     {notification.post &&
-                      (notification.type === "REACTION" || notification.type === "COMMENT") && (
+                      (notification.type === "POST_REACTION" || notification.type === "POST_COMMENT") && (
                         <div className="pl-6 space-y-2">
                           <div className="text-sm text-muted-foreground rounded-md p-2 bg-muted/50 mt-2">
                             <p>{notification.post.content}</p>
-                            {notification.post.media[0]?.url && (
+                            {notification.post.media[0]?.media.url && (
                               <Image
-                                src={notification.post.media[0]?.url}
+                                src={notification.post.media[0]?.media.url}
                                 alt="Post content"
                                 className="mt-2 rounded-md w-full max-w-[200px] h-auto object-cover"
                                 width={200}
@@ -113,10 +113,10 @@ function Notifications() {
                             )}
                           </div>
                           
-                          {notification.type === "COMMENT" && notification.comment && (
+                          {notification.type === "POST_COMMENT" && notification.comment && (
                             <div className="mx-4 text-sm p-2 bg-accent/80 rounded-md">
                                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 \">
-                                  <span className="font-bold text-sm">{[notification.creator.firstName, notification.creator.lastName].filter(Boolean).join(" ") || notification.creator.username}</span>
+                                  <span className="font-bold text-sm">{[notification.actor?.firstName, notification.actor?.lastName].filter(Boolean).join(" ") || notification.actor?.username}</span>
                                 </div>
                                 <p className="text-sm font-thin break-words">{notification.comment.content}</p>
                             </div>

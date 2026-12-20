@@ -192,7 +192,7 @@ Docker Compose dùng PostgreSQL local. Vercel dùng PostgreSQL cloud được c�
 
 `vercel.json` cấu hình tạo lại Prisma Client trước mỗi lần build để client khớp schema khi Vercel tái sử dụng cache dependencies. App đọc `DATABASE_URL` từ môi trường chạy trên Vercel. Host `127.0.0.1` dành cho máy local, còn host `db` dành cho Docker Compose.
 
-Nếu database cloud cũ đã có các bảng, tiếp tục dùng database đó. Với database cloud mới, cần chuẩn bị bảng trước khi sử dụng. Có thể chạy lệnh sau tại máy có npm dependencies, với biến `DATABASE_URL` của tiến trình trỏ tới database cloud cần tạo bảng.
+Schema hiện dùng UUID v7. Nếu database cũ dùng CUID, cần migration chuyển ID và khóa ngoại trước khi triển khai phiên bản này. Với database cloud mới, chạy lệnh sau tại máy có npm dependencies, với `DATABASE_URL` trỏ tới database trống cần tạo bảng.
 
 ```bash
 npx prisma db push --skip-generate

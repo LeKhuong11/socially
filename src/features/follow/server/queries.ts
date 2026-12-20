@@ -31,7 +31,7 @@ export async function getRandomUsers() {
         id: true,
         firstName: true, lastName: true,
         username: true,
-        avatar: true,
+        avatarUrl: true,
         _count: {
           select: {
             followers: true,

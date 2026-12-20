@@ -3,7 +3,7 @@
 import { User } from "@prisma/client";
 import { createContext, useContext, useEffect, useState } from "react";
 
-export type SessionUser = Pick<User, "id" | "email" | "username" | "firstName" | "lastName" | "bio" | "avatar" | "address" | "occupation" | "createdAt" | "updatedAt">;
+export type SessionUser = Pick<User, "id" | "email" | "username" | "firstName" | "lastName" | "bio" | "avatarUrl" | "createdAt" | "updatedAt">;
 
 interface AuthContextType {
     user: SessionUser | null;

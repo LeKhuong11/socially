@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sociala</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{
+  --bg:#f8f9fd; --card:#fff; --text:#2f3640; --muted:#a3a7b5; --blue:#0a7cff;
+  --soft:#f0f1f5; --green:#10d876; --orange:#ff8a3d; --red:#ff3b30;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Montserrat',sans-serif;background:var(--bg);color:var(--text);font-size:13px}
+a{text-decoration:none;color:inherit}
+img{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer;border:0}
+
+/* ===== Header ===== */
+.header{position:fixed;top:0;left:0;right:0;height:72px;background:#fff;display:flex;align-items:center;padding:0 20px;gap:30px;z-index:50;box-shadow:0 2px 12px rgba(0,0,0,.04)}
+.logo{display:flex;align-items:center;gap:6px;font-size:28px;font-weight:800;color:var(--blue);min-width:200px;flex:none;white-space:nowrap}
+.logo i{color:var(--green);font-size:26px}
+.search{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:10px;padding:0 18px;height:48px;width:350px;color:var(--muted)}
+.search{min-width:0}.search i{flex:none}.search input{min-width:0;width:100%;border:0;background:transparent;outline:0;flex:1;font-family:inherit;font-size:13px;color:var(--text)}
+.nav-icons{display:flex;gap:14px}
+.round{width:50px;height:50px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--muted);font-size:18px;transition:.2s}
+.round.active,.round:hover{background:#d7e9ff;color:var(--blue)}
+.header-right{flex:none;margin-left:auto;display:flex;align-items:center;gap:22px;font-size:22px;color:var(--blue)}
+.header-right .bell{position:relative}
+.header-right .bell::after{content:"";position:absolute;top:-2px;right:-2px;width:9px;height:9px;border-radius:50%;background:var(--orange);border:2px solid #fff}
+.avatar-sm{width:36px;height:36px;border-radius:50%;object-fit:cover}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr) 270px;gap:20px;padding:96px 20px 30px;max-width:1900px;margin:0 auto}
+.left,.right{position:sticky;top:96px;align-self:start;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 110px);overflow-y:auto;scrollbar-width:none}
+.center{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+.feed{display:flex;flex-direction:column;gap:16px;min-width:0}
+.aside{display:flex;flex-direction:column;gap:16px}
+
+.card{background:var(--card);border-radius:12px;padding:20px}
+.card-title{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px}
+.see-all{color:var(--blue);font-weight:600;font-size:12px}
+.label{font-size:12px;font-weight:500;color:var(--muted);margin-bottom:12px;display:block}
+
+/* ===== Left menu ===== */
+.menu a{display:flex;align-items:center;gap:14px;padding:9px 0;font-weight:600;color:#6b7280;font-size:13.5px;transition:color .2s}
+.menu a:hover{color:var(--blue)}
+.menu .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:18px}
+.menu.plain .ic{width:auto;height:auto;background:none!important;color:var(--blue);font-size:22px;width:28px}
+.menu.plain a{padding:11px 0;gap:14px}
+.menu.plain.acc .ic{color:#b4b8c5}
+.badge{margin-left:auto;background:var(--orange);color:#fff;font-size:12px;font-weight:600;padding:5px 9px;border-radius:4px}
+
+/* ===== Stories ===== */
+.stories{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}
+.story{position:relative;flex:0 0 125px;height:200px;border-radius:8px;overflow:hidden;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px;gap:6px;font-weight:700;font-size:12px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.story>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.story>*:not(.bg){position:relative}
+.story .av{width:50px;height:50px;border-radius:50%;border:2px solid #fff;object-fit:cover}
+.story.add{background:#2f3542}
+.story.add .plus{width:50px;height:50px;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center;font-size:18px}
+
+/* ===== Create post ===== */
+.create-title{display:flex;align-items:center;gap:12px;color:var(--muted);font-weight:500;margin-bottom:14px}
+.create-title i{color:var(--blue);font-size:16px;margin-left:10px}
+.composer{display:flex;gap:10px;border:1px solid #e6e8ef;border-radius:8px;padding:10px;min-height:100px}
+.composer img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+.composer textarea{flex:1;border:0;outline:0;resize:none;font-family:inherit;font-size:13px;color:var(--text);padding-top:6px}
+.post-actions{display:flex;align-items:center;gap:22px;margin-top:18px;font-weight:600;font-size:12.5px;color:#4b5563}
+.post-actions span{display:flex;align-items:center;gap:8px}
+.post-actions .more{margin-left:auto}
+.dots{width:46px;height:46px;border-radius:12px;background:var(--soft);display:grid;place-items:center;color:var(--text)}
+
+/* ===== Post ===== */
+.post-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.post-head img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.post-head b{display:block;font-size:13px}
+.post-head small{color:var(--muted);font-weight:500;font-size:12px}
+.post-head .dots{margin-left:auto}
+.post-text{color:var(--muted);line-height:2.1;font-size:12.5px;margin:16px 0 14px}
+.post-text a{color:var(--blue);font-weight:600;margin-left:6px}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.photo-grid>div{position:relative;aspect-ratio:1/1.05;border-radius:4px;overflow:hidden}
+.photo-grid img{width:100%;height:100%;object-fit:cover}
+.photo-grid .more-count{position:absolute;inset:0;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700}
+.video{position:relative;border-radius:6px;overflow:hidden;aspect-ratio:16/9}
+.video img{width:100%;height:100%;object-fit:cover}
+.play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.35);color:#fff;display:grid;place-items:center;font-size:22px;backdrop-filter:blur(3px)}
+.post-foot{display:flex;align-items:center;gap:26px;margin-top:16px;font-weight:600;font-size:12.5px}
+.post-foot .react{display:flex;align-items:center;gap:6px}
+.react i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px}
+.react i.like{background:var(--blue)}
+.react i.love{background:#ff5a2c;margin-left:-8px;border:2px solid #fff}
+.post-foot .share{margin-left:auto}
+.post-foot span{display:flex;align-items:center;gap:8px;cursor:pointer}
+
+/* ===== Friend cards ===== */
+.fr-list{margin-top:14px;border-top:1px solid #f0f1f5}
+.fr{padding:18px 0 4px}
+.fr-info{display:flex;align-items:center;gap:12px}
+.fr-info img{width:46px;height:46px;border-radius:50%;object-fit:cover}
+.fr-info b{display:block;font-size:13px}
+.fr-info small{color:var(--muted);font-weight:500;font-size:12px}
+.fr-btns{display:flex;gap:8px;margin:12px 0 10px}
+.btn{height:38px;padding:0 24px;border-radius:8px;font-weight:700;font-size:12.5px;transition:.2s}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.primary:hover{background:#0867d6}
+.btn.ghost{background:var(--soft);color:#555}
+.btn.ghost:hover{background:#e4e6ec}
+.confirm-item{display:flex;align-items:center;gap:12px;background:#f7f8fb;border-radius:8px;padding:14px;margin-top:12px}
+.confirm-item .fr-info{flex:1}
+.circle-btn{width:34px;height:34px;border-radius:8px;background:#fff;display:grid;place-items:center;color:var(--text);font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.confirm-item.first .circle-btn{background:#fff}
+
+
+.photo-grid.g2{grid-template-columns:repeat(2,1fr);margin-bottom:8px}
+.photo-grid.g2>div{aspect-ratio:1.35/1}
+.photo-grid.g3>div{aspect-ratio:1.2/1}
+.post-img{border-radius:6px;overflow:hidden}
+.post-img img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.post-img.tall img{aspect-ratio:1.6/1}
+.h-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}
+.h-row .mini{flex:0 0 clamp(130px,31%,200px);min-width:0;background:#fff;border-radius:10px;overflow:hidden;text-align:center;padding-bottom:16px}
+.h-row .mini .cov{height:78px;width:100%;object-fit:cover}
+.h-row .mini .pic{width:46px;height:46px;border-radius:50%;border:3px solid #fff;margin:-23px auto 6px;object-fit:cover;position:relative}
+.mini b{display:block;font-size:12.5px}
+.mini small{display:block;color:var(--muted);font-size:10px;margin:2px 0 10px}
+.live-tag{display:inline-block;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:5px 10px;border-radius:4px;letter-spacing:.04em}
+.follow-row .mini{flex:0 0 clamp(120px,23%,170px);padding:18px 8px 16px}
+.follow-row .mini .pic{margin:0 auto 8px;width:42px;height:42px;border:0}
+.follow-tag{display:block;width:100%;background:var(--green);color:#fff;font-size:10.5px;font-weight:700;padding:9px 0;border-radius:6px;text-align:center}
+.mini b{overflow-wrap:anywhere}
+.mini small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h-row{padding-bottom:2px;scroll-snap-type:x proximity}.h-row .mini{scroll-snap-align:start}
+.follow-row .mini,.h-row .mini{display:flex;flex-direction:column;align-items:center}
+.h-row .mini .cov{align-self:stretch}.follow-row .mini .follow-tag,.h-row .mini .live-tag{margin-top:auto}
+.h-row .mini .live-tag{width:auto}
+.h-row .mini:not(.x) .follow-tag{max-width:100%}
+.suggest-img{width:100%;aspect-ratio:1.3/1;object-fit:cover;border-radius:8px;margin:14px 0 12px}
+.members{display:flex;align-items:center;font-size:12px;color:var(--muted);font-weight:500}
+.members img{width:28px;height:28px;border-radius:50%;border:2px solid #fff;margin-right:-8px;object-fit:cover}
+.members span{margin-left:16px}
+.like-page{display:flex;justify-content:center;align-items:center;gap:8px;background:var(--soft);border-radius:8px;height:38px;font-weight:600;font-size:12px;color:#4b5563;margin-top:10px}
+.event{display:flex;gap:12px;align-items:center;margin-top:16px}
+.event .date{flex:0 0 46px;height:50px;border-radius:8px;color:#fff;text-align:center;font-weight:800;font-size:19px;line-height:1;display:flex;flex-direction:column;justify-content:center}
+.event .date small{font-size:11px;font-weight:600;opacity:.9}
+.event b{display:block;font-size:12.5px}
+.event p{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.4}
+
+
+[hidden]{display:none!important}
+.layout.is-profile{grid-template-columns:250px minmax(0,1fr)}
+.layout.is-profile .right{display:none}
+.card.p0{padding:0;overflow:hidden}
+.cover{position:relative;height:clamp(150px,26vw,320px);background:#cfd8ec}
+.cover>img{width:100%;height:100%;object-fit:cover}
+.edit-cover{position:absolute;right:16px;bottom:16px;background:#fff;color:var(--text);height:36px;padding:0 14px;border-radius:8px;font-weight:600;font-size:12px;display:flex;align-items:center;gap:8px}
+.p-head{display:flex;gap:20px;padding:0 24px 18px;align-items:flex-end;flex-wrap:wrap}
+.p-avatar{position:relative;flex:none;margin-top:-60px;width:150px;height:150px}
+.p-avatar>img{width:100%;height:100%;border-radius:50%;border:5px solid #fff;object-fit:cover}
+.p-avatar .cam{position:absolute;right:6px;bottom:8px;width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;border:3px solid #fff;font-size:13px}
+.p-info{flex:1;min-width:200px;padding-top:14px}
+.p-info h1{font-size:24px;font-weight:800;display:flex;align-items:center;gap:8px}
+.p-info h1 i{color:var(--blue);font-size:16px}
+.p-info p{color:var(--muted);font-weight:500;margin-top:4px}
+.stack{display:flex;margin-top:10px}.stack img{width:30px;height:30px;border-radius:50%;border:2px solid #fff;margin-right:-8px;object-fit:cover}
+.p-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn.light{background:var(--soft);color:#444}.btn.light:hover{background:#e4e6ec}
+.btn i{margin-right:6px}
+.tabs{display:flex;gap:2px;padding:0 14px;border-top:1px solid #eef0f4;overflow-x:auto;scrollbar-width:none}
+.tabs a{padding:16px 16px 13px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a:hover{color:var(--text)}.tabs a.on{color:var(--blue);border-color:var(--blue)}
+.p-body{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.p-side{display:flex;flex-direction:column;gap:16px;position:sticky;top:96px}
+.p-body .feed{min-width:0}
+.p-body .p-side{order:1}.p-body .feed{order:2}
+.info{list-style:none;margin-top:14px}
+.info li{display:flex;gap:14px;padding:8px 0;color:#4b5563;font-weight:500;line-height:1.5}
+.info li i{width:18px;color:var(--muted);text-align:center;margin-top:3px}
+.bio{color:#6b7280;line-height:1.8;margin-top:12px;text-align:center;padding-bottom:12px;border-bottom:1px solid #f0f1f5}
+.mini-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}
+.mini-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px}
+.mini-friends{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.mini-friends img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.mini-friends b{display:block;font-size:11px;margin-top:5px;font-weight:600}
+@media (max-width:1100px){.p-body{grid-template-columns:minmax(0,1fr)}.p-side{position:static}}
+@media (max-width:600px){.p-info,.p-actions{width:100%}.p-avatar{margin-left:auto;margin-right:auto}.p-head{justify-content:center;text-align:center}.p-info h1,.stack{justify-content:center}.p-actions .btn{flex:1}}
+
+/* ===== Right sidebar ===== */
+.contact{display:flex;align-items:center;gap:12px;padding:8px 0;font-weight:600;font-size:12.5px;color:#4b5563}
+.contact img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+.contact .status{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--green)}
+.contact .status.orange{background:var(--orange)}
+.contact .time{margin-left:auto;font-size:10px;color:var(--muted);font-weight:500}
+.contact .count{margin-left:auto;background:var(--blue);color:#fff;font-size:10px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center}
+.initials{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:11px;flex:0 0 36px}
+.right .label{margin:6px 0 8px;letter-spacing:.06em;font-size:10.5px;font-weight:700;text-transform:uppercase}
+
+/* ===== Responsive ===== */
+@media (max-width:1500px){.center{grid-template-columns:minmax(0,1fr)}.aside{display:none}}
+@media (max-width:1200px){.layout{grid-template-columns:250px minmax(0,1fr)}.right{display:none}.search{width:240px}}
+@media (max-width:600px){.header{gap:10px}.logo{font-size:22px}.logo i{font-size:22px}.search{flex:none;width:42px;padding:0;justify-content:center}.search input{display:none}.header-right{gap:14px;font-size:18px}.header-right a:nth-child(2){display:none}.p-head{padding:0 14px 14px!important}.p-avatar{width:110px!important;height:110px!important;margin-top:-44px!important}.layout{padding:84px 10px 20px}.card{padding:14px}.photo-grid.g2>div,.photo-grid.g3>div{aspect-ratio:1/1}.post-foot{gap:14px;flex-wrap:wrap}.post-actions{gap:12px;flex-wrap:wrap}.post-actions .more{display:none}.play{width:54px;height:54px}.header{padding:0 12px}.header-right{gap:14px;font-size:19px}.search{height:42px}}
+@media (max-width:900px){
+  .layout.is-profile{grid-template-columns:minmax(0,1fr)}
+  .layout{grid-template-columns:minmax(0,1fr);padding-top:88px}
+  .left{display:none}.nav-icons{display:none}.logo{min-width:0;font-size:24px}
+  .search{flex:1;width:auto}.header{gap:14px}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <a class="logo" href="#home"><i class="fa-solid fa-bolt"></i>Sociala.</a>
+  <label class="search"><i class="fa-solid fa-magnifying-glass"></i><input placeholder="Start typing to search.."></label>
+  <nav class="nav-icons">
+    <a class="round active" id="navHome" href="#home"><i class="fa-solid fa-house"></i></a>
+    <a class="round" href="#"><i class="fa-solid fa-bolt"></i></a>
+    <a class="round" href="#"><i class="fa-regular fa-video"></i></a>
+    <a class="round" id="navProfile" href="#profile"><i class="fa-regular fa-user"></i></a>
+    <a class="round" href="#"><i class="fa-solid fa-bag-shopping"></i></a>
+  </nav>
+  <div class="header-right">
+    <a class="bell" href="#"><i class="fa-regular fa-bell"></i></a>
+    <a href="#"><i class="fa-regular fa-message"></i></a>
+    <a href="#"><i class="fa-solid fa-gear"></i></a>
+    <a href="#profile"><img class="avatar-sm" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2UxMWQ0OCIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjZmRhNGI4Ii8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjZmRhNGI4Ii8+PC9zdmc+" alt="me"></a>
+  </div>
+</header>
+
+<div class="layout" id="layout">
+  <!-- LEFT -->
+  <aside class="left">
+    <div class="card menu">
+      <span class="label">New Feeds</span>
+      <a href="#"><span class="ic" style="background:#0a5bd8"><i class="fa-solid fa-tv"></i></span>Newsfeed</a>
+      <a href="#"><span class="ic" style="background:#ee5a24"><i class="fa-solid fa-award"></i></span>Badges</a>
+      <a href="#"><span class="ic" style="background:#f5a53d"><i class="fa-solid fa-globe"></i></span>Explore Stories</a>
+      <a href="#"><span class="ic" style="background:linear-gradient(135deg,#ff3b6b,#ff6a3d)"><i class="fa-solid fa-bolt"></i></span>Popular Groups</a>
+      <a href="#profile"><span class="ic" style="background:#0a7cff"><i class="fa-regular fa-user"></i></span>Author Profile</a>
+    </div>
+    <div class="card menu plain">
+      <span class="label">More Pages</span>
+      <a href="#"><span class="ic"><i class="fa-solid fa-inbox"></i></span>Email Box<em class="badge" style="font-style:normal">584</em></a>
+      <a href="#"><span class="ic"><i class="fa-solid fa-house-chimney"></i></span>Near Hotel</a>
+      <a href="#"><span class="ic"><i class="fa-solid fa-location-dot"></i></span>Latest Event</a>
+      <a href="#"><span class="ic"><i class="fa-regular fa-circle-play"></i></span>Live Stream</a>
+    </div>
+    <div class="card menu plain acc">
+      <span class="label">Account</span>
+      <a href="#"><span class="ic"><i class="fa-solid fa-gear"></i></span>Settings</a>
+      <a href="#"><span class="ic"><i class="fa-solid fa-chart-pie"></i></span>Analytics</a>
+      <a href="#"><span class="ic"><i class="fa-regular fa-comment"></i></span>Chat<em class="badge" style="font-style:normal">23</em></a>
+    </div>
+  </aside>
+
+  <!-- CENTER -->
+  <main class="center" id="view-home">
+    <section class="feed">
+      <div class="stories">
+        <div class="story add"><div class="plus"><i class="fa-solid fa-plus"></i></div>Add Story</div>
+        <div class="story"><img class="bg" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTAgNDAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjY2ZlM2YwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjJlNmQwIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjI1MCIgaGVpZ2h0PSI0MDAiIGZpbGw9InVybCgjZykiLz48cmVjdCB5PSIxNzAiIHdpZHRoPSIyNTAiIGhlaWdodD0iOTAiIGZpbGw9IiM2ZmE4YzciLz48cmVjdCB5PSIyNjAiIHdpZHRoPSIyNTAiIGhlaWdodD0iMTQwIiBmaWxsPSIjZThkM2E4Ii8+PGNpcmNsZSBjeD0iMTI1IiBjeT0iMTUwIiByPSIzNCIgZmlsbD0iIzJiMmIyYiIvPjxlbGxpcHNlIGN4PSIxMjUiIGN5PSIyNTAiIHJ4PSI3MCIgcnk9IjYwIiBmaWxsPSIjOGE3YTZhIi8+PC9zdmc+" alt=""><img class="av" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzhiNWNmNiIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjY2RiOGZmIi8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjY2RiOGZmIi8+PC9zdmc+" alt="">Victor Exrixon</div>
+        <div class="story"><img class="bg" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTAgNDAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjN2ZlMGU2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMGI2ZThmIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjI1MCIgaGVpZ2h0PSI0MDAiIGZpbGw9InVybCgjZykiLz48cGF0aCBkPSJNMCA2MCBRNjAgMzAgMTI1IDYwIFQyNTAgNjAiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4zNSIgc3Ryb2tlLXdpZHRoPSI1IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTAgMTE1IFE2MCA4NSAxMjUgMTE1IFQyNTAgMTE1IiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzUiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0wIDE3MCBRNjAgMTQwIDEyNSAxNzAgVDI1MCAxNzAiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4zNSIgc3Ryb2tlLXdpZHRoPSI1IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTAgMjI1IFE2MCAxOTUgMTI1IDIyNSBUMjUwIDIyNSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utb3BhY2l0eT0iLjM1IiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMCAyODAgUTYwIDI1MCAxMjUgMjgwIFQyNTAgMjgwIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzUiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0wIDMzNSBRNjAgMzA1IDEyNSAzMzUgVDI1MCAzMzUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4zNSIgc3Ryb2tlLXdpZHRoPSI1IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTAgMzkwIFE2MCAzNjAgMTI1IDM5MCBUMjUwIDM5MCIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utb3BhY2l0eT0iLjM1IiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiLz48L3N2Zz4=" alt=""><img class="av" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2UxMWQ0OCIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjZmRhNGI4Ii8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjZmRhNGI4Ii8+PC9zdmc+" alt="">Surfiya Zakir</div>
+        <div class="story"><img class="bg" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTAgNDAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PHJlY3Qgd2lkdGg9IjI1MCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiNmM2UwOGEiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjYwIiByPSI0MCIgZmlsbD0iI2ZmZjNiMCIgc3Ryb2tlPSIjZThjNjNhIiBzdHJva2Utd2lkdGg9IjQiIGZpbGwtb3BhY2l0eT0iLjciLz48Y2lyY2xlIGN4PSIxNjAiIGN5PSI0MCIgcj0iMzQiIGZpbGw9IiNmZmYzYjAiIHN0cm9rZT0iI2U4YzYzYSIgc3Ryb2tlLXdpZHRoPSI0IiBmaWxsLW9wYWNpdHk9Ii43Ii8+PGNpcmNsZSBjeD0iMjEwIiBjeT0iMTUwIiByPSI0NCIgZmlsbD0iI2ZmZjNiMCIgc3Ryb2tlPSIjZThjNjNhIiBzdHJva2Utd2lkdGg9IjQiIGZpbGwtb3BhY2l0eT0iLjciLz48Y2lyY2xlIGN4PSI3MCIgY3k9IjE5MCIgcj0iNDYiIGZpbGw9IiNmZmYzYjAiIHN0cm9rZT0iI2U4YzYzYSIgc3Ryb2tlLXdpZHRoPSI0IiBmaWxsLW9wYWNpdHk9Ii43Ii8+PGNpcmNsZSBjeD0iMTcwIiBjeT0iMjYwIiByPSI0MCIgZmlsbD0iI2ZmZjNiMCIgc3Ryb2tlPSIjZThjNjNhIiBzdHJva2Utd2lkdGg9IjQiIGZpbGwtb3BhY2l0eT0iLjciLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjMyMCIgcj0iMzgiIGZpbGw9IiNmZmYzYjAiIHN0cm9rZT0iI2U4YzYzYSIgc3Ryb2tlLXdpZHRoPSI0IiBmaWxsLW9wYWNpdHk9Ii43Ii8+PGNpcmNsZSBjeD0iMTMwIiBjeT0iMzUwIiByPSI0NCIgZmlsbD0iI2ZmZjNiMCIgc3Ryb2tlPSIjZThjNjNhIiBzdHJva2Utd2lkdGg9IjQiIGZpbGwtb3BhY2l0eT0iLjciLz48Y2lyY2xlIGN4PSIyMTUiIGN5PSIzNTAiIHI9IjMwIiBmaWxsPSIjZmZmM2IwIiBzdHJva2U9IiNlOGM2M2EiIHN0cm9rZS13aWR0aD0iNCIgZmlsbC1vcGFjaXR5PSIuNyIvPjwvc3ZnPg==" alt=""><img class="av" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2VjNDg5OSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjZmZiM2Q2Ii8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjZmZiM2Q2Ii8+PC9zdmc+" alt="">Goria Coast</div>
+        <div class="story"><img class="bg" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTAgNDAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjOGI0YTNhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMmExYTFhIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjI1MCIgaGVpZ2h0PSI0MDAiIGZpbGw9InVybCgjZykiLz48Y2lyY2xlIGN4PSIxMjUiIGN5PSIxNTAiIHI9IjQ4IiBmaWxsPSIjZTljMWE2Ii8+PHBhdGggZD0iTTcwIDE1MCBRMTI1IDQwIDE4MCAxNTAgUTE4MCAxMTAgMTI1IDEwMCBRNzAgMTEwIDcwIDE1MFoiIGZpbGw9IiMyYTE1MTIiLz48cGF0aCBkPSJNMzAgNDAwIFE0MCAyNzAgMTI1IDI1MCBRMjEwIDI3MCAyMjAgNDAwWiIgZmlsbD0iIzE2MTYxNiIvPjwvc3ZnPg==" alt=""><img class="av" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2VlNWEyNCIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjZmZiMTk5Ii8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjZmZiMTk5Ii8+PC9zdmc+" alt="">Hurin Seary</div>
+      </div>
+
+      <div class="card">
+        <div class="create-title"><i class="fa-solid fa-pen"></i>Create Post</div>
+        <div class="composer">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2UxMWQ0OCIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjZmRhNGI4Ii8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjZmRhNGI4Ii8+PC9zdmc+" alt="">
+          <textarea placeholder="What's on your mind?"></textarea>
+        </div>
+        <div class="post-actions">
+          <span><i class="fa-solid fa-video" style="color:var(--red)"></i>Live Video</span>
+          <span><i class="fa-regular fa-image" style="color:var(--green);font-size:17px"></i>Photo/Video</span>
+          <span><i class="fa-solid fa-camera" style="color:var(--orange)"></i>Feeling/Activity</span>
+          <span class="more dots"><i class="fa-solid fa-ellipsis"></i></span>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="post-head">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzQ3NTU2OSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjY2JkNWUxIi8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjY2JkNWUxIi8+PC9zdmc+" alt="">
+          <div><b>Surfiya Zakir</b><small>3 hour ago</small></div>
+          <span class="dots"><i class="fa-solid fa-ellipsis"></i></span>
+        </div>
+        <p class="post-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi nulla dolor, ornare at commodo non, feugiat non nisi. Phasellus faucibus mollis pharetra. Proin blandit ac massa sed rhoncus <a href="#">See more</a></p>
+        <div class="photo-grid" style="margin-bottom:0">
+          <div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZDlkOWQ5Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOGQ4ZDhkIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI0MjAiIGZpbGw9InVybCgjZykiLz48Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNTAiIHI9IjU4IiBmaWxsPSIjZDhhZDk0Ii8+PHBhdGggZD0iTTE0MiAxNDAgUTIwMCA2MCAyNTggMTQwIFEyNTAgMTAwIDIwMCA5NSBRMTUwIDEwMCAxNDIgMTQwWiIgZmlsbD0iIzJiMWQxNiIvPjxwYXRoIGQ9Ik0xNTAgMTcwIFEyMDAgMjUwIDI1MCAxNzAgUTI0NSAyMTUgMjAwIDIyNSBRMTU1IDIxNSAxNTAgMTcwWiIgZmlsbD0iIzNhMmEyMiIvPjxwYXRoIGQ9Ik02MCA0MjAgUTcwIDI5MCAyMDAgMjY1IFEzMzAgMjkwIDM0MCA0MjBaIiBmaWxsPSIjNmIzYTJjIi8+PC9zdmc+" alt=""></div>
+          <div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjY2ZjZmNmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOGQ4ZDhkIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI0MjAiIGZpbGw9InVybCgjZykiLz48Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNTAiIHI9IjU4IiBmaWxsPSIjZDhhZDk0Ii8+PHBhdGggZD0iTTE0MiAxNDAgUTIwMCA2MCAyNTggMTQwIFEyNTAgMTAwIDIwMCA5NSBRMTUwIDEwMCAxNDIgMTQwWiIgZmlsbD0iIzJiMWQxNiIvPjxwYXRoIGQ9Ik0xNTAgMTcwIFEyMDAgMjUwIDI1MCAxNzAgUTI0NSAyMTUgMjAwIDIyNSBRMTU1IDIxNSAxNTAgMTcwWiIgZmlsbD0iIzNhMmEyMiIvPjxwYXRoIGQ9Ik02MCA0MjAgUTcwIDI5MCAyMDAgMjY1IFEzMzAgMjkwIDM0MCA0MjBaIiBmaWxsPSIjNmIzYTJjIi8+PC9zdmc+" alt=""></div>
+          <div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNDQ0Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOGQ4ZDhkIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI0MjAiIGZpbGw9InVybCgjZykiLz48Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNTAiIHI9IjU4IiBmaWxsPSIjZDhhZDk0Ii8+PHBhdGggZD0iTTE0MiAxNDAgUTIwMCA2MCAyNTggMTQwIFEyNTAgMTAwIDIwMCA5NSBRMTUwIDEwMCAxNDIgMTQwWiIgZmlsbD0iIzJiMWQxNiIvPjxwYXRoIGQ9Ik0xNTAgMTcwIFEyMDAgMjUwIDI1MCAxNzAgUTI0NSAyMTUgMjAwIDIyNSBRMTU1IDIxNSAxNTAgMTcwWiIgZmlsbD0iIzNhMmEyMiIvPjxwYXRoIGQ9Ik02MCA0MjAgUTcwIDI5MCAyMDAgMjY1IFEzMzAgMjkwIDM0MCA0MjBaIiBmaWxsPSIjNmIzYTJjIi8+PC9zdmc+" alt=""><div class="more-count">+2</div></div>
+        </div>
+      <div class="post-foot"><div class="react"><i class="like fa-solid fa-thumbs-up"></i><i class="love fa-solid fa-heart"></i><span class="likes" style="margin-left:6px">2.8K Like</span></div><span><i class="fa-regular fa-comment"></i>22 Comment</span><span class="share"><i class="fa-solid fa-share-nodes"></i>Share</span></div></article>
+      <article class="card"><div class="post-head"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMTBiOTgxIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiM5YmU4YzgiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiM5YmU4YzgiLz48L3N2Zz4=" alt=""><div><b>Goria Coast</b><small>2 hour ago</small></div><span class="dots"><i class="fa-solid fa-ellipsis"></i></span></div><p class="post-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi nulla dolor, ornare at commodo non, feugiat non nisi. Phasellus faucibus mollis pharetra. Proin blandit ac massa sed rhoncus <a href="#">See more</a></p><div class="post-foot"><div class="react"><i class="like fa-solid fa-thumbs-up"></i><i class="love fa-solid fa-heart"></i><span class="likes" style="margin-left:6px">2.8K Like</span></div><span><i class="fa-regular fa-comment"></i>22 Comment</span><span class="share"><i class="fa-solid fa-share-nodes"></i>Share</span></div></article>
+      <div class="h-row" style="background:transparent"><div class="mini"><img class="cov" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAgMTIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMTIwIiBmaWxsPSIjZjZiNmMxIi8+PGNpcmNsZSBjeD0iNDAiIGN5PSIyNSIgcj0iOSIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIuODUiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjI1IiByPSIzIiBmaWxsPSIjZjVjNTQyIi8+PGNpcmNsZSBjeD0iMjUwIiBjeT0iMzAiIHI9IjkiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iLjg1Ii8+PGNpcmNsZSBjeD0iMjUwIiBjeT0iMzAiIHI9IjMiIGZpbGw9IiNmNWM1NDIiLz48Y2lyY2xlIGN4PSIyNzAiIGN5PSI5MCIgcj0iOSIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIuODUiLz48Y2lyY2xlIGN4PSIyNzAiIGN5PSI5MCIgcj0iMyIgZmlsbD0iI2Y1YzU0MiIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iOTUiIHI9IjkiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iLjg1Ii8+PGNpcmNsZSBjeD0iMjAiIGN5PSI5NSIgcj0iMyIgZmlsbD0iI2Y1YzU0MiIvPjxjaXJjbGUgY3g9IjE1MCIgY3k9IjE1IiByPSI5IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9Ii44NSIvPjxjaXJjbGUgY3g9IjE1MCIgY3k9IjE1IiByPSIzIiBmaWxsPSIjZjVjNTQyIi8+PC9zdmc+" alt=""><img class="pic" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZWM0ODk5Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNmZmIzZDYiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNmZmIzZDYiLz48L3N2Zz4=" alt=""><b>Aliqa Macale</b><small>support@gmail.com</small><span class="live-tag">LIVE</span></div><div class="mini"><img class="cov" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAgMTIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjOGJlM2U5Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMGI3YTk5Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjMwMCIgaGVpZ2h0PSIxMjAiIGZpbGw9InVybCgjZykiLz48ZWxsaXBzZSBjeD0iMTcwIiBjeT0iNzAiIHJ4PSI2MCIgcnk9IjMwIiBmaWxsPSIjZThmNmY2IiBmaWxsLW9wYWNpdHk9Ii41Ii8+PC9zdmc+" alt=""><img class="pic" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjNDc1NTY5Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNjYmQ1ZTEiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNjYmQ1ZTEiLz48L3N2Zz4=" alt=""><b>Seary Victor</b><small>support@gmail.com</small><span class="live-tag">LIVE</span></div><div class="mini"><img class="cov" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAgMTIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMTIwIiBmaWxsPSIjMWYzZDJiIi8+PGVsbGlwc2UgY3g9IjMwIiBjeT0iMzAiIHJ4PSIyNiIgcnk9IjEyIiB0cmFuc2Zvcm09InJvdGF0ZSgtMzAgMzAgMzApIiBmaWxsPSIjM2Y3YTRkIi8+PGVsbGlwc2UgY3g9IjkwIiBjeT0iODAiIHJ4PSIyNiIgcnk9IjEyIiB0cmFuc2Zvcm09InJvdGF0ZSgyMCA5MCA4MCkiIGZpbGw9IiMzZjdhNGQiLz48ZWxsaXBzZSBjeD0iMTUwIiBjeT0iMjUiIHJ4PSIyNiIgcnk9IjEyIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTAgMTUwIDI1KSIgZmlsbD0iIzNmN2E0ZCIvPjxlbGxpcHNlIGN4PSIyMjAiIGN5PSI3MCIgcng9IjI2IiByeT0iMTIiIHRyYW5zZm9ybT0icm90YXRlKDM1IDIyMCA3MCkiIGZpbGw9IiMzZjdhNGQiLz48ZWxsaXBzZSBjeD0iMjcwIiBjeT0iMjUiIHJ4PSIyNiIgcnk9IjEyIiB0cmFuc2Zvcm09InJvdGF0ZSgtNDAgMjcwIDI1KSIgZmlsbD0iIzNmN2E0ZCIvPjxlbGxpcHNlIGN4PSI0MCIgY3k9IjEwMCIgcng9IjI2IiByeT0iMTIiIHRyYW5zZm9ybT0icm90YXRlKDEwIDQwIDEwMCkiIGZpbGw9IiMzZjdhNGQiLz48L3N2Zz4=" alt=""><img class="pic" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMGE3Y2ZmIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiM5Y2M5ZmYiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiM5Y2M5ZmYiLz48L3N2Zz4=" alt=""><b>John Steere</b><small>support@gmail.com</small><span class="live-tag">LIVE</span></div></div>
+      <article class="card">
+        <div class="post-head">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2UxMWQ0OCIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjZmRhNGI4Ii8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjZmRhNGI4Ii8+PC9zdmc+" alt="">
+          <div><b>Anthony Daugloi</b><small>2 hour ago</small></div>
+          <span class="dots"><i class="fa-solid fa-ellipsis"></i></span>
+        </div>
+        <div class="video">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDU2MCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNaWQgc2xpY2UiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2U5ZWNlYiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y0ZjFlYSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjU2MCIgZmlsbD0idXJsKCNzKSIvPjxwYXRoIGQ9Ik0wIDMzMCBRMjUwIDIzMCA0ODAgMzAwIFQxMDAwIDMzMCBMMTAwMCA1NjAgTDAgNTYwWiIgZmlsbD0iI2M5OTY1YSIvPjxwYXRoIGQ9Ik0wIDQwMCBRMzAwIDMwMCA2MDAgNDIwIFQxMDAwIDM4MCBMMTAwMCA1NjAgTDAgNTYwWiIgZmlsbD0iI2I1N2Y0NSIvPjxwYXRoIGQ9Ik0wIDQ4MCBRMzUwIDQwMCA3MDAgNTAwIFQxMDAwIDQ3MCBMMTAwMCA1NjAgTDAgNTYwWiIgZmlsbD0iI2EwNmMzNiIvPjwvc3ZnPg==" alt="">
+          <div class="play"><i class="fa-solid fa-play"></i></div>
+        </div>
+        <p class="post-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi nulla dolor, ornare at commodo non, feugiat non nisi. Phasellus faucibus mollis pharetra. Proin blandit ac massa sed rhoncus <a href="#">See more</a></p>
+        <div class="post-foot">
+          <div class="react"><i class="like fa-solid fa-thumbs-up"></i><i class="love fa-solid fa-heart"></i><span class="likes" style="margin-left:6px">2.8K Like</span></div>
+          <span><i class="fa-regular fa-comment"></i>22 Comment</span>
+          <span class="share"><i class="fa-solid fa-share-nodes"></i>Share</span>
+        </div>
+      </article>
+      <article class="card"><div class="post-head"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZjVhNTNkIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNmZmQwOGEiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNmZmQwOGEiLz48L3N2Zz4=" alt=""><div><b>Anthony Daugloi</b><small>2 hour ago</small></div><span class="dots"><i class="fa-solid fa-ellipsis"></i></span></div><p class="post-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi nulla dolor, ornare at commodo non, feugiat non nisi. Phasellus faucibus mollis pharetra. Proin blandit ac massa sed rhoncus <a href="#">See more</a></p><div class="photo-grid g2"><div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzIwIiBmaWxsPSIjOWVjM2VlIi8+PHBvbHlnb24gcG9pbnRzPSIzMCwzMjAgMzMwLDkwIDMzMCwzMjAiIGZpbGw9IiM0YTU1NjgiLz48bGluZSB4MT0iMTYwIiB5MT0iMCIgeDI9IjE2MCIgeTI9IjMyMCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PGxpbmUgeDE9IjIwMCIgeTE9IjAiIHgyPSIyMDAiIHkyPSIzMjAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4xMiIvPjxsaW5lIHgxPSIyNDAiIHkxPSIwIiB4Mj0iMjQwIiB5Mj0iMzIwIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTIiLz48bGluZSB4MT0iMjgwIiB5MT0iMCIgeDI9IjI4MCIgeTI9IjMyMCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PGxpbmUgeDE9IjMyMCIgeTE9IjAiIHgyPSIzMjAiIHkyPSIzMjAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4xMiIvPjxsaW5lIHgxPSIzNjAiIHkxPSIwIiB4Mj0iMzYwIiB5Mj0iMzIwIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTIiLz48L3N2Zz4=" alt=""></div><div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzIwIiBmaWxsPSIjYjdjZGU2Ii8+PHBvbHlnb24gcG9pbnRzPSIxMzAsMCAzMzAsNDAgMzMwLDMyMCAxMzAsMzIwIiBmaWxsPSIjZDlhNDQxIi8+PHBvbHlnb24gcG9pbnRzPSIxMzAsMCAxMzAsMzIwIDQwLDMyMCA0MCw2MCIgZmlsbD0iI2I4ODMyYSIvPjxsaW5lIHgxPSIxNjAiIHkxPSIwIiB4Mj0iMTYwIiB5Mj0iMzIwIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTIiLz48bGluZSB4MT0iMjAwIiB5MT0iMCIgeDI9IjIwMCIgeTI9IjMyMCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PGxpbmUgeDE9IjI0MCIgeTE9IjAiIHgyPSIyNDAiIHkyPSIzMjAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4xMiIvPjxsaW5lIHgxPSIyODAiIHkxPSIwIiB4Mj0iMjgwIiB5Mj0iMzIwIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTIiLz48bGluZSB4MT0iMzIwIiB5MT0iMCIgeDI9IjMyMCIgeTI9IjMyMCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PGxpbmUgeDE9IjM2MCIgeTE9IjAiIHgyPSIzNjAiIHkyPSIzMjAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4xMiIvPjwvc3ZnPg==" alt=""></div></div><div class="photo-grid g3"><div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzIwIiBmaWxsPSIjN2ZhN2Q2Ii8+PHBvbHlnb24gcG9pbnRzPSI0MCwzMjAgMTYwLDAgMzMwLDMyMCIgZmlsbD0iIzNiNGE1ZSIvPjxsaW5lIHgxPSIxNjAiIHkxPSIwIiB4Mj0iMTYwIiB5Mj0iMzIwIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTIiLz48bGluZSB4MT0iMjAwIiB5MT0iMCIgeDI9IjIwMCIgeTI9IjMyMCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PGxpbmUgeDE9IjI0MCIgeTE9IjAiIHgyPSIyNDAiIHkyPSIzMjAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4xMiIvPjxsaW5lIHgxPSIyODAiIHkxPSIwIiB4Mj0iMjgwIiB5Mj0iMzIwIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTIiLz48bGluZSB4MT0iMzIwIiB5MT0iMCIgeDI9IjMyMCIgeTI9IjMyMCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PGxpbmUgeDE9IjM2MCIgeTE9IjAiIHgyPSIzNjAiIHkyPSIzMjAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4xMiIvPjwvc3ZnPg==" alt=""></div><div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzIwIiBmaWxsPSIjNmY3ZjkzIi8+PHBvbHlnb24gcG9pbnRzPSIxMjAsMzIwIDE1MCwyMCAyMTAsMjAgMjUwLDMyMCIgZmlsbD0iIzRkOGZkMCIvPjxsaW5lIHgxPSIxNjAiIHkxPSIwIiB4Mj0iMTYwIiB5Mj0iMzIwIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTIiLz48bGluZSB4MT0iMjAwIiB5MT0iMCIgeDI9IjIwMCIgeTI9IjMyMCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PGxpbmUgeDE9IjI0MCIgeTE9IjAiIHgyPSIyNDAiIHkyPSIzMjAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4xMiIvPjxsaW5lIHgxPSIyODAiIHkxPSIwIiB4Mj0iMjgwIiB5Mj0iMzIwIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTIiLz48bGluZSB4MT0iMzIwIiB5MT0iMCIgeDI9IjMyMCIgeTI9IjMyMCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PGxpbmUgeDE9IjM2MCIgeTE9IjAiIHgyPSIzNjAiIHkyPSIzMjAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4xMiIvPjwvc3ZnPg==" alt=""></div><div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzIwIiBmaWxsPSIjM2EzZjQ3Ii8+PHBvbHlnb24gcG9pbnRzPSI0MCwzMjAgMTQwLDEwIDMzMCwzMjAiIGZpbGw9IiMyMjIiLz48bGluZSB4MT0iMTYwIiB5MT0iMCIgeDI9IjE2MCIgeTI9IjMyMCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PGxpbmUgeDE9IjIwMCIgeTE9IjAiIHgyPSIyMDAiIHkyPSIzMjAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4xMiIvPjxsaW5lIHgxPSIyNDAiIHkxPSIwIiB4Mj0iMjQwIiB5Mj0iMzIwIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTIiLz48bGluZSB4MT0iMjgwIiB5MT0iMCIgeDI9IjI4MCIgeTI9IjMyMCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PGxpbmUgeDE9IjMyMCIgeTE9IjAiIHgyPSIzMjAiIHkyPSIzMjAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4xMiIvPjxsaW5lIHgxPSIzNjAiIHkxPSIwIiB4Mj0iMzYwIiB5Mj0iMzIwIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTIiLz48L3N2Zz4=" alt=""><div class=more-count>+2</div></div></div><div class="post-foot"><div class="react"><i class="like fa-solid fa-thumbs-up"></i><i class="love fa-solid fa-heart"></i><span class="likes" style="margin-left:6px">2.8K Like</span></div><span><i class="fa-regular fa-comment"></i>22 Comment</span><span class="share"><i class="fa-solid fa-share-nodes"></i>Share</span></div></article>
+      <div class="h-row follow-row"><div class="mini"><img class="pic" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZWU1YTI0Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNmZmIxOTkiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNmZmIxOTkiLz48L3N2Zz4=" alt=""><b>Richard Bowers</b><small>@macale343</small><span class="follow-tag">FOLLOW</span></div><div class="mini"><img class="pic" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZWM0ODk5Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNmZmIzZDYiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNmZmIzZDYiLz48L3N2Zz4=" alt=""><b>David Goria</b><small>@macale343</small><span class="follow-tag">FOLLOW</span></div><div class="mini"><img class="pic" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjOGI1Y2Y2Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNjZGI4ZmYiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNjZGI4ZmYiLz48L3N2Zz4=" alt=""><b>Vincent Parks</b><small>@macale343</small><span class="follow-tag">FOLLOW</span></div><div class="mini"><img class="pic" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZjVhNTNkIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNmZmQwOGEiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNmZmQwOGEiLz48L3N2Zz4=" alt=""><b>Studio Express</b><small>@macale343</small><span class="follow-tag">FOLLOW</span></div></div>
+      <article class="card"><div class="post-head"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZjVhNTNkIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNmZmQwOGEiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNmZmQwOGEiLz48L3N2Zz4=" alt=""><div><b>Anthony Daugloi</b><small>2 hour ago</small></div><span class="dots"><i class="fa-solid fa-ellipsis"></i></span></div><p class="post-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi nulla dolor, ornare at commodo non, feugiat non nisi. Phasellus faucibus mollis pharetra. Proin blandit ac massa sed rhoncus <a href="#">See more</a></p><div class="video"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDAgMzAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2JiOGM2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMGI2ZDg2Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9InVybCgjZykiLz48ZWxsaXBzZSBjeD0iMzAwIiBjeT0iMTcwIiByeD0iMTUwIiByeT0iMjIiIGZpbGw9IiMyYjRlNjMiIGZpbGwtb3BhY2l0eT0iLjM1IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMiAxOCkiLz48cGF0aCBkPSJNMTUwIDE2MCBMNDIwIDE0MCBMNDcwIDE2NSBMNDIwIDE5MCBMMTUwIDE3NVoiIGZpbGw9IiNmM2YwZWEiLz48cmVjdCB4PSIyNTAiIHk9IjE0OCIgd2lkdGg9IjkwIiBoZWlnaHQ9IjI2IiByeD0iNCIgZmlsbD0iI2Q2YzdhNCIvPjxwYXRoIGQ9Ik0xMTAgMTY4IEwxNTAgMTYwIEwxNTAgMTc1WiIgZmlsbD0iI2U1ZTFkNiIvPjwvc3ZnPg==" alt=""><div class="play"><i class="fa-solid fa-play"></i></div></div><div class="post-foot"><div class="react"><i class="like fa-solid fa-thumbs-up"></i><i class="love fa-solid fa-heart"></i><span class="likes" style="margin-left:6px">2.8K Like</span></div><span><i class="fa-regular fa-comment"></i>22 Comment</span><span class="share"><i class="fa-solid fa-share-nodes"></i>Share</span></div></article>
+      <article class="card"><div class="post-head"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZjVhNTNkIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNmZmQwOGEiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNmZmQwOGEiLz48L3N2Zz4=" alt=""><div><b>Anthony Daugloi</b><small>2 hour ago</small></div><span class="dots"><i class="fa-solid fa-ellipsis"></i></span></div><p class="post-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi nulla dolor, ornare at commodo non, feugiat non nisi. Phasellus faucibus mollis pharetra. Proin blandit ac massa sed rhoncus <a href="#">See more</a></p><div class="post-img tall"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNTAwIiBmaWxsPSIjZTM2Yzg1Ii8+PGNpcmNsZSBjeD0iNDAwIiBjeT0iMjEwIiByPSIxMTUiIGZpbGw9IiNlOWJmOWQiLz48cGF0aCBkPSJNMjcwIDIwMCBRNDAwIC0xMCA1MzAgMjAwIFE1MjAgMTIwIDQwMCAxMDUgUTI4MCAxMjAgMjcwIDIwMFoiIGZpbGw9IiNlOGMwNmEiLz48cGF0aCBkPSJNMzAwIDI3MCBRNDAwIDQwMCA1MDAgMjcwIFE0OTAgMzQwIDQwMCAzNjAgUTMxMCAzNDAgMzAwIDI3MFoiIGZpbGw9IiNjOTkyM2YiLz48cGF0aCBkPSJNMjAwIDUwMCBRMjIwIDM4MCA0MDAgMzUwIFE1ODAgMzgwIDYwMCA1MDBaIiBmaWxsPSIjMzMzIi8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMTAwIiByPSIxNCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjMwMCIgY3k9IjEwMCIgcj0iNSIgZmlsbD0iI2Y1YzU0MiIvPjxjaXJjbGUgY3g9IjUyMCIgY3k9IjkwIiByPSIxNCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjUyMCIgY3k9IjkwIiByPSI1IiBmaWxsPSIjZjVjNTQyIi8+PGNpcmNsZSBjeD0iNTYwIiBjeT0iMTcwIiByPSIxNCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjU2MCIgY3k9IjE3MCIgcj0iNSIgZmlsbD0iI2Y1YzU0MiIvPjxjaXJjbGUgY3g9IjI1MCIgY3k9IjE1MCIgcj0iMTQiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIyNTAiIGN5PSIxNTAiIHI9IjUiIGZpbGw9IiNmNWM1NDIiLz48L3N2Zz4=" alt=""></div><div class="post-foot"><div class="react"><i class="like fa-solid fa-thumbs-up"></i><i class="love fa-solid fa-heart"></i><span class="likes" style="margin-left:6px">2.8K Like</span></div><span><i class="fa-regular fa-comment"></i>22 Comment</span><span class="share"><i class="fa-solid fa-share-nodes"></i>Share</span></div></article>
+    </section>
+
+    <section class="aside">
+      <div class="card">
+        <div class="card-title">Friend Request <a class="see-all" href="#">See all</a></div>
+        <div class="fr-list">
+          <div class="fr">
+            <div class="fr-info"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzEwYjk4MSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjOWJlOGM4Ii8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjOWJlOGM4Ii8+PC9zdmc+" alt=""><div><b>Anthony Daugloi</b><small>12 mutual friends</small></div></div>
+            <div class="fr-btns"><button class="btn primary">Confirm</button><button class="btn ghost">Delete</button></div>
+          </div>
+          <div class="fr">
+            <div class="fr-info"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2UxMWQ0OCIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjZmRhNGI4Ii8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjZmRhNGI4Ii8+PC9zdmc+" alt=""><div><b>Mohannad Zitoun</b><small>12 mutual friends</small></div></div>
+            <div class="fr-btns"><button class="btn primary">Confirm</button><button class="btn ghost">Delete</button></div>
+          </div>
+          <div class="fr">
+            <div class="fr-info"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzhiNWNmNiIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjY2RiOGZmIi8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjY2RiOGZmIi8+PC9zdmc+" alt=""><div><b>Mohannad Zitoun</b><small>12 mutual friends</small></div></div>
+            <div class="fr-btns"><button class="btn primary">Confirm</button><button class="btn ghost">Delete</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Confirm Friend <a class="see-all" href="#">See all</a></div>
+        <div class="confirm-item first"><div class="fr-info"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzEwYjk4MSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjOWJlOGM4Ii8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjOWJlOGM4Ii8+PC9zdmc+" alt=""><div><b>Anthony Daugloi</b><small>12 mutual friends</small></div></div><span class="circle-btn"><i class="fa-solid fa-chevron-right"></i></span></div>
+        <div class="confirm-item"><div class="fr-info"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2VjNDg5OSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjZmZiM2Q2Ii8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjZmZiM2Q2Ii8+PC9zdmc+" alt=""><div><b>David Agfree</b><small>12 mutual friends</small></div></div><span class="circle-btn"><i class="fa-solid fa-plus"></i></span></div>
+        <div class="confirm-item"><div class="fr-info"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzhiNWNmNiIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjY2RiOGZmIi8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjY2RiOGZmIi8+PC9zdmc+" alt=""><div><b>Hugury Daugloi</b><small>12 mutual friends</small></div></div><span class="circle-btn"><i class="fa-solid fa-plus"></i></span></div>
+      </div>
+    
+      <div class="card">
+        <div class="card-title">Suggest Group <a class="see-all" href="#">See all</a></div>
+        <img class="suggest-img" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWZhOWI4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMGI2ZjhhIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9InVybCgjZykiLz48cGF0aCBkPSJNMCA0MCBRMTAwIDEwIDIwMCA0MCBUNDAwIDQwIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMiIgc3Ryb2tlLXdpZHRoPSI2IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTAgOTAgUTEwMCA2MCAyMDAgOTAgVDQwMCA5MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjIiIHN0cm9rZS13aWR0aD0iNiIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0wIDE0MCBRMTAwIDExMCAyMDAgMTQwIFQ0MDAgMTQwIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMiIgc3Ryb2tlLXdpZHRoPSI2IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTAgMTkwIFExMDAgMTYwIDIwMCAxOTAgVDQwMCAxOTAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4yIiBzdHJva2Utd2lkdGg9IjYiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMCAyNDAgUTEwMCAyMTAgMjAwIDI0MCBUNDAwIDI0MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjIiIHN0cm9rZS13aWR0aD0iNiIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0wIDI5MCBRMTAwIDI2MCAyMDAgMjkwIFQ0MDAgMjkwIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMiIgc3Ryb2tlLXdpZHRoPSI2IiBmaWxsPSJub25lIi8+PC9zdmc+" alt="">
+        <div class="members"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZWU1YTI0Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNmZmIxOTkiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNmZmIxOTkiLz48L3N2Zz4=" alt=""><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMGE3Y2ZmIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiM5Y2M5ZmYiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiM5Y2M5ZmYiLz48L3N2Zz4=" alt=""><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZWM0ODk5Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNmZmIzZDYiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNmZmIzZDYiLz48L3N2Zz4=" alt=""><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMTBiOTgxIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiM5YmU4YzgiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiM5YmU4YzgiLz48L3N2Zz4=" alt=""><span>+2 &nbsp;Member apply</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Suggest Pages <a class="see-all" href="#">See all</a></div>
+        <img class="suggest-img" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAgMjAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjZmJkNWQ4Ii8+PGNpcmNsZSBjeD0iMjE1IiBjeT0iNDUiIHI9IjE0IiBmaWxsPSIjZjdkNDRjIi8+PHBhdGggZD0iTTgwIDE2MCBMMTEwIDUwIEwxNDAgMTYwWiIgZmlsbD0iIzI2NDA3YSIvPjxyZWN0IHg9IjE5MCIgeT0iODAiIHdpZHRoPSI2MCIgaGVpZ2h0PSI3MCIgZmlsbD0iIzRhNmZjNSIvPjxjaXJjbGUgY3g9IjcwIiBjeT0iODUiIHI9IjEyIiBmaWxsPSIjZjBjNTNhIi8+PHJlY3QgeD0iNTgiIHk9Ijk3IiB3aWR0aD0iMjQiIGhlaWdodD0iNTAiIGZpbGw9IiNmMGM1M2EiLz48cmVjdCB4PSIxNTAiIHk9IjEzNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjMwIiBmaWxsPSIjZjA4YTRiIi8+PC9zdmc+" alt="" style="margin-bottom:0">
+        <div class="like-page"><i class="fa-solid fa-arrow-up-right-from-square"></i>Like Page</div>
+        <img class="suggest-img" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAgMjAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjZmJkMGQwIi8+PHBhdGggZD0iTTUwIDEyMCBRNzAgODUgMTMwIDg1IEwxOTAgODUgUTIzMCA5MCAyNTAgMTIwIEwyNTAgMTM1IEw1MCAxMzVaIiBmaWxsPSIjZTgzOTRiIi8+PHJlY3QgeD0iMTIwIiB5PSI5MiIgd2lkdGg9IjcwIiBoZWlnaHQ9IjI2IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iOTUiIGN5PSIxMzgiIHI9IjE0IiBmaWxsPSIjMjIyIi8+PGNpcmNsZSBjeD0iMjA1IiBjeT0iMTM4IiByPSIxNCIgZmlsbD0iIzIyMiIvPjwvc3ZnPg==" alt="" style="margin-bottom:0;margin-top:16px">
+        <div class="like-page"><i class="fa-solid fa-arrow-up-right-from-square"></i>Like Page</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Event <a class="see-all" href="#">See all</a></div>
+        <div class="event"><div class="date" style="background:#10d876"><small>FEB</small>22</div><div><b>Meeting with clients</b><p>41 madison ave, floor 24 new work, NY 10010</p></div></div>
+        <div class="event"><div class="date" style="background:#ff8a3d"><small>APR</small>30</div><div><b>Developer Programe</b><p>41 madison ave, floor 24 new work, NY 10010</p></div></div>
+        <div class="event"><div class="date" style="background:#0a7cff"><small>APR</small>23</div><div><b>Anniversary Event</b><p>41 madison ave, floor 24 new work, NY 10010</p></div></div>
+      </div>
+    </section>
+  </main>
+
+
+  <main class="profile" id="view-profile" hidden>
+    <div class="card p0">
+      <div class="cover"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDM2MCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNaWQgc2xpY2UiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzhmYjhmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y3ZDljNCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjM2MCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjkwMCIgY3k9IjExMCIgcj0iNDYiIGZpbGw9IiNmZmYzYzQiIGZpbGwtb3BhY2l0eT0iLjkiLz48cGF0aCBkPSJNMCAzNjAgTDAgMjUwIEwyMjAgMTIwIEwzODAgMjMwIEw1NjAgOTAgTDc4MCAyNTAgTDk2MCAxNjAgTDEyMDAgMjcwIEwxMjAwIDM2MFoiIGZpbGw9IiMzYjViOGYiIGZpbGwtb3BhY2l0eT0iLjg1Ii8+PHBhdGggZD0iTTAgMzYwIEwwIDMwMCBMMjUwIDIxMCBMNDcwIDMwMCBMNzAwIDIwMCBMOTQwIDMwMCBMMTIwMCAyMzAgTDEyMDAgMzYwWiIgZmlsbD0iIzI0M2I2NiIvPjwvc3ZnPg==" alt=""><button class="edit-cover"><i class="fa-solid fa-camera"></i>Edit cover</button></div>
+      <div class="p-head">
+        <div class="p-avatar"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZjVhNTNkIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNmZmQwOGEiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNmZmQwOGEiLz48L3N2Zz4=" alt=""><span class="cam"><i class="fa-solid fa-camera"></i></span></div>
+        <div class="p-info">
+          <h1>Anthony Daugloi <i class="fa-solid fa-circle-check"></i></h1>
+          <p>1,248 friends · 342 mutual</p>
+          <div class="stack"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZWU1YTI0Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNmZmIxOTkiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNmZmIxOTkiLz48L3N2Zz4=" alt=""><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMGE3Y2ZmIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiM5Y2M5ZmYiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiM5Y2M5ZmYiLz48L3N2Zz4=" alt=""><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMTBiOTgxIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiM5YmU4YzgiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiM5YmU4YzgiLz48L3N2Zz4=" alt=""><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjOGI1Y2Y2Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNjZGI4ZmYiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNjZGI4ZmYiLz48L3N2Zz4=" alt=""><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZWM0ODk5Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNmZmIzZDYiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNmZmIzZDYiLz48L3N2Zz4=" alt=""></div>
+        </div>
+        <div class="p-actions">
+          <button class="btn primary"><i class="fa-solid fa-plus"></i>Add to story</button>
+          <button class="btn light"><i class="fa-solid fa-pen"></i>Edit profile</button>
+          <button class="btn light" style="padding:0 14px"><i class="fa-solid fa-ellipsis" style="margin:0"></i></button>
+        </div>
+      </div>
+      <nav class="tabs"><a class="on" href="#profile">Posts</a><a href="#profile">About</a><a href="#profile">Friends</a><a href="#profile">Photos</a><a href="#profile">Videos</a><a href="#profile">Events</a><a href="#profile">More <i class="fa-solid fa-caret-down"></i></a></nav>
+    </div>
+
+    <div class="p-body">
+      <aside class="p-side">
+        <div class="card">
+          <div class="card-title">Intro</div>
+          <p class="bio">Designer &amp; traveler. Chasing light, sand and good coffee.</p>
+          <ul class="info">
+            <li><i class="fa-solid fa-briefcase"></i><span>Works at <b>Sociala Studio</b></span></li>
+            <li><i class="fa-solid fa-graduation-cap"></i><span>Studied at <b>Design University</b></span></li>
+            <li><i class="fa-solid fa-house"></i><span>Lives in <b>New York, USA</b></span></li>
+            <li><i class="fa-solid fa-location-dot"></i><span>From <b>Boston, USA</b></span></li>
+            <li><i class="fa-regular fa-clock"></i><span>Joined March 2019</span></li>
+          </ul>
+          <button class="btn light" style="width:100%;margin-top:8px">Edit details</button>
+        </div>
+        <div class="card"><div class="card-title">Photos <a class="see-all" href="#profile">See all</a></div><div class="mini-photos"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzIwIiBmaWxsPSIjOWVjM2VlIi8+PHBvbHlnb24gcG9pbnRzPSIzMCwzMjAgMzMwLDkwIDMzMCwzMjAiIGZpbGw9IiM0YTU1NjgiLz48L3N2Zz4=" alt=""><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzIwIiBmaWxsPSIjYjdjZGU2Ii8+PHBvbHlnb24gcG9pbnRzPSIxMzAsMCAzMzAsNDAgMzMwLDMyMCAxMzAsMzIwIiBmaWxsPSIjZDlhNDQxIi8+PC9zdmc+" alt=""><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzIwIiBmaWxsPSIjN2ZhN2Q2Ii8+PHBvbHlnb24gcG9pbnRzPSI0MCwzMjAgMTYwLDAgMzMwLDMyMCIgZmlsbD0iIzNiNGE1ZSIvPjwvc3ZnPg==" alt=""><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzIwIiBmaWxsPSIjNmY3ZjkzIi8+PHBvbHlnb24gcG9pbnRzPSIxMjAsMzIwIDE1MCwyMCAyMTAsMjAgMjUwLDMyMCIgZmlsbD0iIzRkOGZkMCIvPjwvc3ZnPg==" alt=""><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzIwIiBmaWxsPSIjM2EzZjQ3Ii8+PHBvbHlnb24gcG9pbnRzPSI0MCwzMjAgMTQwLDEwIDMzMCwzMjAiIGZpbGw9IiMyMjIiLz48L3N2Zz4=" alt=""><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzIwIiBmaWxsPSIjN2ZjOGQ2Ii8+PGVsbGlwc2UgY3g9IjIwMCIgY3k9IjIwMCIgcng9IjEyMCIgcnk9IjIwIiBmaWxsPSIjZjNmMGVhIi8+PC9zdmc+" alt=""></div></div>
+        <div class="card"><div class="card-title">Friends <a class="see-all" href="#profile">See all</a></div><div class="mini-friends"><div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZWU1YTI0Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNmZmIxOTkiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNmZmIxOTkiLz48L3N2Zz4=" alt=""><b>Hurin Seary</b></div><div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMGE3Y2ZmIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiM5Y2M5ZmYiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiM5Y2M5ZmYiLz48L3N2Zz4=" alt=""><b>Victor Exrixon</b></div><div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMTBiOTgxIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiM5YmU4YzgiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiM5YmU4YzgiLz48L3N2Zz4=" alt=""><b>Goria Coast</b></div><div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjOGI1Y2Y2Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNjZGI4ZmYiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNjZGI4ZmYiLz48L3N2Zz4=" alt=""><b>David Goria</b></div><div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZWM0ODk5Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNmZmIzZDYiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNmZmIzZDYiLz48L3N2Zz4=" alt=""><b>Ana Seary</b></div><div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjNDc1NTY5Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNjYmQ1ZTEiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNjYmQ1ZTEiLz48L3N2Zz4=" alt=""><b>Seary Victor</b></div></div></div>
+      </aside>
+
+      <section class="feed">
+        <div class="card">
+          <div class="composer" style="min-height:70px"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZjVhNTNkIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNmZmQwOGEiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNmZmQwOGEiLz48L3N2Zz4=" alt=""><textarea placeholder="What's on your mind, Anthony?"></textarea></div>
+          <div class="post-actions"><span><i class="fa-solid fa-video" style="color:var(--red)"></i>Live Video</span><span><i class="fa-regular fa-image" style="color:var(--green);font-size:17px"></i>Photo/Video</span><span><i class="fa-solid fa-camera" style="color:var(--orange)"></i>Feeling/Activity</span></div>
+        </div>
+        <article class="card"><div class="post-head"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZjVhNTNkIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNmZmQwOGEiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNmZmQwOGEiLz48L3N2Zz4=" alt=""><div><b>Anthony Daugloi</b><small>1 hour ago</small></div><span class="dots"><i class="fa-solid fa-ellipsis"></i></span></div><p class="post-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi nulla dolor, ornare at commodo non, feugiat non nisi. Phasellus faucibus mollis pharetra. Proin blandit ac massa sed rhoncus <a href="#">See more</a></p><div class="post-img tall"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzIwIiBmaWxsPSIjYjdjZGU2Ii8+PHBvbHlnb24gcG9pbnRzPSIxMzAsMCAzMzAsNDAgMzMwLDMyMCAxMzAsMzIwIiBmaWxsPSIjZDlhNDQxIi8+PC9zdmc+" alt=""></div><div class="post-foot"><div class="react"><i class="like fa-solid fa-thumbs-up"></i><i class="love fa-solid fa-heart"></i><span class="likes" style="margin-left:6px">2.8K Like</span></div><span><i class="fa-regular fa-comment"></i>22 Comment</span><span class="share"><i class="fa-solid fa-share-nodes"></i>Share</span></div></article>
+        <article class="card"><div class="post-head"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZjVhNTNkIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNmZmQwOGEiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNmZmQwOGEiLz48L3N2Zz4=" alt=""><div><b>Anthony Daugloi</b><small>Yesterday</small></div><span class="dots"><i class="fa-solid fa-ellipsis"></i></span></div><p class="post-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi nulla dolor, ornare at commodo non, feugiat non nisi. Phasellus faucibus mollis pharetra. Proin blandit ac massa sed rhoncus <a href="#">See more</a></p><div class="post-foot"><div class="react"><i class="like fa-solid fa-thumbs-up"></i><i class="love fa-solid fa-heart"></i><span class="likes" style="margin-left:6px">2.8K Like</span></div><span><i class="fa-regular fa-comment"></i>22 Comment</span><span class="share"><i class="fa-solid fa-share-nodes"></i>Share</span></div></article>
+        <article class="card"><div class="post-head"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZjVhNTNkIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMTgiIGZpbGw9IiNmZmQwOGEiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI5MiIgcng9IjM0IiByeT0iMjgiIGZpbGw9IiNmZmQwOGEiLz48L3N2Zz4=" alt=""><div><b>Anthony Daugloi</b><small>3 days ago</small></div><span class="dots"><i class="fa-solid fa-ellipsis"></i></span></div><div class="photo-grid g3" style="margin-top:4px"><div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzIwIiBmaWxsPSIjN2ZhN2Q2Ii8+PHBvbHlnb24gcG9pbnRzPSI0MCwzMjAgMTYwLDAgMzMwLDMyMCIgZmlsbD0iIzNiNGE1ZSIvPjwvc3ZnPg==" alt=""></div><div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzIwIiBmaWxsPSIjNmY3ZjkzIi8+PHBvbHlnb24gcG9pbnRzPSIxMjAsMzIwIDE1MCwyMCAyMTAsMjAgMjUwLDMyMCIgZmlsbD0iIzRkOGZkMCIvPjwvc3ZnPg==" alt=""></div><div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzIwIiBmaWxsPSIjM2EzZjQ3Ii8+PHBvbHlnb24gcG9pbnRzPSI0MCwzMjAgMTQwLDEwIDMzMCwzMjAiIGZpbGw9IiMyMjIiLz48L3N2Zz4=" alt=""><div class=more-count>+3</div></div></div><div class="post-foot"><div class="react"><i class="like fa-solid fa-thumbs-up"></i><i class="love fa-solid fa-heart"></i><span class="likes" style="margin-left:6px">2.8K Like</span></div><span><i class="fa-regular fa-comment"></i>22 Comment</span><span class="share"><i class="fa-solid fa-share-nodes"></i>Share</span></div></article>
+      </section>
+    </div>
+  </main>
+
+  <!-- RIGHT -->
+  <aside class="right">
+    <div class="card">
+      <span class="label">Contacts</span>
+      <div class="contact"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2UxMWQ0OCIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjZmRhNGI4Ii8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjZmRhNGI4Ii8+PC9zdmc+" alt="">Hurin Seary<span class="count">2</span></div>
+      <div class="contact"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzEwYjk4MSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjOWJlOGM4Ii8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjOWJlOGM4Ii8+PC9zdmc+" alt="">Victor Exrixon<span class="status"></span></div>
+      <div class="contact"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2UxMWQ0OCIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjZmRhNGI4Ii8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjZmRhNGI4Ii8+PC9zdmc+" alt="">Surfiya Zakir<span class="status orange"></span></div>
+      <div class="contact"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2Y1YTUzZCIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjZmZkMDhhIi8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjZmZkMDhhIi8+PC9zdmc+" alt="">Goria Coast<span class="status"></span></div>
+      <div class="contact"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzQ3NTU2OSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjY2JkNWUxIi8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjY2JkNWUxIi8+PC9zdmc+" alt="">Hurin Seary<span class="time">4:09 pm</span></div>
+      <div class="contact"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2VjNDg5OSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjZmZiM2Q2Ii8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjZmZiM2Q2Ii8+PC9zdmc+" alt="">David Goria<span class="time">2 days</span></div>
+      <div class="contact"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzEwYjk4MSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjOWJlOGM4Ii8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjOWJlOGM4Ii8+PC9zdmc+" alt="">Seary Victor<span class="status"></span></div>
+      <div class="contact"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzEwYjk4MSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjE4IiBmaWxsPSIjOWJlOGM4Ii8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iOTIiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjOWJlOGM4Ii8+PC9zdmc+" alt="">Ana Seary<span class="status"></span></div>
+
+      <span class="label" style="margin-top:20px">Groups</span>
+      <div class="contact"><span class="initials" style="background:#0a7cff">UD</span>Studio Express<span class="time">2 min</span></div>
+      <div class="contact"><span class="initials" style="background:linear-gradient(135deg,#f5a53d,#ff7a3d)">AR</span>Armany Design<span class="status orange"></span></div>
+      <div class="contact"><span class="initials" style="background:#e8344e">UD</span>De fabous<span class="status"></span></div>
+
+      <span class="label" style="margin-top:20px">Pages</span>
+      <div class="contact"><span class="initials" style="background:#0a7cff">AB</span>Armany Seary<span class="status"></span></div>
+      <div class="contact"><span class="initials" style="background:#f5a53d">SD</span>Entropio Inc<span class="status"></span></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+// Ảnh dự phòng: nếu ảnh nào không tải được thì tự thay bằng ảnh khác
+document.addEventListener('error', e => {
+  const img = e.target;
+  if (img.tagName !== 'IMG' || img.dataset.fb) return;
+  img.dataset.fb = 1;
+  const seed = encodeURIComponent(img.src.slice(-12));
+  img.src = img.closest('.contact,.fr-info,.post-head,.composer,.header-right,.story .av,.confirm-item') || img.classList.contains('av')
+    ? 'https://ui-avatars.com/api/?size=100&background=0a7cff&color=fff&name=' + seed.slice(0,2)
+    : 'https://picsum.photos/seed/' + seed + '/600/600';
+}, true);
+// Tương tác nhỏ: bấm Confirm/Delete, Like
+document.querySelectorAll('.fr').forEach(fr => {
+  fr.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+    fr.style.transition = 'opacity .25s'; fr.style.opacity = 0;
+    setTimeout(() => fr.remove(), 250);
+  }));
+});
+document.querySelectorAll('.post-foot .react').forEach(r => {
+  let liked = false;
+  r.addEventListener('click', () => {
+    liked = !liked;
+    r.querySelector('.likes').textContent = liked ? '2.8K+1 Like' : '2.8K Like';
+  });
+});
+
+// Chuyển trang Home / Profile bằng hash
+function route(){
+  const p = location.hash === '#profile';
+  document.getElementById('view-home').hidden = p;
+  document.getElementById('view-profile').hidden = !p;
+  document.getElementById('layout').classList.toggle('is-profile', p);
+  document.getElementById('navHome').classList.toggle('active', !p);
+  document.getElementById('navProfile').classList.toggle('active', p);
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', route); route();
+document.querySelectorAll('.tabs a').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  document.querySelectorAll('.tabs a').forEach(x => x.classList.remove('on')); a.classList.add('on');
+}));
+</script>
+</body>
+</html>

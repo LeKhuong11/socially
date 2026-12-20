@@ -1,20 +1,23 @@
 import "server-only";
+import { visiblePosts } from "@/features/post/server/visibility";
 
+import { getDbUserId } from "@/server/auth";
 import { prisma } from "@/server/db";
 
 export async function getPosts() {
     try {
       const posts = await prisma.post.findMany({
+        where: visiblePosts(await getDbUserId()),
         orderBy: {
           createdAt: "desc",
         },
         include: {
-          media: { orderBy: { position: "asc" } },
+          media: { include: { media: true }, orderBy: { position: "asc" } },
           author: {
             select: {
               id: true,
               firstName: true, lastName: true,
-              avatar: true,
+              avatarUrl: true,
               username: true,
             },
           },
@@ -24,7 +27,7 @@ export async function getPosts() {
                 select: {
                   id: true,
                   username: true,
-                  avatar: true,
+                  avatarUrl: true,
                   firstName: true, lastName: true,
                 },
               },

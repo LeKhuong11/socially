@@ -15,19 +15,18 @@ export async function updateProfile(formData: FormData) {
         const address = formData.get("address") as string;
         const occupation = formData.get("occupation") as string;
 
-        const user = await prisma.user.update({
+        await prisma.user.update({
             where: { id: userId },
             data: {
                 firstName: name,
                 lastName: formData.get("lastName") as string,
                 bio,
-                address,
-                occupation,
+                profile: { upsert: { create: { currentCity: address, workplace: occupation }, update: { currentCity: address, workplace: occupation } } },
             },
         });
 
         revalidatePath("/profile");
-        return { success: true, user };
+        return { success: true };
     } catch (error) {
         console.error("Error updating profile:", error);
         return { success: false, error: "Failed to update profile" };

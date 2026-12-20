@@ -12,7 +12,7 @@ export async function toggleFollow(targetUserId: string) {
 
     if (userId === targetUserId) throw new Error("You cannot follow yourself");
 
-    const existingFollow = await prisma.follows.findUnique({
+    const existingFollow = await prisma.follow.findUnique({
       where: {
         followerId_followingId: {
           followerId: userId,
@@ -21,20 +21,26 @@ export async function toggleFollow(targetUserId: string) {
       },
     });
 
+    const change = existingFollow ? -1 : 1;
+    const counts = [
+      prisma.user.update({ where: { id: userId }, data: { followingCount: { increment: change } } }),
+      prisma.user.update({ where: { id: targetUserId }, data: { followerCount: { increment: change } } }),
+    ];
     if (existingFollow) {
       // unfollow
-      await prisma.follows.delete({
+      await prisma.$transaction([...counts, prisma.follow.delete({
         where: {
           followerId_followingId: {
             followerId: userId,
             followingId: targetUserId,
           },
         },
-      });
+      })]);
     } else {
       // follow
       await prisma.$transaction([
-        prisma.follows.create({
+        ...counts,
+        prisma.follow.create({
           data: {
             followerId: userId,
             followingId: targetUserId,
@@ -43,9 +49,9 @@ export async function toggleFollow(targetUserId: string) {
 
         prisma.notification.create({
           data: {
-            type: "FOLLOW",
-            userId: targetUserId, // user being followed
-            creatorId: userId, // user following
+            type: "NEW_FOLLOWER",
+            recipientId: targetUserId, // user being followed
+            actorId: userId, // user following
           },
         }),
       ]);

@@ -4,7 +4,7 @@ import { prisma } from "@/server/db";
 import { getDbUserId } from "@/server/auth";
 import { revalidatePath } from "next/cache";
 
-export async function createPost(content: string, image: string) {
+export async function createPost(content: string, image: { url: string; mimeType: string; sizeBytes: number } | null) {
     // Create a new post
     // Return the new post 
 
@@ -15,7 +15,8 @@ export async function createPost(content: string, image: string) {
         const post = await prisma.post.create({
             data: {
                 content,
-                media: image ? { create: { url: image } } : undefined,
+                publishedAt: new Date(),
+                media: image ? { create: { media: { create: { url: image.url, mimeType: image.mimeType, sizeBytes: image.sizeBytes, type: "IMAGE", uploaderId: userId } } } } : undefined,
                 authorId: userId,
             }
         });
@@ -40,7 +41,8 @@ export async function createPost(content: string, image: string) {
       if (!post) throw new Error("Post not found");
       if (post.authorId !== userId) throw new Error("Unauthorized - no delete permission");
   
-      await prisma.post.delete({
+      await prisma.post.update({
+        data: { deletedAt: new Date() },
         where: { id: postId },
       });
   

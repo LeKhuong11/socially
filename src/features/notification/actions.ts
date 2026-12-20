@@ -1,6 +1,7 @@
 "use server"
 
 import { getNotifications as queryNotifications } from "./server/queries";
+import { getDbUserId } from "@/server/auth";
 import { prisma } from "@/server/db";
 
 export async function getNotifications() {
@@ -9,14 +10,17 @@ export async function getNotifications() {
 
 export async function markNotificationsAsRead(notificationIds: string[]) {
     try {
+      const recipientId = await getDbUserId();
+      if (!recipientId) return { success: false };
       await prisma.notification.updateMany({
         where: {
+            recipientId, readAt: null,
             id: {
                 in: notificationIds,
             },
         },
         data: {
-            read: true,
+            readAt: new Date(),
         },
       });
   

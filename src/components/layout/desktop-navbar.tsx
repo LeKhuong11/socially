@@ -36,7 +36,7 @@ function DesktopNavbar() {
             <Button variant="ghost" className="flex items-center gap-2" asChild>
               <Link
                 href={`/profile/${
-                  user.username ?? user.email.split("@")[0]
+                  user.username
                 }`}
               >
                 <UserIcon className="w-4 h-4" />

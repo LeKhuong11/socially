@@ -1,88 +1,21 @@
+enum UserStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  DEACTIVATED
+  SUSPENDED
+  DELETED
+}
+
+enum UserRole {
+  USER
+  MODERATOR
+  ADMIN
+}
+
 enum Gender {
   MALE
   FEMALE
   OTHER
-}
-
-enum Visibility {
-  PUBLIC
-  FRIENDS
-  ONLY_ME
-}
-
-enum WhoCanMessage {
-  EVERYONE
-  FRIENDS
-  NOBODY
-}
-
-enum Theme {
-  SYSTEM
-  LIGHT
-  DARK
-}
-
-model User {
-  sessions             Session[]
-  loginHistories       LoginHistory[]
-  verificationTokens   VerificationToken[]
-  media                Media[]
-  postAudiences        PostAudience[]
-  postTags             PostTag[]
-  postViews            PostView[]
-  hiddenPosts          HiddenPost[]
-  pollVotes            PollVote[]
-  commentReactions     CommentReaction[]
-  messageReactions     MessageReaction[]
-  hiddenMessages       HiddenMessage[]
-  groupJoinRequests    GroupJoinRequest[]
-  reports              Report[]
-  ownedGroups          Group[]
-  sentRequests         FriendRequest[]     @relation("FriendRequestSender")
-  receivedRequests     FriendRequest[]     @relation("FriendRequestReceiver")
-  id                   String              @id @default(cuid())
-  email                String              @unique
-  username             String              @unique
-  password             String?
-  lastPasswordChangeAt DateTime?
-  firstName            String?             @map("fristName")
-  lastName             String?
-  bio                  String?
-  address              String?
-  occupation           String?
-  avatar               String?
-  coverPhoto           String?
-  birthday             DateTime?
-  gender               Gender?
-  lastSeenAt           DateTime?
-  createdAt            DateTime            @default(now())
-  updatedAt            DateTime            @updatedAt
-  deletedAt            DateTime?
-
-  displayName String?      @db.VarChar(150)
-  profile     UserProfile?
-  settings    UserSetting?
-
-  posts      Post[]
-  comments   PostComment[]
-  reactions  PostReaction[]
-  savedPosts SavedPost[]
-
-  following Follows[] @relation("follower")
-  followers Follows[] @relation("following")
-
-  friendships Friendship[] @relation("FriendshipUser")
-  friendOf    Friendship[] @relation("FriendshipFriend")
-
-  blocking  Block[] @relation("blocker")
-  blockedBy Block[] @relation("blocked")
-
-  groupMemberships GroupMember[]
-  conversations    ConversationParticipant[]
-  messages         Message[]
-
-  notificationsCreated Notification[] @relation("notificationCreator")
-  notifications        Notification[] @relation("userNotifications")
 }
 
 enum RelationshipStatus {
@@ -92,14 +25,114 @@ enum RelationshipStatus {
   COMPLICATED
 }
 
+enum Theme {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+enum PrivacyLevel {
+  PUBLIC
+  FRIENDS
+  ONLY_ME
+}
+
 enum FriendRequestPermission {
   EVERYONE
   FRIENDS_OF_FRIENDS
   NOBODY
 }
 
+enum MessagePermission {
+  EVERYONE
+  FRIENDS
+}
+
+model User {
+  id       String  @id @default(uuid(7)) @db.Uuid
+  username String  @unique @db.VarChar(50)
+  email    String? @unique @db.VarChar(255)
+  phone    String? @unique @db.VarChar(20)
+  password String? @db.VarChar(255)
+
+  googleId    String?   @unique @db.VarChar(255)
+  firstName   String    @db.VarChar(100)
+  lastName    String    @db.VarChar(100)
+  displayName String?   @db.VarChar(150)
+  avatarUrl   String?
+  coverUrl    String?
+  bio         String?   @db.VarChar(500)
+  gender      Gender?
+  birthday    DateTime? @db.Date
+
+  status UserStatus @default(PENDING_VERIFICATION)
+  role   UserRole   @default(USER)
+
+  emailVerifiedAt DateTime?
+  phoneVerifiedAt DateTime?
+
+  lastLoginAt           DateTime?
+  lastLoginIp           String?   @db.VarChar(45)
+  lastActiveAt          DateTime?
+  lastPasswordChangedAt DateTime?
+  failedLoginCount      Int       @default(0)
+  lockedUntil           DateTime?
+
+  friendCount    Int @default(0)
+  followerCount  Int @default(0)
+  followingCount Int @default(0)
+
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  profile            UserProfile?
+  setting            UserSetting?
+  sessions           Session[]
+  loginHistories     LoginHistory[]
+  verificationTokens VerificationToken[]
+
+  sentFriendRequests     FriendRequest[] @relation("FriendRequestSender")
+  receivedFriendRequests FriendRequest[] @relation("FriendRequestReceiver")
+  friendships            Friendship[]    @relation("FriendshipUser")
+  friendOf               Friendship[]    @relation("FriendshipFriend")
+  following              Follow[]        @relation("Follower")
+  followers              Follow[]        @relation("Following")
+  blocking               Block[]         @relation("Blocker")
+  blockedBy              Block[]         @relation("Blocked")
+
+  media         Media[]
+  posts         Post[]
+  postAudiences PostAudience[]
+  postTags      PostTag[]
+  postViews     PostView[]
+  postReactions PostReaction[]
+  hiddenPosts   HiddenPost[]
+  savedPosts    SavedPost[]
+  pollVotes     PollVote[]
+
+  comments         Comment[]
+  commentReactions CommentReaction[]
+
+  participations   ConversationParticipant[]
+  messages         Message[]
+  messageReactions MessageReaction[]
+  hiddenMessages   HiddenMessage[]
+
+  ownedGroups       Group[]
+  groupMemberships  GroupMember[]
+  groupJoinRequests GroupJoinRequest[]
+
+  notifications      Notification[] @relation("NotificationRecipient")
+  actedNotifications Notification[] @relation("NotificationActor")
+  reports            Report[]
+
+  @@index([firstName, lastName])
+  @@index([status])
+}
+
 model UserProfile {
-  userId             String              @id
+  userId             String              @id @db.Uuid
   hometown           String?             @db.VarChar(150)
   currentCity        String?             @db.VarChar(150)
   workplace          String?             @db.VarChar(150)
@@ -107,39 +140,30 @@ model UserProfile {
   relationshipStatus RelationshipStatus?
   website            String?
   updatedAt          DateTime            @updatedAt
-  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model UserSetting {
-  id     String @id @default(cuid())
-  userId String @unique
+  userId String @id @db.Uuid
 
-  // Privacy
-  profileVisibility     Visibility    @default(PUBLIC)
-  friendListVisibility  Visibility    @default(FRIENDS)
-  defaultPostVisibility Visibility    @default(PUBLIC)
-  whoCanMessage         WhoCanMessage @default(EVERYONE)
-
-  whoCanSendFriendRequest FriendRequestPermission @default(EVERYONE)
-  whoCanFollow            Visibility              @default(PUBLIC)
-  reviewTagsBeforeShow    Boolean                 @default(false)
-  showOnlineStatus        Boolean                 @default(true)
-  sendReadReceipts        Boolean                 @default(true)
-
-  // Notifications
-  inAppNotificationsEnabled Boolean @default(true)
-  notifyReactions           Boolean @default(true)
-  notifyComments            Boolean @default(true)
-  notifyFriendRequests      Boolean @default(true)
-  notifyGroups              Boolean @default(true)
-
-  // Appearance
-  theme    Theme  @default(SYSTEM)
+  language String @default("vi") @db.VarChar(10)
   timezone String @default("Asia/Ho_Chi_Minh") @db.VarChar(50)
-  language String @default("vi")
+  theme    Theme  @default(SYSTEM)
+
+  defaultPostVisibility   PostVisibility          @default(FRIENDS)
+  whoCanSendFriendRequest FriendRequestPermission @default(EVERYONE)
+  whoCanFollow            PrivacyLevel            @default(PUBLIC)
+  whoCanSeeFriendList     PrivacyLevel            @default(FRIENDS)
+  whoCanMessage           MessagePermission       @default(EVERYONE)
+  reviewTagsBeforeShow    Boolean                 @default(false)
+
+  showOnlineStatus Boolean @default(true)
+  sendReadReceipts Boolean @default(true)
+
+  inAppNotificationsEnabled Boolean @default(true)
 
   updatedAt DateTime @updatedAt
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map("UserSettings")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

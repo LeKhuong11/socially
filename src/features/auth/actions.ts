@@ -1,5 +1,6 @@
 "use server"
 
+import { getUserById } from "@/features/user/server/queries";
 import { createCookie } from "@/server/auth";
 
 import { prisma } from "@/server/db";
@@ -46,7 +47,7 @@ export async function signIn(formData: FormData) {
     await createCookie(user.id);
     return {
       success: true,
-      user: user,
+      user: await getUserById(user.id),
       message: "Sign in successfully!",
     };
   } catch (error) {
@@ -74,9 +75,9 @@ export async function signInWithGoogle(formData: FormData) {
           email,
           username,
           firstName: name.trim().split(/\s+/)[0],
-          lastName: name.trim().split(/\s+/).slice(1).join(" ") || null,
+          lastName: name.trim().split(/\s+/).slice(1).join(" "),
           password: '',
-          avatar,
+          avatarUrl: avatar,
         },
       });
 
@@ -86,7 +87,7 @@ export async function signInWithGoogle(formData: FormData) {
 
     return {
       success: true,
-      user: user,
+      user: await getUserById(user.id),
       message: "Sign in successfully!",
     };
   } catch (error) {
@@ -135,7 +136,7 @@ export async function signUp(formData: FormData) {
     await prisma.user.create({
       data: {
         firstName: name.trim().split(/\s+/)[0],
-          lastName: name.trim().split(/\s+/).slice(1).join(" ") || null,
+          lastName: name.trim().split(/\s+/).slice(1).join(" "),
         email,
         password: passwordHash,
         username: email.split('@')[0],

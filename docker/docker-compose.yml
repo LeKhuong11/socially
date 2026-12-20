@@ -16,9 +16,9 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
-    restart: unless-stopped
 
   schema:
+    image: socially-schema:local
     build:
       context: ..
       dockerfile: docker/Dockerfile

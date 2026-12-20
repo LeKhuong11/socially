@@ -98,7 +98,7 @@ function PostCard({ post, dbUserId, isOwnPost }: { post: Post; dbUserId: string 
           <div className="flex space-x-3 sm:space-x-4">
             <Link href={`/profile/${post.author.username}`}>
               <Avatar className="size-8 sm:w-10 sm:h-10">
-                <AvatarImage src={post.author.avatar || '/images/avatar-default.jpg'} />
+                <AvatarImage src={post.author.avatarUrl || '/images/avatar-default.jpg'} />
               </Avatar>
             </Link>
 
@@ -126,9 +126,9 @@ function PostCard({ post, dbUserId, isOwnPost }: { post: Post; dbUserId: string 
           </div>
 
           {/* POST IMAGE */}
-          {post.media[0]?.url && (
+          {post.media[0]?.media.url && (
             <div className="rounded-lg overflow-hidden">
-              <img src={post.media[0]?.url} alt="Post content" className="w-full h-auto object-cover" />
+              <img src={post.media[0]?.media.url} alt="Post content" className="w-full h-auto object-cover" />
             </div>
           )}
 
@@ -176,7 +176,7 @@ function PostCard({ post, dbUserId, isOwnPost }: { post: Post; dbUserId: string 
                 {post.comments.map((comment) => (
                   <div key={comment.id} className="flex space-x-2">
                     <Avatar className="size-8 flex-shrink-0">
-                      <AvatarImage src={comment.author.avatar || "/images/avatar-default.jpg"} />
+                      <AvatarImage src={comment.author.avatarUrl || "/images/avatar-default.jpg"} />
                     </Avatar>
                     <div>
                       <div className="flex-1 min-w-0 dark:bg-[#303031] bg-[#f3f3f3] py-1 px-3 rounded-lg">
@@ -198,7 +198,7 @@ function PostCard({ post, dbUserId, isOwnPost }: { post: Post; dbUserId: string 
               {user ? (
                 <div className="flex space-x-3 px-2">
                   <Avatar className="size-8 flex-shrink-0">
-                    <AvatarImage src={user?.avatar || "/images/avatar-default.jpg"} />
+                    <AvatarImage src={user?.avatarUrl || "/images/avatar-default.jpg"} />
                   </Avatar>
                   <div className="flex-1">
                     <Textarea
