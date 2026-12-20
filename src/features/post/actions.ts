@@ -4,7 +4,7 @@ import { prisma } from "@/server/db";
 import { getDbUserId } from "@/server/auth";
 import { revalidatePath } from "next/cache";
 
-export async function createPost(content: string, image: { url: string; mimeType: string; sizeBytes: number } | null) {
+export async function createPost(content: string, mediaId: string | null) {
     // Create a new post
     // Return the new post 
 
@@ -12,11 +12,17 @@ export async function createPost(content: string, image: { url: string; mimeType
         const userId = await getDbUserId();
         if (!userId) return;
         
+        const media = mediaId ? await prisma.media.findFirst({
+            where: { id: mediaId, uploaderId: userId, type: "IMAGE", deletedAt: null },
+            select: { id: true },
+        }) : null;
+        if (mediaId && !media) return { success: false, error: "Invalid image" };
+
         const post = await prisma.post.create({
             data: {
                 content,
                 publishedAt: new Date(),
-                media: image ? { create: { media: { create: { url: image.url, mimeType: image.mimeType, sizeBytes: image.sizeBytes, type: "IMAGE", uploaderId: userId } } } } : undefined,
+                media: media ? { create: { mediaId: media.id } } : undefined,
                 authorId: userId,
             }
         });

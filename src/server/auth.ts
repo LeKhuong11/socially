@@ -37,7 +37,7 @@ export async function createCookie(userId: string) {
 
 export async function getUserFromToken() {
   try {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const accessToken = cookieStore.get('access_token')?.value as string;
 
     if (!accessToken) return null;
@@ -55,7 +55,7 @@ export async function getUserFromToken() {
 
 export async function getDbUserId() {
   try {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const accessToken = cookieStore.get('access_token')?.value as string;
     if (!accessToken) return null;
     const decoded = jwt.verify(accessToken, JWT_SECRET) as jwt.JwtPayload;

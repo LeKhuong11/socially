@@ -26,7 +26,7 @@ function CreatePost() {
     
         setIsPosting(true);
         try {
-            const result = await createPost(content, image);
+            const result = await createPost(content, image?.id ?? null);
             if (result?.success) {
                 // reset the form
                 setContent("");
@@ -68,7 +68,6 @@ function CreatePost() {
                                     if (!url) setShowImageUpload(false);
                                 }}
                                 value={image}
-                                endpoint="imageUploader" 
                             />
                         </div>
                     )}

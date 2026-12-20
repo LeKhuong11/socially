@@ -3,11 +3,6 @@ import { AppProvider } from "@/components/providers/auth-provider";
 import "./globals.css";
 import { getUserFromToken } from "@/server/auth";
  
-const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",
-  variable: "--font-geist-sans",
-  weight: "100 900",
-});
 const geistMono = localFont({
   src: "./fonts/GeistMonoVF.woff",
   variable: "--font-geist-mono",
@@ -17,7 +12,7 @@ const geistMono = localFont({
 async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const user = await getUserFromToken();
   return <AppProvider initialUser={user}>
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={geistMono.variable} suppressHydrationWarning>
     <head>
           <link rel="icon" href="/images/logo.jpg" />
           <meta name="viewport" content="width=device-width, initial-scale=1.0" />

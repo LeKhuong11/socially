@@ -1,20 +1,20 @@
 "use client"
 
-import { createComment } from "@/features/comment/actions";
+import { PostImages } from "./post-images";
+import { PostDialog } from "./post-dialog";
 import { deletePost } from "@/features/post/actions";
 import type { getPosts } from "@/features/post/server/queries";
 import { toogleLike } from "@/features/reaction/actions";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Card, CardContent } from "@/components/ui/card";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
-import { formatDistanceToNow, formatRelative, subDays } from "date-fns";
+import { formatRelative, subDays } from "date-fns";
 import { vi, enUS } from "date-fns/locale";
 import { DeleteAlertDialog } from "@/features/post/components/delete-alert-dialog";
 import { Button } from "@/components/ui/button";
-import { HeartIcon, LogInIcon, MessageCircleIcon, SendIcon } from "lucide-react";
-import { Textarea } from "@/components/ui/textarea";
+import { HeartIcon } from "lucide-react";
 import { useLocale } from "next-intl";
 import { useAppContext } from "@/components/providers/auth-provider";
 import SignInModal from "@/features/auth/components/signin-modal";
@@ -24,13 +24,10 @@ type Post = Posts[number];
 
 function PostCard({ post, dbUserId, isOwnPost }: { post: Post; dbUserId: string | null, isOwnPost: boolean }) {
     const { user } = useAppContext();
-    const [ newComment, setNewComment ] = useState("");
-    const [ isCommenting, setIsCommenting ] = useState(false);
     const [ isLiking, setIsLiking ] = useState(false);
     const [ isDeleting, setIsDeleting ] = useState(false);
     const [ hasLiked, setHasLiked ] = useState(false);
     const [ optimisticLikes, setOptimisticLikes ] = useState(post._count.reactions);
-    const [showComments, setShowComments] = useState(false);
 
     const locale = useLocale();
 
@@ -57,23 +54,6 @@ function PostCard({ post, dbUserId, isOwnPost }: { post: Post; dbUserId: string 
         } finally {
             setIsLiking(false);
         }
-    }
-
-    const handleAddComment = async () => {
-      if(!newComment.trim() || isCommenting) return;
-
-      try {
-        setIsCommenting(true);
-        const result = await createComment(post.id, newComment);
-        if (result?.success) {
-          toast.success("Comment posted successfully");
-          setNewComment("");
-        }
-      } catch {
-        toast.error("Failed to add comment");
-      } finally {
-        setIsCommenting(false);
-      }
     }
 
     const handleDeletePost = async () => {
@@ -125,12 +105,7 @@ function PostCard({ post, dbUserId, isOwnPost }: { post: Post; dbUserId: string 
             </div>
           </div>
 
-          {/* POST IMAGE */}
-          {post.media[0]?.media.url && (
-            <div className="rounded-lg overflow-hidden">
-              <img src={post.media[0]?.media.url} alt="Post content" className="w-full h-auto object-cover" />
-            </div>
-          )}
+          <PostImages images={post.media.map(({ media }) => media.url)} />
 
           {/* LIKE & COMMENT BUTTONS */}
           <div className="flex items-center pt-2 space-x-4">
@@ -157,87 +132,8 @@ function PostCard({ post, dbUserId, isOwnPost }: { post: Post; dbUserId: string 
               </SignInModal>
             )}
 
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-muted-foreground gap-2 hover:text-blue-500"
-              onClick={() => setShowComments((prev) => !prev)}
-            >
-              <MessageCircleIcon className={`size-5 ${showComments ? "fill-blue-500 text-blue-500" : ""}`} />
-              <span>{post.comments.length}</span>
-            </Button>
+            <PostDialog post={post} />
           </div>
-
-          {/* COMMENTS SECTION */}
-          {showComments && (
-            <div className="space-y-4 pt-4 border-t">
-              <div className="space-y-4 ml-3 ">
-                {/* DISPLAY COMMENTS */}
-                {post.comments.map((comment) => (
-                  <div key={comment.id} className="flex space-x-2">
-                    <Avatar className="size-8 flex-shrink-0">
-                      <AvatarImage src={comment.author.avatarUrl || "/images/avatar-default.jpg"} />
-                    </Avatar>
-                    <div>
-                      <div className="flex-1 min-w-0 dark:bg-[#303031] bg-[#f3f3f3] py-1 px-3 rounded-lg">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 \">
-                          <span className="font-bold text-sm">{[comment.author.firstName, comment.author.lastName].filter(Boolean).join(" ") || comment.author.username}</span>
-                        </div>
-                        <p className="text-sm font-thin break-words">{comment.content}</p>
-                      </div>
-                      <div>
-                        <span className="text-xs text-muted-foreground">
-                          {formatDistanceToNow(new Date(post.createdAt), { addSuffix: true, locale: locale === 'vi' ? vi : enUS })}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {user ? (
-                <div className="flex space-x-3 px-2">
-                  <Avatar className="size-8 flex-shrink-0">
-                    <AvatarImage src={user?.avatarUrl || "/images/avatar-default.jpg"} />
-                  </Avatar>
-                  <div className="flex-1">
-                    <Textarea
-                      placeholder="Write a comment..."
-                      value={newComment}
-                      onChange={(e) => setNewComment(e.target.value)}
-                      className="min-h-[80px] resize-none"
-                    />
-                    <div className="flex justify-end mt-2">
-                      <Button
-                        size="sm"
-                        onClick={handleAddComment}
-                        className="flex items-center gap-2"
-                        disabled={!newComment.trim() || isCommenting}
-                      >
-                        {isCommenting ? (
-                          "Posting..."
-                        ) : (
-                          <>
-                            <SendIcon className="size-4" />
-                            Comment
-                          </>
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex justify-center p-4 border rounded-lg bg-muted/50">
-                  <SignInModal>
-                    <Button variant="outline" className="gap-2">
-                      <LogInIcon className="size-4" />
-                      Sign in to comment
-                    </Button>
-                  </SignInModal>
-                </div>
-              )}
-            </div>
-          )}
         </div>
       </CardContent>
     </Card>

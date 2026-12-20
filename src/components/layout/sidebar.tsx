@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from "@/components/ui/button";
 import { Separator } from '@radix-ui/react-select';
 import { LinkIcon, MapPinIcon } from 'lucide-react';
-import Link from 'next/link';
+import { Link } from "@/i18n/routing";
 import { getUserFromToken } from "@/server/auth";
 import { Avatar, AvatarImage } from '@/components/ui/avatar';
 
@@ -80,13 +80,12 @@ const UnAuthenticatedSidebar = () => (
           <p className="text-center text-muted-foreground mb-4 text-sm">
             Login to access your profile and connect with others.
           </p>
-          <Link href={'/signin'}>
-          <Button className="w-full" variant="default">Sign In</Button>
-        </Link>
-        
-        <Link href={'/signup'}>
-          <Button className="w-full mt-2" variant="destructive">Sign Up</Button>
-        </Link>
+          <Button asChild className="w-full">
+            <Link href="/auth">Sign In</Link>
+          </Button>
+          <Button asChild className="mt-2 w-full" variant="destructive">
+            <Link href={{ pathname: "/auth", query: { tab: "signup" } }}>Sign Up</Link>
+          </Button>
         </CardContent>
       </Card>
     </div>

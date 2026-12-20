@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sociala - Đăng nhập</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{--blue:#0a7cff;--blue-d:#0867d6;--green:#10d876;--orange:#ff8a3d;--red:#ff3b30;--text:#2f3640;--muted:#a3a7b5;--soft:#f0f1f5;--line:#e6e8ef}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Montserrat',sans-serif;color:var(--text);font-size:13.5px;background:#fff}
+button,input{font-family:inherit}
+button{cursor:pointer;border:0}
+a{color:var(--blue);text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline}
+
+.page{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+
+/* ===== Hero ===== */
+.hero{position:relative;overflow:hidden;color:#fff;padding:40px 56px;display:flex;flex-direction:column;justify-content:space-between;
+  background:radial-gradient(circle at 15% 10%,#3d9bff 0,transparent 45%),radial-gradient(circle at 90% 90%,#6c5cff 0,transparent 50%),linear-gradient(135deg,#0a7cff,#2a5bd7)}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero::before{width:420px;height:420px;right:-140px;top:-120px}
+.hero::after{width:300px;height:300px;left:-100px;bottom:-90px}
+.logo{display:flex;align-items:center;gap:8px;font-size:28px;font-weight:800;position:relative;z-index:2}
+.logo i{color:var(--green);font-size:26px}
+.hero-body{position:relative;z-index:2;max-width:520px}
+.hero h2{font-size:clamp(26px,3.2vw,40px);line-height:1.2;font-weight:800;margin-bottom:14px}
+.hero p{opacity:.85;line-height:1.8;font-weight:500;max-width:440px}
+.float-wrap{position:relative;height:250px;margin-top:34px}
+.fcard{position:absolute;background:#fff;color:var(--text);border-radius:12px;padding:14px;box-shadow:0 18px 40px rgba(10,30,90,.25);animation:float 6s ease-in-out infinite}
+.fcard.a{left:0;top:0;width:290px}
+.fcard.b{left:210px;top:118px;width:250px;animation-delay:-2s}
+.fcard.c{left:330px;top:-6px;padding:10px 14px;display:flex;align-items:center;gap:10px;animation-delay:-4s}
+@keyframes float{50%{transform:translateY(-10px)}}
+.row{display:flex;align-items:center;gap:10px}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;flex:none}
+.fcard b{display:block;font-size:12.5px}.fcard small{color:var(--muted);font-size:11px;font-weight:500}
+.skel{height:8px;border-radius:4px;background:var(--soft);margin-top:9px}
+.skel.s{width:60%}
+.img-ph{height:64px;border-radius:8px;margin-top:10px;background:linear-gradient(135deg,#f5c58a,#c9965a)}
+.react{display:flex;gap:14px;margin-top:10px;font-size:11.5px;font-weight:600;color:#6b7280}
+.react i{color:var(--blue);margin-right:4px}.react i.h{color:#ff5a2c}
+.btn-mini{height:28px;padding:0 14px;border-radius:6px;font-size:11px;font-weight:700}
+.btn-mini.p{background:var(--blue);color:#fff}.btn-mini.g{background:var(--soft);color:#555}
+.chip-ic{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:rgba(16,216,118,.15);color:var(--green)}
+.hero-foot{position:relative;z-index:2;font-size:12px;opacity:.75;font-weight:500}
+
+/* ===== Form ===== */
+.panel{display:flex;align-items:center;justify-content:center;padding:32px 24px;background:#f8f9fd}
+.box{width:100%;max-width:430px;background:#fff;border-radius:14px;padding:36px 34px;box-shadow:0 10px 40px rgba(30,50,110,.08)}
+.m-logo{display:none;align-items:center;gap:6px;font-size:26px;font-weight:800;color:var(--blue);margin-bottom:22px;justify-content:center}
+.m-logo i{color:var(--green)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:10px;padding:4px;margin-bottom:26px}
+.tabs button{height:38px;border-radius:8px;background:transparent;font-weight:700;font-size:13px;color:#7b8190;transition:.2s}
+.tabs button.on{background:#fff;color:var(--blue);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+h1{font-size:23px;font-weight:800;margin-bottom:6px}
+.sub{color:var(--muted);font-weight:500;margin-bottom:24px;line-height:1.6}
+.field{margin-bottom:16px}
+.field label{display:block;font-weight:600;font-size:12px;margin-bottom:7px;color:#4b5563}
+.inp{position:relative}
+.inp>i.l{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;pointer-events:none}
+.inp input{width:100%;height:46px;border:1.5px solid var(--line);border-radius:10px;padding:0 44px 0 40px;font-size:13.5px;font-weight:500;color:var(--text);outline:0;background:#fff;transition:.2s}
+.inp input::placeholder{color:#b7bac6}
+.inp input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(10,124,255,.12)}
+.inp.err input{border-color:var(--red);box-shadow:0 0 0 4px rgba(255,59,48,.1)}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:8px;background:transparent;color:var(--muted)}
+.eye:hover{background:var(--soft);color:var(--text)}
+.msg{display:none;color:var(--red);font-size:11.5px;font-weight:600;margin-top:6px}
+.field.bad .msg{display:block}
+.opts{display:flex;justify-content:space-between;align-items:center;margin:2px 0 22px;font-size:12.5px}
+.chk{display:flex;align-items:center;gap:8px;font-weight:500;color:#555;cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--blue)}
+.submit{width:100%;height:48px;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;font-size:14px;transition:.2s;display:flex;align-items:center;justify-content:center;gap:10px}
+.submit:hover{background:var(--blue-d);transform:translateY(-1px);box-shadow:0 8px 20px rgba(10,124,255,.3)}
+.submit.load{pointer-events:none;opacity:.85}
+.submit .sp{display:none;width:16px;height:16px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.submit.load .sp{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:11.5px;font-weight:600;margin:22px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.social{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.social button{height:44px;border-radius:10px;background:#fff;border:1.5px solid var(--line);font-weight:600;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:10px;color:#444;transition:.2s}
+.social button:hover{background:#f7f8fb;border-color:#d5d8e2}
+.switch{text-align:center;margin-top:24px;color:#7b8190;font-weight:500}
+.terms{text-align:center;color:var(--muted);font-size:11px;margin-top:14px;line-height:1.6}
+.only-up{display:none}
+.up .only-up{display:block}
+.up .only-in{display:none}
+
+/* ===== Responsive ===== */
+@media (max-width:1100px){.hero{padding:32px}.float-wrap{transform:scale(.9);transform-origin:left top}}
+@media (max-width:900px){
+  .page{grid-template-columns:minmax(0,1fr)}
+  .hero{display:none}
+  .m-logo{display:flex}
+  .panel{background:linear-gradient(160deg,#eaf3ff,#f8f9fd 55%);align-items:flex-start;padding-top:40px}
+}
+@media (max-width:480px){.panel{padding:24px 14px}.box{padding:26px 20px}.social{grid-template-columns:1fr}.opts{flex-wrap:wrap;gap:10px}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HERO -->
+  <section class="hero">
+    <a class="logo" href="#" style="color:#fff"><i class="fa-solid fa-bolt"></i>Sociala.</a>
+    <div class="hero-body">
+      <h2>Kết nối bạn bè và thế giới xung quanh bạn.</h2>
+      <p>Chia sẻ khoảnh khắc, theo dõi những người bạn yêu thích và trò chuyện mọi lúc mọi nơi trên một nền tảng duy nhất.</p>
+      <div class="float-wrap">
+        <div class="fcard a">
+          <div class="row"><span class="av" style="background:#f5a53d">AD</span><div><b>Anthony Daugloi</b><small>2 giờ trước</small></div></div>
+          <div class="img-ph"></div>
+          <div class="react"><span><i class="fa-solid fa-thumbs-up"></i>2.8K</span><span><i class="fa-solid fa-heart h"></i>940</span><span><i class="fa-regular fa-comment" style="color:#6b7280"></i>22</span></div>
+        </div>
+        <div class="fcard b">
+          <div class="row"><span class="av" style="background:#8b5cf6">MZ</span><div><b>Mohannad Zitoun</b><small>12 bạn chung</small></div></div>
+          <div class="row" style="margin-top:12px;gap:8px"><button class="btn-mini p">Xác nhận</button><button class="btn-mini g">Xóa</button></div>
+        </div>
+        <div class="fcard c"><span class="chip-ic"><i class="fa-solid fa-user-plus"></i></span><div><b>+128</b><small>Bạn mới hôm nay</small></div></div>
+      </div>
+    </div>
+    <div class="hero-foot">© 2026 Sociala. Bảo lưu mọi quyền.</div>
+  </section>
+
+  <!-- FORM -->
+  <section class="panel">
+    <div class="box" id="box">
+      <div class="m-logo"><i class="fa-solid fa-bolt"></i>Sociala.</div>
+
+      <div class="tabs">
+        <button type="button" class="on" data-mode="in">Đăng nhập</button>
+        <button type="button" data-mode="up">Đăng ký</button>
+      </div>
+
+      <h1><span class="only-in">Chào mừng trở lại 👋</span><span class="only-up">Tạo tài khoản mới</span></h1>
+      <p class="sub"><span class="only-in">Đăng nhập để tiếp tục kết nối với bạn bè của bạn.</span><span class="only-up">Chỉ mất một phút để bắt đầu hành trình của bạn.</span></p>
+
+      <form id="form" novalidate>
+        <div class="field only-up" id="fName">
+          <label for="name">Họ và tên</label>
+          <div class="inp"><i class="l fa-regular fa-user"></i><input id="name" placeholder="Nguyễn Văn A" autocomplete="name"></div>
+          <div class="msg">Vui lòng nhập họ tên</div>
+        </div>
+        <div class="field" id="fEmail">
+          <label for="email">Email</label>
+          <div class="inp"><i class="l fa-regular fa-envelope"></i><input id="email" type="email" placeholder="ban@example.com" autocomplete="email"></div>
+          <div class="msg">Email không hợp lệ</div>
+        </div>
+        <div class="field" id="fPass">
+          <label for="pass">Mật khẩu</label>
+          <div class="inp"><i class="l fa-solid fa-lock"></i><input id="pass" type="password" placeholder="Tối thiểu 6 ký tự" autocomplete="current-password"><button type="button" class="eye" id="eye" aria-label="Hiện/ẩn mật khẩu"><i class="fa-regular fa-eye"></i></button></div>
+          <div class="msg">Mật khẩu phải có ít nhất 6 ký tự</div>
+        </div>
+
+        <div class="opts only-in">
+          <label class="chk"><input type="checkbox" checked>Ghi nhớ đăng nhập</label>
+          <a href="#">Quên mật khẩu?</a>
+        </div>
+        <label class="chk only-up" style="margin:2px 0 22px;font-size:12px"><input type="checkbox" id="agree">Tôi đồng ý với điều khoản sử dụng</label>
+
+        <button class="submit" id="submit" type="submit"><span class="sp"></span><span id="submitText">Đăng nhập</span></button>
+      </form>
+
+      <div class="or">hoặc tiếp tục với</div>
+      <div class="social">
+        <button type="button"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Google</button>
+        <button type="button"><i class="fa-brands fa-facebook" style="color:#1877f2;font-size:18px"></i>Facebook</button>
+      </div>
+
+      <p class="switch"><span class="only-in">Chưa có tài khoản? <a href="#" data-mode="up">Đăng ký ngay</a></span><span class="only-up">Đã có tài khoản? <a href="#" data-mode="in">Đăng nhập</a></span></p>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const box = $('#box'), form = $('#form'), pass = $('#pass');
+let mode = 'in';
+
+function setMode(m){
+  mode = m;
+  box.classList.toggle('up', m === 'up');
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  $('#submitText').textContent = m === 'in' ? 'Đăng nhập' : 'Tạo tài khoản';
+  pass.autocomplete = m === 'in' ? 'current-password' : 'new-password';
+  document.querySelectorAll('.field').forEach(f => f.classList.remove('bad'));
+  document.querySelectorAll('.inp').forEach(f => f.classList.remove('err'));
+}
+document.querySelectorAll('[data-mode]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); setMode(el.dataset.mode); }));
+setMode('in');
+
+$('#eye').addEventListener('click', () => {
+  const show = pass.type === 'password';
+  pass.type = show ? 'text' : 'password';
+  $('#eye i').className = show ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+});
+
+function check(id, ok){
+  const f = document.getElementById(id);
+  f.classList.toggle('bad', !ok);
+  f.querySelector('.inp').classList.toggle('err', !ok);
+  return ok;
+}
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const okName  = mode === 'in' || check('fName', $('#name').value.trim().length > 1);
+  const okEmail = check('fEmail', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#email').value.trim()));
+  const okPass  = check('fPass', pass.value.length >= 6);
+  if (mode === 'up' && !$('#agree').checked) { $('#agree').focus(); return; }
+  if (!(okName && okEmail && okPass)) return;
+
+  // Demo: giả lập gọi API rồi chuyển sang trang chủ
+  const btn = $('#submit'); btn.classList.add('load');
+  setTimeout(() => { location.href = 'sociala.html'; }, 900);
+});
+['name','email','pass'].forEach(id => document.getElementById(id).addEventListener('input', e => {
+  const f = e.target.closest('.field'); f.classList.remove('bad'); f.querySelector('.inp').classList.remove('err');
+}));
+</script>
+</body>
+</html>

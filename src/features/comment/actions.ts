@@ -8,8 +8,10 @@ export async function createComment(postId: string, content: string) {
     try {
       const userId = await getDbUserId();
   
-      if (!userId) return;
-      if (!content) throw new Error("Content is required");
+      if (!userId || typeof postId !== "string" || !postId ||
+        typeof content !== "string" || !content.trim()) {
+        return { success: false, error: "Failed to create comment" };
+      }
   
       const post = await prisma.post.findFirst({
         where: { id: postId, ...visiblePosts(userId) },
@@ -23,7 +25,7 @@ export async function createComment(postId: string, content: string) {
         // Create comment first
         const newComment = await tx.comment.create({
           data: {
-            content,
+            content: content.trim(),
             authorId: userId,
             postId,
           },
@@ -46,7 +48,7 @@ export async function createComment(postId: string, content: string) {
         return [newComment];
       });
   
-      revalidatePath(`/`);
+      revalidatePath("/[locale]", "layout");
       return { success: true, comment };
     } catch (error) {
       console.error("Failed to create comment:", error);

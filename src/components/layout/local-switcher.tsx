@@ -14,9 +14,10 @@ import { useParams } from "next/navigation";
 type Props = {
   defaultValue: string;
   label: string;
+  query?: Record<string, string>;
 };
 
-export default function LocaleSwitcherSelect({ defaultValue, label }: Props) {
+export default function LocaleSwitcherSelect({ defaultValue, label, query }: Props) {
   const router = useRouter();
 
   const pathname = usePathname();
@@ -27,7 +28,7 @@ export default function LocaleSwitcherSelect({ defaultValue, label }: Props) {
       // @ts-expect-error -- TypeScript will validate that only known `params`
       // are used in combination with a given `pathname`. Since the two will
       // always match for the current route, we can skip runtime checks.
-      { pathname, params },
+      { pathname, params, query },
       { locale: nextLocale as string }
     );
   }
