@@ -92,7 +92,7 @@ function Notifications() {
                         {notification.type === "NEW_FOLLOWER"
                           ? t('Start following you')
                           : notification.type === "POST_REACTION"
-                          ? t('Like your post')
+                          ? t('Reacted to your post')
                           : t('Commented on your post')}
                       </span>
                     </div>

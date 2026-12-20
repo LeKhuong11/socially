@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import type { ReactionType } from "@prisma/client";
 import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAppContext } from "@/components/providers/auth-provider";
 import { deletePost } from "@/features/post/actions";
-import { toogleLike } from "@/features/reaction/actions";
+import { setPostReaction } from "@/features/reaction/actions";
 import { CommentSection } from "@/features/comment/components/comment-section";
 import type { PostComment, PostView } from "../post.types";
 import { PostImages } from "./post-images";
@@ -22,30 +23,37 @@ export default function PostCard({ post, dbUserId, isOwnPost }: {
 }) {
   const { user } = useAppContext();
   const t = useTranslations("Post");
-  const [isLiking, setIsLiking] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [optimisticLiked, setOptimisticLiked] = useState<boolean | null>(null);
-  const serverLiked = post.reactions.some((reaction) => reaction.userId === dbUserId);
-  const liked = optimisticLiked ?? serverLiked;
-  const count = post._count.reactions + Number(liked) - Number(serverLiked);
+  const [pending, setPending] = useState(false);
+  const [reactionUpdate, setReactionUpdate] = useState<{
+    userId: string | null;
+    previous: ReactionType | null;
+    selected: ReactionType | null;
+  } | null>(null);
+  const serverReaction = post.reactions.find(({ userId }) => userId === dbUserId)?.type ?? null;
+  const hasLocalReaction = reactionUpdate &&
+    reactionUpdate.userId === dbUserId && reactionUpdate.previous === serverReaction;
+  if (reactionUpdate && !hasLocalReaction) setReactionUpdate(null);
+  const reaction = hasLocalReaction ? reactionUpdate.selected : serverReaction;
+  const count = post._count.reactions + Number(Boolean(reaction)) - Number(Boolean(serverReaction));
   const comments = post.comments.filter(({ parentId }) => !parentId).map((comment): PostComment => ({
     ...comment,
     replies: post.comments.filter(({ parentId }) => parentId === comment.id),
   }));
 
-  async function handleLike() {
-    if (isLiking) return;
+  async function handleReaction(type: ReactionType | null) {
+    if (pending) return;
 
-    setIsLiking(true);
-    setOptimisticLiked(!liked);
+    setReactionUpdate({ userId: dbUserId, previous: serverReaction, selected: type });
+    setPending(true);
     try {
-      const result = await toogleLike(post.id);
-      if (result?.success === false) throw new Error(result.error);
+      const result = await setPostReaction(post.id, type);
+      if (!result.success) throw new Error();
     } catch {
-      toast.error(t("likeError"));
+      setReactionUpdate(null);
+      toast.error(t("reactionError"));
     } finally {
-      setOptimisticLiked(null);
-      setIsLiking(false);
+      setPending(false);
     }
   }
 
@@ -63,7 +71,7 @@ export default function PostCard({ post, dbUserId, isOwnPost }: {
     }
   }
 
-  const actions = { postId: post.id, liked, count, canLike: Boolean(user), canShare: post.allowShare, pending: isLiking, onLike: handleLike };
+  const actions = { postId: post.id, reaction, count, canReact: Boolean(user), canShare: post.allowShare, pending, onReact: handleReaction };
 
   return (
     <article id={`post-${post.id}`} className="mb-4 scroll-mt-24">

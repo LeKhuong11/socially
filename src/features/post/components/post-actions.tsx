@@ -1,25 +1,24 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Heart, Share2 } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import type { ReactionType } from "@prisma/client";
+import { Share2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import SignInModal from "@/features/auth/components/signin-modal";
+import { ReactionButton } from "@/features/reaction/components/reaction-button";
 import toast from "react-hot-toast";
 
-export function PostActions({ postId, count, liked, canLike, canShare, pending, onLike, children }: {
+export function PostActions({ postId, count, reaction, canReact, canShare, pending, onReact, children }: {
   postId: string;
   count: number;
-  liked: boolean;
-  canLike: boolean;
+  reaction: ReactionType | null;
+  canReact: boolean;
   canShare: boolean;
   pending: boolean;
-  onLike: () => void;
+  onReact: (type: ReactionType | null) => void;
   children: ReactNode;
 }) {
   const t = useTranslations("Post");
-  const format = useFormatter();
-  const icon = <Heart className={liked ? "size-5 fill-current text-rose-500" : "size-5"} />;
 
   async function copyLink() {
     const url = new URL(location.href);
@@ -33,18 +32,7 @@ export function PostActions({ postId, count, liked, canLike, canShare, pending, 
   }
   return (
     <div className="flex items-center gap-2 border-t pt-2">
-      {canLike ? (
-        <Button type="button" variant="ghost" size="sm" aria-label={t(liked ? "unlike" : "like")} aria-pressed={liked}
-          onClick={onLike} disabled={pending} className="text-muted-foreground">
-          {icon}{format.number(count)}
-        </Button>
-      ) : (
-        <SignInModal>
-          <Button type="button" variant="ghost" size="sm" aria-label={t("like")} className="text-muted-foreground">
-            {icon}{format.number(count)}
-          </Button>
-        </SignInModal>
-      )}
+      <ReactionButton reaction={reaction} count={count} canReact={canReact} pending={pending} onReact={onReact} />
       {children}
       {canShare && (
         <Button type="button" variant="ghost" size="sm" aria-label={t("copyLink")} onClick={copyLink}

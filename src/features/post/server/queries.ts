@@ -46,7 +46,7 @@ export async function findVisiblePosts(where: Prisma.PostWhereInput = {}) {
       },
       reactions: {
         where: viewerId ? { userId: viewerId } : { userId: { in: [] } },
-        select: { userId: true },
+        select: { userId: true, type: true },
       },
       _count: { select: { reactions: true, comments: { where: visibleComments } } },
     },

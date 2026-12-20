@@ -1,5 +1,7 @@
 {
-  "Common": { "close": "Đóng" },
+  "Common": {
+    "close": "Đóng"
+  },
   "Post": {
     "title": "Bài viết của {name}",
     "comments": "{count} bình luận",
@@ -16,9 +18,7 @@
     "zoomIn": "Phóng to",
     "zoomOut": "Thu nhỏ",
     "resetZoom": "Về kích thước ban đầu",
-    "like": "Thích bài viết",
-    "unlike": "Bỏ thích bài viết",
-    "likeError": "Không cập nhật được lượt thích.",
+    "reactionError": "Không cập nhật được cảm xúc.",
     "deleted": "Đã xóa bài viết.",
     "deleteError": "Không xóa được bài viết.",
     "discussion": "Bình luận",
@@ -33,6 +33,17 @@
     "copyLink": "Sao chép liên kết",
     "linkCopied": "Đã sao chép liên kết bài viết.",
     "copyError": "Không sao chép được liên kết bài viết."
+  },
+  "Reaction": {
+    "choose": "Chọn cảm xúc",
+    "remove": "Gỡ cảm xúc: {reaction}",
+    "LIKE": "Thích",
+    "LOVE": "Yêu thích",
+    "CARE": "Thương thương",
+    "HAHA": "Haha",
+    "WOW": "Wow",
+    "SAD": "Buồn",
+    "ANGRY": "Phẫn nộ"
   },
   "Auth": {
     "Login": "Đăng nhập",
@@ -104,7 +115,7 @@
     "No notifications yet": "Không có thông báo nào",
     "Unread": "chưa đọc",
     "Read": "đã đọc",
-    "Like your post": "thích bài viết của bạn",
+    "Reacted to your post": "đã bày tỏ cảm xúc về bài viết của bạn",
     "Start following you": "bắt đầu theo dõi bạn",
     "Commented on your post": "bình luận về bài viết của bạn"
   },

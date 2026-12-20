@@ -16,9 +16,7 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "resetZoom": "Reset zoom",
-    "like": "Like post",
-    "unlike": "Unlike post",
-    "likeError": "Could not update the reaction.",
+    "reactionError": "Could not update the reaction.",
     "deleted": "Post deleted.",
     "deleteError": "Could not delete the post.",
     "discussion": "Comments",
@@ -33,6 +31,17 @@
     "copyLink": "Copy link",
     "linkCopied": "Post link copied.",
     "copyError": "Could not copy the post link."
+  },
+  "Reaction": {
+    "choose": "Choose a reaction",
+    "remove": "Remove reaction: {reaction}",
+    "LIKE": "Like",
+    "LOVE": "Love",
+    "CARE": "Care",
+    "HAHA": "Haha",
+    "WOW": "Wow",
+    "SAD": "Sad",
+    "ANGRY": "Angry"
   },
   "Auth": {
     "Login": "Sign in",
@@ -104,7 +113,7 @@
     "No notifications yet": "No notifications yet",
     "Unread": "unread",
     "Read": "read",
-    "Like your post": "likes your post",
+    "Reacted to your post": "reacted to your post",
     "Start following you": "started following you",
     "Commented on your post": "commented on your post"
   },
