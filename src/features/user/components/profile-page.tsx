@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { FriendsList } from "@/features/friends/components/friends-list";
-import type { getVisibleFriends } from "@/features/friends/server/queries";
+import { FriendshipControls } from "@/features/friends/components/friendship-controls";
+import type { getFriendStatus, getVisibleFriends } from "@/features/friends/server/queries";
 import { useTranslations } from "next-intl";
 import { EditIcon } from "lucide-react";
 import toast from "react-hot-toast";
@@ -30,12 +31,14 @@ export default function ProfilePage({
   likedPosts,
   isFollowing: initialFollowing,
   friends,
+  friendStatus,
 }: {
   userProfile: UserProfile;
   posts: PostView[];
   likedPosts: PostView[];
   isFollowing: boolean;
   friends: Awaited<ReturnType<typeof getVisibleFriends>>;
+  friendStatus: Awaited<ReturnType<typeof getFriendStatus>>;
 }) {
   const t = useTranslations("Profile");
   const { user } = useAppContext();
@@ -119,14 +122,12 @@ export default function ProfilePage({
               {t("Edit Profile")}
             </Button>
           ) : user ? (
-            <Button
-              type="button"
-              variant={isFollowing ? "outline" : "default"}
-              disabled={isFollowingPending}
-              onClick={follow}
-            >
-              {t(isFollowing ? "Unfollow" : "Follow")}
-            </Button>
+            <div className="flex flex-wrap justify-center gap-2 sm:justify-end">
+              {friendStatus && <FriendshipControls otherId={userProfile.id} status={friendStatus} />}
+              <Button type="button" variant="outline" disabled={isFollowingPending} onClick={follow}>
+                {t(isFollowing ? "Unfollow" : "Follow")}
+              </Button>
+            </div>
           ) : (
             <Button asChild>
               <Link href="/auth">{t("Sign in to follow")}</Link>

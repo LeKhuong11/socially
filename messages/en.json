@@ -1,4 +1,21 @@
 {
+  "Friendship": {
+    "requests": "Friend requests",
+    "incoming": "Received requests",
+    "outgoing": "Sent requests",
+    "all": "See all",
+    "mutual": "{count, plural, one {# mutual friend} other {# mutual friends}}",
+    "empty": "No pending requests.",
+    "accept": "Confirm",
+    "reject": "Delete",
+    "send": "Add friend",
+    "cancel": "Cancel request",
+    "friends": "Friends",
+    "remove": "Unfriend",
+    "error": "Could not update this friend request.",
+    "requestNotice": "sent you a friend request",
+    "acceptNotice": "accepted your friend request"
+  },
   "Common": { "close": "Close" },
   "Post": {
     "commentNow": "Just now",
@@ -143,7 +160,9 @@
     "Feed": "News feed",
     "Navigation": "Main navigation",
     "Notifications": "Notifications",
-    "Profile": "Profile"
+    "Profile": "Profile",
+    "Account menu": "Account menu",
+    "Log out": "Log out"
   },
   "Home": {
     "savedPosts": "Saved posts",

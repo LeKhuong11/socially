@@ -1,4 +1,21 @@
 {
+  "Friendship": {
+    "requests": "Lời mời kết bạn",
+    "incoming": "Lời mời đã nhận",
+    "outgoing": "Lời mời đã gửi",
+    "all": "Xem tất cả",
+    "mutual": "{count} bạn chung",
+    "empty": "Chưa có lời mời đang chờ.",
+    "accept": "Xác nhận",
+    "reject": "Xóa",
+    "send": "Thêm bạn bè",
+    "cancel": "Hủy lời mời",
+    "friends": "Bạn bè",
+    "remove": "Hủy kết bạn",
+    "error": "Không thể cập nhật lời mời kết bạn.",
+    "requestNotice": "đã gửi lời mời kết bạn",
+    "acceptNotice": "đã chấp nhận lời mời kết bạn"
+  },
   "Common": {
     "close": "Đóng"
   },
@@ -145,7 +162,9 @@
     "Feed": "Bảng tin",
     "Navigation": "Điều hướng chính",
     "Notifications": "Thông báo",
-    "Profile": "Hồ sơ"
+    "Profile": "Hồ sơ",
+    "Account menu": "Menu tài khoản",
+    "Log out": "Đăng xuất"
   },
   "Home": {
     "savedPosts": "Bài viết đã lưu",

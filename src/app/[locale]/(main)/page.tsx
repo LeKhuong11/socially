@@ -5,6 +5,7 @@ import CreatePost from "@/features/post/components/create-post";
 import PostCard from "@/features/post/components/post-card";
 import WhoToFollow from "@/features/follow/components/who-to-follow";
 import { RightSidebar } from "@/components/layout/right-sidebar";
+import { FriendRequests } from "@/features/friends/components/friend-requests";
 
 export default async function Home({ searchParams }: {
   searchParams: Promise<{ q?: string | string[]; saved?: string }>;
@@ -28,7 +29,12 @@ export default async function Home({ searchParams }: {
           <PostCard key={post.id} post={post} dbUserId={dbUserId} isOwnPost={post.authorId === dbUserId} />
         ))}
       </section>
-      {dbUserId && <RightSidebar><WhoToFollow /></RightSidebar>}
+      {dbUserId && (
+        <RightSidebar>
+          <FriendRequests preview />
+          <WhoToFollow />
+        </RightSidebar>
+      )}
     </div>
   );
 }

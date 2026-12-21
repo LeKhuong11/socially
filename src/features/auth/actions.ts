@@ -2,6 +2,10 @@
 
 import { getUserById } from "@/features/user/server/queries";
 import { createCookie } from "@/server/auth";
+import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
+import { getLocale } from "next-intl/server";
+import { redirect } from "@/i18n/routing";
 
 import { prisma } from "@/server/db";
 import bcrypt from 'bcryptjs'
@@ -9,6 +13,16 @@ import { signInSchema } from "@/features/auth/signin.schema";
 import { signUpSchema } from "@/features/auth/signup.schema";
 
 
+
+export async function signOut() {
+  const [cookieStore, locale] = await Promise.all([cookies(), getLocale()]);
+
+  cookieStore.delete("access_token");
+  cookieStore.delete("refresh_token");
+
+  revalidatePath("/[locale]", "layout");
+  redirect({ href: "/", locale });
+}
 
 export async function signIn(formData: FormData) {
   try {

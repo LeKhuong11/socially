@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/routing";
 
 type Notifications = Awaited<ReturnType<typeof getNotifications>>;
 type Notification = Notifications[number];
@@ -23,6 +24,8 @@ const getNotificationType = (type: string) => {
       case "POST_COMMENT":
         return <MessageCircleIcon className="size-4 text-blue-500" />;
       case "NEW_FOLLOWER":
+      case "FRIEND_REQUEST":
+      case "FRIEND_ACCEPT":
         return <UserPlusIcon className="size-4 text-green-500" />;
       default:
         return null;
@@ -33,6 +36,7 @@ function Notifications() {
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const t = useTranslations('Notifications');
+    const friendship = useTranslations("Friendship");
 
     useEffect(() => {
         const fetchNotifications = async () => {
@@ -86,10 +90,14 @@ function Notifications() {
                     <div className="flex items-center gap-2">
                       {getNotificationType(notification.type)}
                       <span>
-                        <span className="font-medium">
-                          {[notification.actor?.firstName, notification.actor?.lastName].filter(Boolean).join(" ") || notification.actor?.username}
-                        </span>{" "}
-                        {notification.type === "NEW_FOLLOWER"
+                        {notification.actor && (
+                          <Link href={`/profile/${notification.actor.username}`} className="font-medium hover:underline">
+                            {[notification.actor.firstName, notification.actor.lastName].filter(Boolean).join(" ") || notification.actor.username}
+                          </Link>
+                        )}{" "}
+                        {notification.type === "FRIEND_REQUEST" ? friendship("requestNotice")
+                          : notification.type === "FRIEND_ACCEPT" ? friendship("acceptNotice")
+                          : notification.type === "NEW_FOLLOWER"
                           ? t('Start following you')
                           : notification.type === "POST_REACTION"
                           ? t('Reacted to your post')
