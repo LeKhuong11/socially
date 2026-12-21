@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAppContext } from "@/components/providers/auth-provider";
-import { deletePost } from "@/features/post/actions";
 import { setPostReaction } from "@/features/reaction/actions";
 import { CommentSection } from "@/features/comment/components/comment-section";
 import type { PostComment, PostView } from "../post.types";
@@ -14,7 +13,8 @@ import { PostImages } from "./post-images";
 import { PostDialog } from "./post-dialog";
 import { PostActions } from "./post-actions";
 import { PostHeader } from "./post-header";
-import { DeleteAlertDialog } from "./delete-alert-dialog";
+import { PostContent } from "./post-content";
+import { PostMenu } from "./post-menu";
 
 export default function PostCard({ post, dbUserId, isOwnPost }: {
   post: PostView;
@@ -23,7 +23,6 @@ export default function PostCard({ post, dbUserId, isOwnPost }: {
 }) {
   const { user } = useAppContext();
   const t = useTranslations("Post");
-  const [isDeleting, setIsDeleting] = useState(false);
   const [pending, setPending] = useState(false);
   const [reactionUpdate, setReactionUpdate] = useState<{
     userId: string | null;
@@ -35,7 +34,8 @@ export default function PostCard({ post, dbUserId, isOwnPost }: {
     reactionUpdate.userId === dbUserId && reactionUpdate.previous === serverReaction;
   if (reactionUpdate && !hasLocalReaction) setReactionUpdate(null);
   const reaction = hasLocalReaction ? reactionUpdate.selected : serverReaction;
-  const count = post._count.reactions + Number(Boolean(reaction)) - Number(Boolean(serverReaction));
+  const totalReactions = post._count.reactions;
+  const count = totalReactions === null ? null : totalReactions + Number(Boolean(reaction)) - Number(Boolean(serverReaction));
   const comments = post.comments.filter(({ parentId }) => !parentId).map((comment): PostComment => ({
     ...comment,
     replies: post.comments.filter(({ parentId }) => parentId === comment.id),
@@ -57,38 +57,34 @@ export default function PostCard({ post, dbUserId, isOwnPost }: {
     }
   }
 
-  async function handleDeletePost() {
-    if (isDeleting) return;
-    setIsDeleting(true);
-    try {
-      const result = await deletePost(post.id);
-      if (!result.success) throw new Error(result.error);
-      toast.success(t("deleted"));
-    } catch {
-      toast.error(t("deleteError"));
-    } finally {
-      setIsDeleting(false);
-    }
-  }
-
   const actions = { postId: post.id, reaction, count, canReact: Boolean(user), canShare: post.allowShare, pending, onReact: handleReaction };
+  const summaryActions = (
+    <PostActions {...actions}>
+      <span className="text-xs text-muted-foreground">{t("comments", { count: post._count.comments })}</span>
+    </PostActions>
+  );
+  const photoDiscussion = (
+    <CommentSection postId={post.id} postAuthorId={post.authorId} comments={comments} canComment={post.canComment}>
+      <div className="space-y-3 border-b pb-2">
+        <PostHeader author={post.author} createdAt={post.createdAt} />
+        <PostContent content={post.content} feeling={post.feeling} locationName={post.locationName} />
+        {summaryActions}
+      </div>
+    </CommentSection>
+  );
 
   return (
     <article id={`post-${post.id}`} className="mb-4 scroll-mt-24">
       <Card className="overflow-hidden rounded-xl shadow-sm">
         <CardContent className="space-y-4 p-4 sm:p-5">
           <PostHeader author={post.author} createdAt={post.createdAt}>
-            {isOwnPost && <DeleteAlertDialog isDeleting={isDeleting} onDelete={handleDeletePost} />}
+            <PostMenu post={post} signedIn={Boolean(user)} isOwnPost={isOwnPost} />
           </PostHeader>
-          {post.content && <p className="whitespace-pre-wrap break-words leading-relaxed">{post.content}</p>}
+          <PostContent content={post.content} feeling={post.feeling} locationName={post.locationName} />
           <PostImages images={post.media.map(({ media }) => media.url)}
-            panel={<CommentSection postId={post.id} comments={comments} canComment={post.canComment} />} />
+            panel={photoDiscussion} />
           <PostActions {...actions}>
-            <PostDialog post={post} comments={comments} actions={
-              <PostActions {...actions}>
-                <span className="text-xs text-muted-foreground">{t("comments", { count: post._count.comments })}</span>
-              </PostActions>
-            } />
+            <PostDialog post={post} comments={comments} actions={summaryActions} photoPanel={photoDiscussion} />
           </PostActions>
         </CardContent>
       </Card>

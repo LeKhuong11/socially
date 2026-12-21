@@ -9,18 +9,20 @@ import { CommentSection } from "@/features/comment/components/comment-section";
 import type { PostComment, PostView } from "../post.types";
 import { PostImages } from "./post-images";
 import { PostHeader } from "./post-header";
+import { PostContent } from "./post-content";
 
-export function PostDialog({ post, comments, actions }: {
+export function PostDialog({ post, comments, actions, photoPanel }: {
   post: PostView;
   comments: PostComment[];
   actions: ReactNode;
+  photoPanel: ReactNode;
 }) {
   const t = useTranslations("Post");
   const author = [post.author.firstName, post.author.lastName].filter(Boolean).join(" ") || post.author.username;
   const count = post._count.comments;
 
   const images = post.media.map(({ media }) => media.url);
-  const discussion = { postId: post.id, comments, canComment: post.canComment };
+  const discussion = { postId: post.id, postAuthorId: post.authorId, comments, canComment: post.canComment };
 
   return (
     <Dialog>
@@ -39,8 +41,8 @@ export function PostDialog({ post, comments, actions }: {
         <CommentSection {...discussion}>
           <div className="space-y-3 border-b pb-2">
             <PostHeader author={post.author} createdAt={post.createdAt} />
-            {post.content && <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{post.content}</p>}
-            <PostImages images={images} panel={<CommentSection {...discussion} />} />
+            <PostContent content={post.content} feeling={post.feeling} locationName={post.locationName} />
+            <PostImages images={images} panel={photoPanel} />
             {actions}
           </div>
         </CommentSection>

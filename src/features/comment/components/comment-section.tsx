@@ -12,9 +12,14 @@ import type { PostComment } from "@/features/post/post.types";
 import { CommentInput } from "./comment-input";
 import { CommentItem } from "./comment-item";
 
-const PAGE_SIZE = 3;
-export function CommentSection({ postId, comments, canComment, children }: {
+const PAGE_SIZE = 10;
+
+function countComments(comments: PostComment[]) {
+  return comments.reduce((total, comment) => total + 1 + (comment.replies?.length ?? 0), 0);
+}
+export function CommentSection({ postId, postAuthorId, comments, canComment, children }: {
   postId: string;
+  postAuthorId: string;
   comments: PostComment[];
   canComment: boolean;
   children?: ReactNode;
@@ -23,6 +28,7 @@ export function CommentSection({ postId, comments, canComment, children }: {
   const { user } = useAppContext();
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [replyTo, setReplyTo] = useState<PostComment | null>(null);
+  const shown = comments.slice(0, limit);
 
   async function submit(content: string) {
     const result = await createComment(postId, content, replyTo?.id);
@@ -39,11 +45,19 @@ export function CommentSection({ postId, comments, canComment, children }: {
         {children}
         {comments.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
         <ul className="space-y-3">
-          {comments.slice(0, limit).map((comment) =>
-            <CommentItem key={comment.id} comment={comment} onReply={user && canComment ? setReplyTo : undefined} />)}
+          {shown.map((comment) =>
+            <CommentItem key={comment.id} comment={comment} postAuthorId={postAuthorId}
+              onReply={user && canComment ? setReplyTo : undefined} />)}
         </ul>
         {limit < comments.length && (
-          <Button type="button" variant="ghost" size="sm" onClick={() => setLimit(limit + PAGE_SIZE)}>{t("moreComments")}</Button>
+          <div className="flex items-center justify-between gap-2">
+            <Button type="button" variant="ghost" size="sm" className="px-0" onClick={() => setLimit(limit + PAGE_SIZE)}>
+              {t("moreComments")}
+            </Button>
+            <span className="text-xs tabular-nums text-muted-foreground" aria-live="polite">
+              {t("commentProgress", { shown: countComments(shown), total: countComments(comments) })}
+            </span>
+          </div>
         )}
       </div>
       <div className={cn("mt-3 shrink-0 border-t pt-3", children ? "mt-0 bg-card px-4 py-3" : undefined)}>

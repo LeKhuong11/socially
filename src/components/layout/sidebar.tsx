@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Bell, House, UserRound } from "lucide-react";
+import { Bell, Bookmark, House, UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,9 @@ export default async function Sidebar() {
           </Button>
           {user ? (
             <>
+              <Button asChild variant="ghost" className="h-11 w-full justify-start">
+                <Link href={{ pathname: "/", query: { saved: "1" } }}><Bookmark className="text-blue-600 dark:text-blue-300" />{t("Saved")}</Link>
+              </Button>
               <Button asChild variant="ghost" className="h-11 w-full justify-start">
                 <Link href="/notifications"><Bell className="text-blue-600 dark:text-blue-300" />{t("Notifications")}</Link>
               </Button>

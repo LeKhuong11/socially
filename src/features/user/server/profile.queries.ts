@@ -23,7 +23,7 @@ export function getProfileByUsername(username: string) {
 }
 
 export function getPostsByUserId(userId: string) {
-  return findVisiblePosts({ authorId: userId });
+  return findVisiblePosts({ authorId: userId }, true);
 }
 
 export function getUserLikedPosts(userId: string) {

@@ -10,7 +10,7 @@ import toast from "react-hot-toast";
 
 export function PostActions({ postId, count, reaction, canReact, canShare, pending, onReact, children }: {
   postId: string;
-  count: number;
+  count: number | null;
   reaction: ReactionType | null;
   canReact: boolean;
   canShare: boolean;

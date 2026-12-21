@@ -38,7 +38,7 @@ function ReactionIcon({ type, size }: { type: ReactionType; size: "small" | "pic
 
 export function ReactionButton({ reaction, count, canReact, pending, onReact }: {
   reaction: ReactionType | null;
-  count: number;
+  count: number | null;
   canReact: boolean;
   pending: boolean;
   onReact: (type: ReactionType | null) => void;
@@ -70,7 +70,7 @@ export function ReactionButton({ reaction, count, canReact, pending, onReact }: 
     return (
       <SignInModal>
         <Button type="button" variant="ghost" size="sm" aria-label={label} className="text-muted-foreground">
-          {icon}{format.number(count)}
+          {icon}{count !== null && format.number(count)}
         </Button>
       </SignInModal>
     );
@@ -104,7 +104,7 @@ export function ReactionButton({ reaction, count, canReact, pending, onReact }: 
             setOpen(false);
             onReact(reaction ? null : "LIKE");
           }}>
-          {icon}{format.number(count)}
+          {icon}{count !== null && format.number(count)}
         </Button>
         <DropdownMenuTrigger asChild>
           <Button type="button" variant="ghost" size="sm" disabled={pending} aria-label={t("choose")}

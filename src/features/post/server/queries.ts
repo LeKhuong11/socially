@@ -16,18 +16,25 @@ const visibleComments = {
 
 const person = { id: true, firstName: true, lastName: true, avatarUrl: true, username: true } as const;
 
-export async function findVisiblePosts(where: Prisma.PostWhereInput = {}) {
+export async function findVisiblePosts(where: Prisma.PostWhereInput = {}, pinnedFirst = false) {
   const viewerId = await getDbUserId();
   const posts = await prisma.post.findMany({
     where: { AND: [visiblePosts(viewerId), where] },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    orderBy: [...(pinnedFirst ? [{ isPinned: "desc" as const }] : []), { createdAt: "desc" }, { id: "desc" }],
     select: {
       id: true,
       authorId: true,
       createdAt: true,
       content: true,
+      feeling: true,
+      locationName: true,
+      visibility: true,
+      isPinned: true,
       allowShare: true,
+      hideReactionCount: true,
       commentPermission: true,
+      audiences: { select: { userId: true } },
+      savedBy: { where: viewerId ? { userId: viewerId } : { userId: { in: [] } }, select: { userId: true } },
       author: {
         select: {
           ...person,
@@ -52,15 +59,26 @@ export async function findVisiblePosts(where: Prisma.PostWhereInput = {}) {
     },
   });
 
-  return posts.map(({ author: { friendships, ...author }, commentPermission, ...post }) => ({
+  return posts.map(({ author: { friendships, ...author }, audiences, savedBy, ...post }) => ({
     ...post,
     author,
-    canComment: commentPermission === "EVERYONE" || (
-      commentPermission === "FRIENDS" && (post.authorId === viewerId || friendships.length > 0)
+    audienceIds: post.authorId === viewerId ? audiences.map(({ userId }) => userId) : [],
+    isSaved: savedBy.length > 0,
+    _count: {
+      ...post._count,
+      reactions: post.hideReactionCount && post.authorId !== viewerId ? null : post._count.reactions,
+    },
+    canComment: post.commentPermission === "EVERYONE" || (
+      post.commentPermission === "FRIENDS" && (post.authorId === viewerId || friendships.length > 0)
     ),
   }));
 }
 
-export function getPosts(query?: string) {
-  return findVisiblePosts(query ? { content: { contains: query, mode: "insensitive" } } : {});
+export async function getPosts(query?: string, saved = false) {
+  const viewerId = await getDbUserId();
+  if (saved && !viewerId) return [];
+  return findVisiblePosts({
+    ...(query && { content: { contains: query, mode: "insensitive" } }),
+    ...(viewerId && (saved ? { savedBy: { some: { userId: viewerId } } } : { hiddenBy: { none: { userId: viewerId } } })),
+  });
 }

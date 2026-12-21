@@ -7,7 +7,6 @@ export type PostComment = StoredComment & {
   replies?: PostComment[];
 };
 
-export type PostView = Pick<StoredPost, "id" | "content" | "createdAt" | "author" | "reactions" | "_count" | "canComment" | "allowShare"> & {
-  media: { media: { url: string } }[];
+export type PostView = Omit<StoredPost, "comments"> & {
   comments: PostComment[];
 };
