@@ -11,7 +11,7 @@ const geistMono = localFont({
 
 async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const user = await getUserFromToken();
-  return <AppProvider initialUser={user}>
+  return <AppProvider initialUser={user} realtimeEnabled={process.env.REALTIME_ENABLED === "true"}>
     <html lang="en" className={geistMono.variable} suppressHydrationWarning>
     <head>
           <link rel="icon" href="/images/logo.jpg" />

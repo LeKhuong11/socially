@@ -35,7 +35,7 @@ prepare_images() {
         previous=$(cat docker/.build-fingerprint)
     fi
     local -a missing=()
-    for service in schema app; do
+    for service in schema app realtime; do
         image=$(socially_compose config --images "$service") || return
         if ! docker image inspect "$image" >/dev/null 2>&1; then
             missing+=("$service")
@@ -43,7 +43,7 @@ prepare_images() {
     done
     if [[ "$fingerprint" != "$previous" ]]; then
         echo "Source or build configuration changed. Building images."
-        socially_compose build schema app || return
+        socially_compose build schema app realtime || return
         printf '%s\n' "$fingerprint" > docker/.build-fingerprint
     elif (( ${#missing[@]} )); then
         echo "Building missing images: ${missing[*]}"

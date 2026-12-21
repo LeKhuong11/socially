@@ -30,6 +30,18 @@ services:
       db:
         condition: service_healthy
 
+  realtime:
+    image: socially-realtime:local
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: realtime
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      ACCESS_TOKEN_DURATION: ${ACCESS_TOKEN_DURATION:-3600}
+      REALTIME_ORIGINS: ${REALTIME_ORIGINS:-http://localhost:${APP_PORT:-3000},http://127.0.0.1:${APP_PORT:-3000}}
+    restart: unless-stopped
+
   app:
     image: socially-app:local
     build:
@@ -44,6 +56,7 @@ services:
     environment:
       DATABASE_URL: *database_url
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      REALTIME_ENABLED: "true"
     depends_on:
       schema:
         condition: service_completed_successfully

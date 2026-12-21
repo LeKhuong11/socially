@@ -10,8 +10,18 @@ COPY prisma/schema/ ./prisma/schema/
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 
 FROM deps AS builder
+ARG REALTIME_INTERNAL_ORIGIN=http://realtime:4000
+ENV REALTIME_INTERNAL_ORIGIN=$REALTIME_INTERNAL_ORIGIN
 COPY . .
 RUN --mount=type=cache,target=/app/.next/cache npm run build
+
+FROM deps AS realtime
+ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=4000
+COPY src/entrypoints/realtime.mjs ./src/entrypoints/realtime.mjs
+USER node
+EXPOSE 4000
+HEALTHCHECK --interval=10s --timeout=3s CMD node -e "fetch('http://127.0.0.1:4000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+CMD ["node", "src/entrypoints/realtime.mjs"]
 
 FROM base AS runner
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
