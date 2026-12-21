@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import type { ReactNode } from "react";
+import { FriendsList } from "@/features/friends/components/friends-list";
+import type { getVisibleFriends } from "@/features/friends/server/queries";
 import { useTranslations } from "next-intl";
 import { EditIcon } from "lucide-react";
 import toast from "react-hot-toast";
@@ -16,27 +17,36 @@ import { Textarea } from "@/components/ui/textarea";
 import { updateProfile } from "@/features/user/actions";
 import { toggleFollow } from "@/features/follow/actions";
 import PostCard from "@/features/post/components/post-card";
+import CreatePost from "@/features/post/components/create-post";
 import type { PostView } from "@/features/post/post.types";
 import type { getProfileByUsername } from "@/features/user/server/profile.queries";
-import { ProfileHeader, ProfileIntro, ProfilePhotos } from "./profile-sections";
+import { ProfileHeader, ProfileIntro, ProfilePhotos, ProfileSeeAll } from "./profile-sections";
 
 type UserProfile = NonNullable<Awaited<ReturnType<typeof getProfileByUsername>>>;
 
-export default function ProfilePage({ userProfile, posts, likedPosts, isFollowing: initialFollowing, friends }: {
+export default function ProfilePage({
+  userProfile,
+  posts,
+  likedPosts,
+  isFollowing: initialFollowing,
+  friends,
+}: {
   userProfile: UserProfile;
   posts: PostView[];
   likedPosts: PostView[];
   isFollowing: boolean;
-  friends?: ReactNode;
+  friends: Awaited<ReturnType<typeof getVisibleFriends>>;
 }) {
   const t = useTranslations("Profile");
   const { user } = useAppContext();
+  const [activeTab, setActiveTab] = useState("posts");
   const [isFollowing, setIsFollowing] = useState(initialFollowing);
   const [isFollowingPending, setIsFollowingPending] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const isOwnProfile = user?.id === userProfile.id;
-  const name = [userProfile.firstName, userProfile.lastName].filter(Boolean).join(" ") || userProfile.username;
+  const name =
+    [userProfile.firstName, userProfile.lastName].filter(Boolean).join(" ") || userProfile.username;
   const photos = Array.from(new Set(posts.flatMap((post) => post.media.map(({ media }) => media.url))));
 
   async function follow() {
@@ -68,9 +78,18 @@ export default function ProfilePage({ userProfile, posts, likedPosts, isFollowin
   }
 
   function renderPosts(items: PostView[], empty: "No posts yet" | "No liked posts") {
-    return items.length ? items.map((post) => (
-      <PostCard key={post.id} post={post} dbUserId={user?.id ?? null} isOwnPost={post.author.id === user?.id} />
-    )) : <p className="rounded-lg border bg-card p-4 text-muted-foreground">{t(empty)}</p>;
+    return items.length ? (
+      items.map((post) => (
+        <PostCard
+          key={post.id}
+          post={post}
+          dbUserId={user?.id ?? null}
+          isOwnPost={post.author.id === user?.id}
+        />
+      ))
+    ) : (
+      <p className="rounded-lg border bg-card p-4 text-muted-foreground">{t(empty)}</p>
+    );
   }
 
   const editFields = [
@@ -82,57 +101,133 @@ export default function ProfilePage({ userProfile, posts, likedPosts, isFollowin
   ] as const;
 
   return (
-    <div className="mx-auto min-w-0 max-w-5xl space-y-4">
-      <ProfileHeader name={name} username={userProfile.username} avatar={userProfile.avatarUrl} cover={userProfile.coverUrl ?? undefined}
+    <Tabs
+      value={activeTab}
+      onValueChange={setActiveTab}
+      className="mx-auto min-w-0 max-w-screen-2xl space-y-4"
+    >
+      <ProfileHeader
+        name={name}
+        username={userProfile.username}
+        avatar={userProfile.avatarUrl}
+        cover={userProfile.coverUrl ?? undefined}
         counts={{ ...userProfile._count, posts: posts.length }}
-        actions={isOwnProfile ? (
-          <Button type="button" variant="outline" onClick={() => setEditOpen(true)}><EditIcon />{t("Edit Profile")}</Button>
-        ) : user ? (
-          <Button type="button" variant={isFollowing ? "outline" : "default"} disabled={isFollowingPending} onClick={follow}>
-            {t(isFollowing ? "Unfollow" : "Follow")}
-          </Button>
-        ) : (
-          <Button asChild><Link href="/auth">{t("Sign in to follow")}</Link></Button>
-        )} />
-
-      <Tabs defaultValue="posts" className="min-w-0">
-        <TabsList className="mb-4 flex h-auto justify-start overflow-x-auto rounded-lg border bg-card">
-          <TabsTrigger value="posts">{t("Posts")}</TabsTrigger>
-          <TabsTrigger value="photos">{t("Photos")}</TabsTrigger>
-          {friends && <TabsTrigger value="friends">{t("Friends")}</TabsTrigger>}
-          <TabsTrigger value="likes">{t("Likes")}</TabsTrigger>
+        actions={
+          isOwnProfile ? (
+            <Button type="button" variant="secondary" onClick={() => setEditOpen(true)}>
+              <EditIcon />
+              {t("Edit Profile")}
+            </Button>
+          ) : user ? (
+            <Button
+              type="button"
+              variant={isFollowing ? "outline" : "default"}
+              disabled={isFollowingPending}
+              onClick={follow}
+            >
+              {t(isFollowing ? "Unfollow" : "Follow")}
+            </Button>
+          ) : (
+            <Button asChild>
+              <Link href="/auth">{t("Sign in to follow")}</Link>
+            </Button>
+          )
+        }
+      >
+        <TabsList className="flex h-auto w-full justify-start overflow-x-auto rounded-none border-t bg-card px-2 py-0 sm:px-4">
+          {(["posts", "photos", ...(friends ? (["friends"] as const) : []), "likes"] as const).map((tab) => (
+            <TabsTrigger
+              key={tab}
+              value={tab}
+              className="flex-none rounded-none border-b-2 border-transparent px-4 py-3 data-[state=active]:border-blue-500 data-[state=active]:bg-transparent data-[state=active]:text-blue-600 data-[state=active]:shadow-none dark:data-[state=active]:text-blue-400"
+            >
+              {t({ posts: "Posts", photos: "Photos", friends: "Friends", likes: "Likes" }[tab])}
+            </TabsTrigger>
+          ))}
         </TabsList>
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
-          <ProfileIntro bio={userProfile.bio} city={userProfile.profile?.currentCity} workplace={userProfile.profile?.workplace} joined={userProfile.createdAt} />
-          <div className="min-w-0">
-            <TabsContent value="posts" className="mt-0">{renderPosts(posts, "No posts yet")}</TabsContent>
-            <TabsContent value="photos" className="mt-0"><ProfilePhotos photos={photos} /></TabsContent>
-            {friends && <TabsContent value="friends" className="mt-0">{friends}</TabsContent>}
-            <TabsContent value="likes" className="mt-0">{renderPosts(likedPosts, "No liked posts")}</TabsContent>
+      </ProfileHeader>
+      <TabsContent value="posts" className="mt-0">
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)]">
+          <div className="min-w-0 space-y-4">
+            <ProfileIntro
+              bio={userProfile.bio}
+              city={userProfile.profile?.currentCity}
+              workplace={userProfile.profile?.workplace}
+              school={userProfile.profile?.school}
+              hometown={userProfile.profile?.hometown}
+              joined={userProfile.createdAt}
+            >
+              {isOwnProfile && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="w-full"
+                  onClick={() => setEditOpen(true)}
+                >
+                  {t("Edit details")}
+                </Button>
+              )}
+            </ProfileIntro>
+            <ProfilePhotos photos={photos} onSeeAll={() => setActiveTab("photos")} />
+            {friends && (
+              <FriendsList
+                friends={friends.slice(0, 6)}
+                action={<ProfileSeeAll onClick={() => setActiveTab("friends")} />}
+              />
+            )}
+          </div>
+          <div className="min-w-0 space-y-4">
+            {isOwnProfile && <CreatePost />}
+            {renderPosts(posts, "No posts yet")}
           </div>
         </div>
-      </Tabs>
+      </TabsContent>
+      <TabsContent value="photos" className="mt-0">
+        <ProfilePhotos photos={photos} />
+      </TabsContent>
+      {friends && (
+        <TabsContent value="friends" className="mt-0">
+          <FriendsList friends={friends} />
+        </TabsContent>
+      )}
+      <TabsContent value="likes" className="mt-0">
+        {renderPosts(likedPosts, "No liked posts")}
+      </TabsContent>
 
       {isOwnProfile && (
         <Dialog open={editOpen} onOpenChange={setEditOpen}>
-          <DialogContent aria-describedby={undefined} className="max-h-[90dvh] w-[calc(100%-1rem)] overflow-y-auto rounded-lg">
-            <DialogHeader><DialogTitle>{t("Edit Profile")}</DialogTitle></DialogHeader>
+          <DialogContent
+            aria-describedby={undefined}
+            className="max-h-[90dvh] w-[calc(100%-1rem)] overflow-y-auto rounded-lg"
+          >
+            <DialogHeader>
+              <DialogTitle>{t("Edit Profile")}</DialogTitle>
+            </DialogHeader>
             <form action={save} className="space-y-4">
               {editFields.map(({ name: field, label, value }) => (
                 <div key={field} className="space-y-2">
                   <Label htmlFor={`profile-${field}`}>{t(label)}</Label>
-                  {field === "bio" ? <Textarea id={`profile-${field}`} name={field} defaultValue={value ?? ""} />
-                    : <Input id={`profile-${field}`} name={field} defaultValue={value ?? ""} />}
+                  {field === "bio" ? (
+                    <Textarea id={`profile-${field}`} name={field} defaultValue={value ?? ""} />
+                  ) : (
+                    <Input id={`profile-${field}`} name={field} defaultValue={value ?? ""} />
+                  )}
                 </div>
               ))}
               <div className="flex justify-end gap-2">
-                <DialogClose asChild><Button type="button" variant="outline">{t("Cancel")}</Button></DialogClose>
-                <Button type="submit" disabled={isSaving}>{t(isSaving ? "Saving" : "Save")}</Button>
+                <DialogClose asChild>
+                  <Button type="button" variant="outline">
+                    {t("Cancel")}
+                  </Button>
+                </DialogClose>
+                <Button type="submit" disabled={isSaving}>
+                  {t(isSaving ? "Saving" : "Save")}
+                </Button>
               </div>
             </form>
           </DialogContent>
         </Dialog>
       )}
-    </div>
+    </Tabs>
   );
 }

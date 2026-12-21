@@ -15,7 +15,7 @@ export function getProfileByUsername(username: string) {
       bio: true,
       avatarUrl: true,
       coverUrl: true,
-      profile: { select: { currentCity: true, workplace: true } },
+      profile: { select: { currentCity: true, workplace: true, school: true, hometown: true } },
       createdAt: true,
       _count: { select: { followers: true, following: true } },
     },
