@@ -3,12 +3,13 @@ import GoogleProvider from "next-auth/providers/google";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/server/db";
 import { createCookie } from "@/server/auth";
+import { config } from "@/server/config";
 
 const handler = NextAuth({
-  secret: process.env.JWT_SECRET,
+  secret: config.auth.jwtSecret,
   providers: [GoogleProvider({
-    clientId: process.env.GOOGLE_CLIENT_ID ?? "",
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+    clientId: config.auth.googleClientId,
+    clientSecret: config.auth.googleClientSecret,
     checks: ["pkce", "state"],
   })],
   callbacks: {

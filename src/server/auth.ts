@@ -2,36 +2,41 @@ import "server-only";
 import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 import { getUserById } from "@/features/user/server/queries";
+import { config } from "./config";
+
 interface DecodedToken {
   userId: string;
   iat?: number;
   exp?: number;
 }
-const JWT_SECRET = process.env.JWT_SECRET as string;
+function getJwtSecret() {
+  if (!config.auth.jwtSecret) throw new Error("JWT_SECRET is required");
+  return config.auth.jwtSecret;
+}
 
 export async function createCookie(userId: string) {
-  const ACCESS_TOKEN_DURATION = parseInt(process.env.ACCESS_TOKEN_DURATION || "3600", 10);
-  const REFRESH_TOKEN_DURATION = parseInt(process.env.REFRESH_TOKEN_DURATION || "604800", 10);
+  const { accessTokenDuration, refreshTokenDuration } = config.auth;
+  const secret = getJwtSecret();
 
-  const accessToken = jwt.sign({ userId }, JWT_SECRET, { expiresIn: ACCESS_TOKEN_DURATION });
-  const refreshToken = jwt.sign({ userId }, JWT_SECRET, { expiresIn: REFRESH_TOKEN_DURATION });
+  const accessToken = jwt.sign({ userId }, secret, { expiresIn: accessTokenDuration });
+  const refreshToken = jwt.sign({ userId }, secret, { expiresIn: refreshTokenDuration });
 
   const cookie = await cookies()
 
   cookie.set('access_token', accessToken, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: config.isProduction,
     sameSite: 'strict',
     path: '/',
-    maxAge: parseInt(process.env.ACCESS_TOKEN_DURATION || "3600", 10),
+    maxAge: accessTokenDuration,
   });
 
   cookie.set('refresh_token', refreshToken, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: config.isProduction,
     sameSite: 'strict',
     path: '/',
-    maxAge: parseInt(process.env.REFRESH_TOKEN_DURATION || "604800", 10),
+    maxAge: refreshTokenDuration,
   });
 }
 
@@ -41,7 +46,7 @@ export async function getUserFromToken() {
     const accessToken = cookieStore.get('access_token')?.value as string;
 
     if (!accessToken) return null;
-    const decoded = jwt.verify(accessToken, JWT_SECRET) as DecodedToken;
+    const decoded = jwt.verify(accessToken, getJwtSecret()) as DecodedToken;
 
     const user = await getUserById(decoded.userId);
     if (!user) return null;
@@ -58,7 +63,7 @@ export async function getDbUserId() {
     const cookieStore = await cookies();
     const accessToken = cookieStore.get('access_token')?.value as string;
     if (!accessToken) return null;
-    const decoded = jwt.verify(accessToken, JWT_SECRET) as jwt.JwtPayload;
+    const decoded = jwt.verify(accessToken, getJwtSecret()) as jwt.JwtPayload;
 
     return decoded.userId;
   } catch (err) {

@@ -2,9 +2,9 @@ import path from "path";
 import fs from "fs/promises";
 import crypto from "crypto";
 import sharp from "sharp";
+import { config } from "@/server/config";
 
-export const UPLOAD_DIR =
-  process.env.UPLOAD_DIR ?? path.join(process.cwd(), "uploads");
+export const UPLOAD_DIR = config.storage.uploadDir;
 
 const MAX_SIZE = 5 * 1024 * 1024; // 5MB
 const ALLOWED_FORMATS = ["jpeg", "png", "webp", "gif"];

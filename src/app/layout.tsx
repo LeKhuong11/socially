@@ -2,6 +2,7 @@ import localFont from "next/font/local";
 import { AppProvider } from "@/components/providers/auth-provider";
 import "./globals.css";
 import { getUserFromToken } from "@/server/auth";
+import { config } from "@/server/config";
  
 const geistMono = localFont({
   src: "./fonts/GeistMonoVF.woff",
@@ -11,7 +12,7 @@ const geistMono = localFont({
 
 async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const user = await getUserFromToken();
-  return <AppProvider initialUser={user} realtimeEnabled={process.env.REALTIME_ENABLED === "true"}>
+  return <AppProvider initialUser={user} realtimeEnabled={config.realtime.enabled}>
     <html lang="en" className={geistMono.variable} suppressHydrationWarning>
     <head>
           <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />

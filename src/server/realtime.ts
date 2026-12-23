@@ -2,6 +2,7 @@ import "server-only";
 
 import { Emitter } from "@socket.io/redis-emitter";
 import { createClient } from "redis";
+import { config } from "./config";
 
 let pendingEmitter: Promise<Emitter> | undefined;
 
@@ -9,7 +10,7 @@ function getEmitter() {
   if (pendingEmitter) return pendingEmitter;
 
   const publisher = createClient({
-    url: process.env.REDIS_URL ?? "redis://127.0.0.1:6379",
+    url: config.realtime.redisUrl,
     disableOfflineQueue: true,
     socket: { connectTimeout: 2000, reconnectStrategy: false },
   });
