@@ -51,10 +51,12 @@ prepare_images() {
     else
         echo "Application images already exist."
     fi
-    image=$(socially_compose config --images db) || return
-    if ! docker image inspect "$image" >/dev/null 2>&1; then
-        socially_compose pull db || return
-    fi
+    for service in db redis; do
+        image=$(socially_compose config --images "$service") || return
+        if ! docker image inspect "$image" >/dev/null 2>&1; then
+            socially_compose pull "$service" || return
+        fi
+    done
     socially_compose ps --all
 }
 boot() {

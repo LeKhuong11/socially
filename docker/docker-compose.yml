@@ -30,6 +30,15 @@ services:
       db:
         condition: service_healthy
 
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
   realtime:
     image: socially-realtime:local
     build:
@@ -37,9 +46,13 @@ services:
       dockerfile: docker/Dockerfile
       target: realtime
     environment:
+      REDIS_URL: redis://redis:6379
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       ACCESS_TOKEN_DURATION: ${ACCESS_TOKEN_DURATION:-3600}
       REALTIME_ORIGINS: ${REALTIME_ORIGINS:-http://localhost:${APP_PORT:-3000},http://127.0.0.1:${APP_PORT:-3000}}
+    depends_on:
+      redis:
+        condition: service_healthy
     restart: unless-stopped
 
   app:
@@ -57,6 +70,7 @@ services:
       DATABASE_URL: *database_url
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       REALTIME_ENABLED: "true"
+      REDIS_URL: redis://redis:6379
     depends_on:
       schema:
         condition: service_completed_successfully
