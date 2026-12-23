@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactionType } from "@prisma/client";
-import { Angry, ChevronDown, Frown, Heart, HeartHandshake, Laugh, Sparkles, ThumbsUp } from "lucide-react";
+import { Angry, Frown, Heart, HeartHandshake, Laugh, Sparkles, ThumbsUp } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -21,7 +21,9 @@ const reactions = {
 } satisfies Record<ReactionType, { Icon: LucideIcon; color: string }>;
 const types = Object.keys(reactions) as ReactionType[];
 const LONG_PRESS_MS = 450;
-const HOVER_CLOSE_MS = 180;
+const HOVER_OPEN_MS = 240;
+const HOVER_CLOSE_MS = 220;
+const reactionButtonClass = "select-none text-muted-foreground hover:bg-muted hover:text-foreground";
 
 function ReactionIcon({ type, size }: { type: ReactionType; size: "small" | "picker" }) {
   const { Icon, color } = reactions[type];
@@ -48,11 +50,13 @@ export function ReactionButton({ reaction, count, canReact, pending, onReact }: 
   const [open, setOpen] = useState(false);
   const mode = useRef<"hover" | "touch" | "trigger">("trigger");
   const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const didLongPress = useRef(false);
 
   useEffect(() => () => {
     clearTimeout(holdTimer.current);
+    clearTimeout(hoverTimer.current);
     clearTimeout(closeTimer.current);
   }, []);
 
@@ -69,7 +73,7 @@ export function ReactionButton({ reaction, count, canReact, pending, onReact }: 
   if (!canReact) {
     return (
       <SignInModal>
-        <Button type="button" variant="ghost" size="sm" aria-label={label} className="text-muted-foreground">
+        <Button type="button" variant="ghost" size="sm" aria-label={label} className={reactionButtonClass}>
           {icon}{count !== null && format.number(count)}
         </Button>
       </SignInModal>
@@ -78,18 +82,35 @@ export function ReactionButton({ reaction, count, canReact, pending, onReact }: 
 
   return (
     <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
-      <div className="inline-flex items-center" onPointerEnter={(event) => {
-        clearTimeout(closeTimer.current);
-        if (event.pointerType === "mouse" && !open && !pending) {
-          mode.current = "hover";
-          setOpen(true);
-        }
-      }} onPointerLeave={queueHoverClose}>
-        <Button type="button" variant="ghost" size="sm" aria-label={label} aria-pressed={Boolean(reaction)}
-          disabled={pending} className="select-none rounded-r-none pr-1.5 text-muted-foreground disabled:opacity-100"
+      <DropdownMenuTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-label={`${label} · ${t("choose")}`}
+          aria-pressed={Boolean(reaction)}
+          disabled={pending}
+          className={cn(reactionButtonClass, "disabled:opacity-100")}
+          onPointerEnter={(event) => {
+            clearTimeout(closeTimer.current);
+            if (event.pointerType !== "mouse" || open || pending) return;
+
+            hoverTimer.current = setTimeout(() => {
+              mode.current = "hover";
+              setOpen(true);
+            }, HOVER_OPEN_MS);
+          }}
+          onPointerLeave={() => {
+            clearTimeout(hoverTimer.current);
+            queueHoverClose();
+          }}
           onPointerDown={(event) => {
+            // Keep a short click for the default reaction and use Radix for keyboard navigation.
+            event.preventDefault();
+            clearTimeout(hoverTimer.current);
             didLongPress.current = false;
-            if (event.pointerType === "mouse") return;
+            if (event.pointerType === "mouse" || event.button !== 0) return;
+
             holdTimer.current = setTimeout(() => {
               didLongPress.current = true;
               mode.current = "touch";
@@ -99,29 +120,20 @@ export function ReactionButton({ reaction, count, canReact, pending, onReact }: 
           onPointerUp={() => clearTimeout(holdTimer.current)}
           onPointerCancel={() => clearTimeout(holdTimer.current)}
           onContextMenu={(event) => event.preventDefault()}
+          onKeyDown={() => {
+            mode.current = "trigger";
+            clearTimeout(hoverTimer.current);
+            clearTimeout(closeTimer.current);
+          }}
           onClick={(event) => {
             if (event.detail > 0 && didLongPress.current) return;
             setOpen(false);
             onReact(reaction ? null : "LIKE");
-          }}>
+          }}
+        >
           {icon}{count !== null && format.number(count)}
         </Button>
-        <DropdownMenuTrigger asChild>
-          <Button type="button" variant="ghost" size="sm" disabled={pending} aria-label={t("choose")}
-            onPointerDown={(event) => {
-              if (open && mode.current === "hover") event.preventDefault();
-              mode.current = "trigger";
-              clearTimeout(closeTimer.current);
-            }}
-            onKeyDown={() => {
-              mode.current = "trigger";
-              clearTimeout(closeTimer.current);
-            }}
-            className="rounded-l-none px-1 text-muted-foreground disabled:opacity-100 [&_svg]:size-3">
-            <ChevronDown />
-          </Button>
-        </DropdownMenuTrigger>
-      </div>
+      </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" sideOffset={5} aria-label={t("choose")}
         onCloseAutoFocus={(event) => {
           if (mode.current === "hover") event.preventDefault();
@@ -132,7 +144,7 @@ export function ReactionButton({ reaction, count, canReact, pending, onReact }: 
         {types.map((type) => (
           <DropdownMenuItem key={type} aria-label={t(type)} title={t(type)} disabled={pending}
             onSelect={() => onReact(reaction === type ? null : type)}
-            className={cn("grid size-8 cursor-pointer place-items-center rounded-full p-0 sm:size-9",
+            className={cn("grid size-8 cursor-pointer place-items-center rounded-full p-0 transition-transform motion-safe:hover:-translate-y-0.5 sm:size-9",
               reaction === type && "bg-accent ring-1 ring-inset ring-ring")}>
             <ReactionIcon type={type} size="picker" />
           </DropdownMenuItem>

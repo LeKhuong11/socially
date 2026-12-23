@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import animate from "tailwindcss-animate";
 
 const config: Config = {
   darkMode: ["class"],
@@ -9,6 +10,7 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: [
+          "var(--font-onest)",
           "-apple-system",
           "BlinkMacSystemFont",
           '"Segoe UI"',
@@ -19,6 +21,7 @@ const config: Config = {
           '"Apple Color Emoji"',
           '"Segoe UI Emoji"',
         ],
+        mono: ["var(--font-geist-mono)", "monospace"],
       },
       colors: {
         background: "hsl(var(--background))",
@@ -69,7 +72,7 @@ const config: Config = {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [animate],
 };
 
 export default config;

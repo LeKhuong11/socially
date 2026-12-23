@@ -35,8 +35,17 @@ export function PostActions({ postId, count, reaction, canReact, canShare, pendi
       <ReactionButton reaction={reaction} count={count} canReact={canReact} pending={pending} onReact={onReact} />
       {children}
       {canShare && (
-        <Button type="button" variant="ghost" size="sm" aria-label={t("copyLink")} onClick={copyLink}
-          className="ml-auto text-muted-foreground"><Share2 /><span className="hidden sm:inline">{t("copyLink")}</span></Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-label={t("copyLink")}
+          onClick={copyLink}
+          className="ml-auto rounded-full border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-muted hover:text-foreground"
+        >
+          <Share2 />
+          <span className="hidden sm:inline">{t("copyLink")}</span>
+        </Button>
       )}
     </div>
   );

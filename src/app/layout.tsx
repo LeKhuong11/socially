@@ -14,7 +14,7 @@ async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>)
   return <AppProvider initialUser={user} realtimeEnabled={process.env.REALTIME_ENABLED === "true"}>
     <html lang="en" className={geistMono.variable} suppressHydrationWarning>
     <head>
-          <link rel="icon" href="/images/logo.jpg" />
+          <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
           <meta name="viewport" content="width=device-width, initial-scale=1.0" />
           <meta name="description" content="Socially - A place to connect and share your moments." />
           <meta name="keywords" content="Social media, Social network, connect, share" />

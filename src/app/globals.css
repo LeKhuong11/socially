@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Onest:wght@100..900&display=swap");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -10,9 +12,10 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    --font-onest: "Onest", "Segoe UI";
+    --background: 40 24% 96%;
     --foreground: 0 0% 3.9%;
-    --card: 0 0% 100%;
+    --card: 43 33% 99%;
     --card-foreground: 0 0% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 3.9%;
@@ -26,7 +29,7 @@
     --accent-foreground: 0 0% 9%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
+    --border: 37 17% 87%;
     --input: 0 0% 89.8%;
     --ring: 0 0% 3.9%;
     --chart-1: 12 76% 61%;
@@ -37,25 +40,25 @@
     --radius: 0.5rem;
   }
   .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
+    --background: 36 10% 8%;
+    --foreground: 42 24% 93%;
+    --card: 40 9% 10%;
+    --card-foreground: 42 24% 93%;
+    --popover: 38 10% 12%;
+    --popover-foreground: 42 24% 93%;
+    --primary: 42 24% 93%;
+    --primary-foreground: 36 10% 8%;
+    --secondary: 36 10% 15%;
+    --secondary-foreground: 42 24% 93%;
+    --muted: 36 10% 14%;
+    --muted-foreground: 38 10% 68%;
+    --accent: 174 23% 17%;
+    --accent-foreground: 173 70% 80%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
+    --border: 37 13% 17%;
+    --input: 37 13% 20%;
+    --ring: 173 55% 57%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
@@ -69,6 +72,12 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-sm text-foreground;
+    @apply bg-background font-sans text-sm text-foreground;
+  }
+
+  .dark body {
+    background-image: radial-gradient(ellipse at top right, #181f2c, transparent 72%);
+    background-size: 100% 38rem;
+    background-repeat: no-repeat;
   }
 }
