@@ -68,7 +68,12 @@ export async function changeFriendship(otherId: string, action: z.infer<typeof i
 
       if (changed) {
         revalidatePath("/[locale]", "layout");
-        await publishUserEvent([viewerId, otherId], realtimeEvents.friendsChanged);
+        await Promise.all([
+          publishUserEvent([viewerId, otherId], realtimeEvents.friendsChanged),
+          ...(action === "send" || action === "accept"
+            ? [publishUserEvent([otherId], realtimeEvents.notificationCreated)]
+            : []),
+        ]);
       }
       return changed;
     } catch (error) {

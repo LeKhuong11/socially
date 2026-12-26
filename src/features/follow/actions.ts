@@ -3,6 +3,8 @@ import { prisma } from "@/server/db";
 import { getDbUserId } from "@/server/auth";
 import { revalidatePath } from "next/cache";
 import { followableUsers } from "./server/queries";
+import { publishUserEvent } from "@/server/realtime";
+import { realtimeEvents } from "@/lib/realtime-events";
 
 export async function toggleFollow(targetUserId: string) {
 
@@ -63,6 +65,7 @@ export async function toggleFollow(targetUserId: string) {
           },
         }),
       ]);
+      await publishUserEvent([targetUserId], realtimeEvents.notificationCreated);
     }
 
     revalidatePath("/[locale]", "layout");

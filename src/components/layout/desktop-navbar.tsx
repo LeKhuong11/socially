@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAppContext } from "@/components/providers/auth-provider";
 import { signOut } from "@/features/auth/actions";
+import { NotificationPopover } from "@/features/notification/components/notification-popover";
 import LocaleSwitcher from "./local-switcher";
 import { ModeToggle } from "./mode-toggle";
 
@@ -30,9 +31,7 @@ export default function DesktopNavbar() {
       <LocaleSwitcher defaultValue={locale} label={auth("language")} />
       {user ? (
         <>
-          <Button variant="ghost" size="icon" className="hidden sm:inline-flex" asChild>
-            <Link href="/notifications" aria-label={t("Notifications")}><Bell /></Link>
-          </Button>
+          <NotificationPopover key={user.id} />
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <Button type="button" variant="ghost" size="icon" aria-label={t("Account menu")} disabled={signingOut}>

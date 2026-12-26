@@ -1,13 +1,15 @@
 import "server-only";
 
 import { visiblePosts } from "@/features/post/server/visibility";
+import { realtimeEvents } from "@/lib/realtime-events";
 import { prisma } from "@/server/db";
+import { publishUserEvent } from "@/server/realtime";
 
-export function insertComment(
+export async function insertComment(
   userId: string,
   { postId, content, parentId }: { postId: string; content: string; parentId?: string },
 ) {
-  return prisma.$transaction(async (tx) => {
+  const saved = await prisma.$transaction(async (tx) => {
     const post = await tx.post.findFirst({
       where: {
         id: postId,
@@ -60,6 +62,11 @@ export function insertComment(
       });
     }
 
-    return comment;
+    return { comment, recipientId };
   });
+  if (!saved) return null;
+  if (saved.recipientId !== userId) {
+    await publishUserEvent([saved.recipientId], realtimeEvents.notificationCreated);
+  }
+  return saved.comment;
 }
