@@ -73,6 +73,7 @@ model Message {
   type           MessageType @default(TEXT)
   content        String?
   metadata       Json?
+  clientMessageId String? @db.Uuid
 
   replyToId    String? @db.Uuid
   sharedPostId String? @db.Uuid
@@ -94,7 +95,8 @@ model Message {
   reactions    MessageReaction[]
   hiddenBy     HiddenMessage[]
 
-  @@index([conversationId, createdAt])
+  @@unique([conversationId, senderId, clientMessageId])
+  @@index([conversationId, createdAt, id])
   @@index([conversationId, isPinned])
 }
 
