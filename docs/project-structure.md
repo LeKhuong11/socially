@@ -28,10 +28,12 @@ Server Actions giữ phần gắn với Next.js, gồm đọc phiên đăng nh�
 | --- | --- |
 | Web | Target `runner` lấy bản build Next.js standalone và chạy `node server.js` |
 | Realtime | Target `realtime` chạy `node src/entrypoints/realtime.mjs` |
-| Schema | Target `deps` chạy `prisma db push --skip-generate` trước khi web khởi động |
+| Schema | Target `deps` chạy SQL nâng cấp tin nhắn, đồng bộ Prisma và nạp nhãn dán trước khi web khởi động |
 
 Next.js chuyển tiếp `/api/realtime` tới Socket.IO. Dockerfile đặt đích chuyển tiếp cho bản standalone lúc build. Compose phát triển dùng `next dev` trong container web, nên đặt `REALTIME_INTERNAL_ORIGIN=http://realtime:4000` trong `.env` khi dùng realtime với hot reload. Xem [README](../README.md) cho lệnh chạy và các biến môi trường.
 
+Các thao tác ghi phát tín hiệu sau khi PostgreSQL lưu thành công. Kết bạn gửi tới cả hai tài khoản. Thông báo gửi tới người nhận. Chat gửi tới kênh riêng của các thành viên liên quan. Client đọc lại dữ liệu từ server khi nhận tín hiệu hoặc kết nối lại. Server kiểm tra tư cách thành viên cho từng thao tác chat.
+
 ## Kiểm thử
 
-Chạy `npm test` để kiểm tra điều kiện xem bài và thao tác lưu trữ ảnh. Các test đơn vị đặt cạnh mã nguồn. Khi thêm kiểm thử với PostgreSQL hay Redis thật, dùng dữ liệu và dịch vụ dành riêng cho test.
+Chạy `npm test` để kiểm tra quyền xem bài, upload, phát sự kiện và thông báo. Bộ test chat dùng PostgreSQL khi có `CHAT_INTEGRATION_DATABASE_URL` trỏ tới một database thử nghiệm đã áp dụng schema.

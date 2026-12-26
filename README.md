@@ -19,6 +19,8 @@ Socially là ứng dụng mạng xã hội sử dụng Next.js App Router. Ngư�
 - Cập nhật thông tin hồ sơ.
 - Theo dõi, bỏ theo dõi và gợi ý người dùng.
 - Xem thông báo tương tác và đánh dấu đã đọc.
+- Nhận lời mời kết bạn và số thông báo chưa đọc theo thời gian thực.
+- Nhắn tin riêng hoặc theo nhóm, gửi emoji và nhãn dán, thả reaction và đổi màu hội thoại.
 - Chuyển ngôn ngữ Việt/Anh và giao diện sáng/tối.
 
 Đăng nhập Google cần cấu hình OAuth. Ảnh tải lên được lưu trên ổ đĩa. API mẫu `/api/tasks` lưu dữ liệu trong bộ nhớ, dữ liệu mất khi app khởi động lại.
@@ -105,7 +107,7 @@ Nếu tự sao chép `.env.example` thành `.env`, cần điền mật khẩu, k
 
 Trong Docker, Compose cấp URL dùng host `db:5432`. Cổng PostgreSQL chỉ mở trên localhost.
 
-Service `schema` chạy `prisma db push --skip-generate` để đồng bộ bảng rồi thoát. `Exited (0)` nghĩa là thành công. Các bảng nằm trong schema `public`. Dự án hiện dùng đồng bộ schema trực tiếp, chưa có lịch sử migration.
+Service `schema` chạy SQL bổ sung cột nhận diện lượt gửi cho tin nhắn cũ, đồng bộ bảng bằng `prisma db push --skip-generate`, rồi nạp bộ nhãn dán mặc định. `Exited (0)` nghĩa là thành công. Hai file SQL có thể chạy lại. Dự án hiện quản lý schema bằng `db push`.
 
 Dữ liệu lưu trong volume `socially_postgres`. Lệnh `down` giữ dữ liệu. Lệnh `down -v` xóa volume và dữ liệu. Dữ liệu từ Vercel cũ cần xuất và nhập riêng nếu muốn sử dụng lại.
 
@@ -177,7 +179,7 @@ npm run build
 npm start
 ```
 
-`npm test` chạy test đơn vị về điều kiện xem bài viết. Lệnh này chạy độc lập với PostgreSQL và Redis.
+`npm test` chạy test đơn vị mà không cần PostgreSQL hoặc Redis. Đặt `CHAT_INTEGRATION_DATABASE_URL` trỏ tới database PostgreSQL thử nghiệm đã có schema để chạy thêm các ca tích hợp chat.
 
 ## Deploy lên Vercel qua Git
 
@@ -193,7 +195,9 @@ Docker Compose dùng PostgreSQL local. Vercel dùng PostgreSQL cloud được c�
 Schema hiện dùng UUID v7. Nếu database cũ dùng CUID, cần migration chuyển ID và khóa ngoại trước khi triển khai phiên bản này. Với database cloud mới, chạy lệnh sau tại máy có npm dependencies, với `DATABASE_URL` trỏ tới database trống cần tạo bảng.
 
 ```bash
+npx prisma db execute --schema prisma/schema --file prisma/chat-message-client-id.sql
 npx prisma db push --skip-generate
+npx prisma db execute --schema prisma/schema --file prisma/chat-stickers.sql
 ```
 
 Kiểm tra đúng database đích trước khi đồng bộ. Khi dịch vụ cung cấp URL pooled và direct riêng, dùng URL direct cho thao tác đồng bộ schema. Build trên Vercel chỉ tạo Prisma Client và build Next.js. Service `schema` trong Compose đồng bộ database Docker local.
