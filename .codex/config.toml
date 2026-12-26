@@ -1,0 +1,10 @@
+# kl-managed-start
+[agents.kl-debugger]
+config_file = "agents/kl-debugger.toml"
+[agents.kl-explorer]
+config_file = "agents/kl-explorer.toml"
+[agents.kl-reviewer]
+config_file = "agents/kl-reviewer.toml"
+[agents.kl-worker]
+config_file = "agents/kl-worker.toml"
+# kl-managed-end
