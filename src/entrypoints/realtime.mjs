@@ -73,6 +73,17 @@ io.on("connection", (socket) => {
 await Promise.all([publisher.connect(), subscriber.connect()]);
 io.adapter(createAdapter(publisher, subscriber));
 
+let redisInterrupted = false;
+for (const client of [publisher, subscriber]) {
+  client.on("reconnecting", () => { redisInterrupted = true; });
+  client.on("ready", () => {
+    if (!redisInterrupted || !publisher.isReady || !subscriber.isReady) return;
+    redisInterrupted = false;
+    // Browser sockets may have stayed open while Redis was unavailable.
+    io.local.emit("realtime:resync");
+  });
+}
+
 httpServer.listen(port, process.env.HOSTNAME || "0.0.0.0", () => {
   console.info(`Realtime listening on port ${port}`);
 });

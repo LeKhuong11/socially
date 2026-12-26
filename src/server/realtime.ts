@@ -3,6 +3,7 @@ import "server-only";
 import { Emitter } from "@socket.io/redis-emitter";
 import { createClient } from "redis";
 import { config } from "./config";
+import type { RealtimeEvent } from "@/lib/realtime-events";
 
 let pendingEmitter: Promise<Emitter> | undefined;
 
@@ -36,8 +37,13 @@ function getEmitter() {
   return pendingEmitter;
 }
 
-export const realtime = {
-  async toUser(userId: string) {
-    return (await getEmitter()).to(`user:${userId}`);
-  },
-};
+export async function publishUserEvent(userIds: readonly string[], event: RealtimeEvent) {
+  if (!config.realtime.enabled || userIds.length === 0) return;
+
+  try {
+    const emitter = await getEmitter();
+    emitter.to([...new Set(userIds)].map((id) => `user:${id}`)).emit(event);
+  } catch (error) {
+    console.error("Failed to emit realtime event", error);
+  }
+}

@@ -3,8 +3,10 @@
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { realtimeEvents } from "@/lib/realtime-events";
 import { getDbUserId } from "@/server/auth";
 import { prisma } from "@/server/db";
+import { publishUserEvent } from "@/server/realtime";
 import { getFriendRelationship } from "./server/relationship";
 
 const inputSchema = z.object({
@@ -64,7 +66,10 @@ export async function changeFriendship(otherId: string, action: z.infer<typeof i
         return true;
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 
-      if (changed) revalidatePath("/[locale]", "layout");
+      if (changed) {
+        revalidatePath("/[locale]", "layout");
+        await publishUserEvent([viewerId, otherId], realtimeEvents.friendsChanged);
+      }
       return changed;
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034" && attempt < 2) continue;
