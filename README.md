@@ -4,9 +4,9 @@ Socially là ứng dụng mạng xã hội sử dụng Next.js App Router. Ngư�
 
 ## Công nghệ
 
-- Next.js 14, React 18 và TypeScript.
+- Next.js 15, React 19 và TypeScript.
 - Tailwind CSS, Radix UI và next-themes cho giao diện.
-- Prisma và PostgreSQL cho dữ liệu.
+- Prisma và PostgreSQL cho dữ liệu, Redis và Socket.IO cho realtime.
 - JWT và bcryptjs cho đăng nhập bằng mật khẩu.
 - next-intl cho tiếng Việt và tiếng Anh.
 
@@ -21,7 +21,7 @@ Socially là ứng dụng mạng xã hội sử dụng Next.js App Router. Ngư�
 - Xem thông báo tương tác và đánh dấu đã đọc.
 - Chuyển ngôn ngữ Việt/Anh và giao diện sáng/tối.
 
-Google và tải ảnh cần cấu hình dịch vụ tương ứng. API mẫu `/api/tasks` lưu dữ liệu trong bộ nhớ, dữ liệu mất khi app khởi động lại.
+Đăng nhập Google cần cấu hình OAuth. Ảnh tải lên được lưu trên ổ đĩa. API mẫu `/api/tasks` lưu dữ liệu trong bộ nhớ, dữ liệu mất khi app khởi động lại.
 
 ## Cấu trúc dự án
 
@@ -34,6 +34,7 @@ Google và tải ảnh cần cấu hình dịch vụ tương ứng. API mẫu `/
 | `src/components` | UI dùng chung, layout và providers |
 | `src/server/db.ts` | Prisma client dùng chung |
 | `src/server/auth.ts` | Cookie và xác minh phiên đăng nhập |
+| `src/entrypoints/realtime.mjs` | Tiến trình Node chạy Socket.IO |
 | `prisma/schema/` | Schema Prisma chia theo nhóm tài khoản, quan hệ xã hội, bài viết, nhóm, tin nhắn và thông báo |
 | `messages` | Bản dịch Việt/Anh |
 | `public` | Tài nguyên tĩnh |
@@ -52,7 +53,7 @@ bash docker-start-wsl.sh
 boot
 ```
 
-Lần đầu, script tạo `.env`, sinh mật khẩu PostgreSQL và khóa JWT. Compose build image khi chưa có, chạy PostgreSQL, tạo bảng bằng Prisma rồi khởi động app.
+Lần đầu, script tạo `.env`, sinh mật khẩu PostgreSQL và khóa JWT. Compose chạy bước đồng bộ schema trước khi khởi động web. Web chạy bản Next.js standalone bằng `node server.js` và chuyển tiếp kết nối `/api/realtime` sang tiến trình Socket.IO. Redis truyền sự kiện giữa hai tiến trình.
 
 Mở http://localhost:3000 và đăng ký tài khoản. Database mới ban đầu trống.
 
@@ -79,10 +80,15 @@ File `.env` nằm tại gốc dự án và được Git bỏ qua.
 |---|---|
 | `POSTGRES_PASSWORD` | Mật khẩu PostgreSQL, script sinh lần đầu |
 | `DATABASE_URL` | Kết nối khi chạy Next.js hoặc Prisma trực tiếp trên máy |
-| `JWT_SECRET` | Khóa ký token, script sinh lần đầu |
+| `JWT_SECRET` | Khóa ký token dùng chung giữa web và realtime, script sinh lần đầu |
+| `ACCESS_TOKEN_DURATION`, `REFRESH_TOKEN_DURATION` | Thời hạn token tính bằng giây, mặc định 3600 và 604800 |
+| `APP_PORT`, `POSTGRES_DB` | Cổng web và tên database trong Compose, mặc định 3000 và `socially` |
+| `REALTIME_ENABLED`, `REDIS_URL` | Bật bộ phát sự kiện của web và địa chỉ Redis. Compose bật bộ phát và cấp URL Redis nội bộ |
+| `REALTIME_ORIGINS` | Các origin trình duyệt, cách nhau bằng dấu phẩy. Compose mặc định dùng localhost và 127.0.0.1 với `APP_PORT` |
+| `REALTIME_INTERNAL_ORIGIN` | Đích chuyển tiếp của Next.js, mặc định `http://127.0.0.1:4000`. Dockerfile đặt `http://realtime:4000` khi build |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `NEXTAUTH_URL` | Cấu hình đăng nhập Google. Đặt `NEXTAUTH_URL` theo địa chỉ web người dùng truy cập |
 
-
-Có thể đặt `APP_PORT=3001` trong `.env` để đổi cổng web. Hai biến tùy chọn `ACCESS_TOKEN_DURATION` và `REFRESH_TOKEN_DURATION` tính bằng giây, mặc định là 3600 và 604800.
+Khi chạy Next.js trực tiếp, luồng web có thể chạy với realtime tắt. Khi chạy đủ hai tiến trình, web và Socket.IO phải kết nối cùng Redis và dùng cùng khóa JWT. Đặt `REALTIME_ORIGINS` nếu truy cập qua tên miền hoặc proxy. Thay đổi đích chuyển tiếp của bản standalone cần build lại web.
 
 Nếu tự sao chép `.env.example` thành `.env`, cần điền mật khẩu, khóa JWT và thay `YOUR_POSTGRES_PASSWORD` trong URL. Script chỉ tự sinh cấu hình khi chưa có `.env`.
 
@@ -137,6 +143,8 @@ docker compose --env-file .env -f docker/docker-compose.yml -f docker/docker-com
 
 Source được mount vào container và tự tải lại khi chỉnh sửa. Dependencies và thư mục `.next` nằm trong volume riêng. Khi thay đổi dependencies, build và tạo lại volume ẩn danh của app.
 
+Để dùng realtime với hot reload, đặt `REALTIME_INTERNAL_ORIGIN=http://realtime:4000` trong `.env` trước khi khởi động. Web dev chạy trong container riêng nên cần dùng tên service `realtime` để kết nối.
+
 ```bash
 docker compose --env-file .env -f docker/docker-compose.yml -f docker/docker-compose.dev.yml up --build --force-recreate --renew-anon-volumes -d --wait app
 ```
@@ -163,10 +171,13 @@ npm run dev
 `npm ci` tự chạy `prisma generate`. Các lệnh kiểm tra và build.
 
 ```bash
+npm test
 npm run lint
 npm run build
 npm start
 ```
+
+`npm test` chạy test đơn vị về điều kiện xem bài viết. Lệnh này chạy độc lập với PostgreSQL và Redis.
 
 ## Deploy lên Vercel qua Git
 

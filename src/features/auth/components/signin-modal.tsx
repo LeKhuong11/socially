@@ -10,7 +10,6 @@ import { signIn } from "@/features/auth/actions";
 import { signInSchema } from '@/features/auth/signin.schema';
 import { LoaderCircle } from 'lucide-react';
 import GoogleButton from 'react-google-button';
-import type { SessionUser } from '@/components/providers/auth-provider';
 import { useRouter } from 'next/navigation';
 
 

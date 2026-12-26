@@ -1,7 +1,5 @@
-import { randomUUID } from "node:crypto";
-import { mkdir, writeFile, unlink } from "node:fs/promises";
-import { join } from "node:path";
 import sharp from "sharp";
+import { removeUploadedImage, writeUploadedImage } from "@/features/media/server/upload-storage";
 import { MAX_IMAGE_BYTES } from "@/features/post/image-upload";
 import { getUserFromToken } from "@/server/auth";
 import { prisma } from "@/server/db";
@@ -44,11 +42,7 @@ export async function POST(request: Request) {
   if (image.data.length > MAX_IMAGE_BYTES) {
     return Response.json({ error: "Maximum image size is 4 MB" }, { status: 413 });
   }
-  const name = randomUUID() + ".webp";
-  const folder = join(process.cwd(), "public", "uploads");
-  const path = join(folder, name);
-  await mkdir(folder, { recursive: true });
-  await writeFile(path, image.data, { flag: "wx" });
+  const name = await writeUploadedImage(image.data);
   try {
     const media = await prisma.media.create({
       data: {
@@ -64,7 +58,7 @@ export async function POST(request: Request) {
     });
     return Response.json(media, { status: 201 });
   } catch (error) {
-    await unlink(path).catch(() => undefined);
+    await removeUploadedImage(name).catch(() => undefined);
     throw error;
   }
 }
