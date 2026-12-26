@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { OpenChatButton } from "@/features/chat/components/open-chat-button";
 import { FriendsList } from "@/features/friends/components/friends-list";
 import { FriendshipControls } from "@/features/friends/components/friendship-controls";
 import type { getFriendStatus, getVisibleFriends } from "@/features/friends/server/queries";
@@ -124,6 +125,7 @@ export default function ProfilePage({
           ) : user ? (
             <div className="flex flex-wrap justify-center gap-2 sm:justify-end">
               {friendStatus && <FriendshipControls otherId={userProfile.id} status={friendStatus} />}
+              {friendStatus === "friends" && <OpenChatButton otherId={userProfile.id} />}
               <Button type="button" variant="outline" disabled={isFollowingPending} onClick={follow}>
                 {t(isFollowing ? "Unfollow" : "Follow")}
               </Button>

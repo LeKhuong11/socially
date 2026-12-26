@@ -31,4 +31,12 @@
     top: calc(var(--social-header-height) + var(--social-layout-gap));
     align-self: start;
   }
+
+  .layout:has(.content [data-messages-view]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .layout:has(.content [data-messages-view]) > .sidebar {
+    display: none;
+  }
 }

@@ -14,7 +14,7 @@ export default async function Navbar() {
           <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
             <MessageSquareCode aria-hidden="true" className="size-[18px]" />
           </span>
-          Socially
+          <span className="max-[399px]:sr-only">Socially</span>
         </Link>
         <form action={`/${locale}`} role="search" className="relative ml-auto hidden min-w-0 max-w-xs flex-1 sm:block">
           <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />

@@ -10,14 +10,16 @@ import {
 
 import { routing, usePathname, useRouter } from "@/i18n/routing";
 import { useParams } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 type Props = {
   defaultValue: string;
   label: string;
   query?: Record<string, string>;
+  className?: string;
 };
 
-export default function LocaleSwitcherSelect({ defaultValue, label, query }: Props) {
+export default function LocaleSwitcherSelect({ defaultValue, label, query, className }: Props) {
   const router = useRouter();
 
   const pathname = usePathname();
@@ -36,7 +38,7 @@ export default function LocaleSwitcherSelect({ defaultValue, label, query }: Pro
   return (
     <Select defaultValue={defaultValue} onValueChange={onSelectChange}>
       <SelectTrigger
-        className='w-[80px] h-8 border-none bg-transparent focus:ring-0 focus:ring-offset-0'
+        className={cn("h-8 w-20 border-none bg-transparent focus:ring-0 focus:ring-offset-0", className)}
         aria-label={label}
       >
         <SelectValue />

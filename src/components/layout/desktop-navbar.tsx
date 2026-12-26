@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, House, LogOut, Menu, UserRound } from "lucide-react";
+import { Bell, House, LogOut, Menu, MessageCircle, UserRound } from "lucide-react";
 import { useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
@@ -28,10 +28,13 @@ export default function DesktopNavbar() {
   return (
     <div className="flex items-center gap-1 sm:gap-2">
       <ModeToggle label={auth("theme")} />
-      <LocaleSwitcher defaultValue={locale} label={auth("language")} />
+      <LocaleSwitcher defaultValue={locale} label={auth("language")} className="w-14 sm:w-20" />
       {user ? (
         <>
           <NotificationPopover key={user.id} />
+          <Button variant="ghost" size="icon" asChild>
+            <Link href="/messages" aria-label={t("Messages")} title={t("Messages")}><MessageCircle aria-hidden /></Link>
+          </Button>
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <Button type="button" variant="ghost" size="icon" aria-label={t("Account menu")} disabled={signingOut}>
@@ -63,7 +66,10 @@ export default function DesktopNavbar() {
         <DropdownMenuContent align="end">
           <DropdownMenuItem asChild><Link href="/"><House />{t("Feed")}</Link></DropdownMenuItem>
           {user ? (
-            <DropdownMenuItem asChild><Link href="/notifications"><Bell />{t("Notifications")}</Link></DropdownMenuItem>
+            <>
+              <DropdownMenuItem asChild><Link href="/notifications"><Bell />{t("Notifications")}</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild><Link href="/messages"><MessageCircle />{t("Messages")}</Link></DropdownMenuItem>
+            </>
           ) : (
             <DropdownMenuItem asChild><Link href="/auth">{auth("Login")}</Link></DropdownMenuItem>
           )}
