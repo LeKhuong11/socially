@@ -7,6 +7,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 FROM base AS deps
 COPY package.json package-lock.json ./
 COPY prisma/schema/ ./prisma/schema/
+COPY prisma/chat-message-client-id.sql prisma/chat-stickers.sql ./prisma/
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 
 FROM deps AS builder

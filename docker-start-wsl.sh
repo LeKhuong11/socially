@@ -24,7 +24,7 @@ prepare_images() {
     local service image fingerprint previous=""
     fingerprint=$(
         {
-            find src public prisma -type f ! -name '*.log' -print0
+            find src public prisma messages -type f ! -name '*.log' -print0
             find . -maxdepth 1 -type f \( -name 'package*.json' -o -name '*config*' -o -name 'next-env.d.ts' -o -name '.dockerignore' \) -print0
             printf '%s\0' docker/Dockerfile docker/docker-compose.yml
         } | sort -zu | xargs -0 sha256sum | sha256sum
